@@ -45,6 +45,17 @@ Similar feel to chess.com and other competitive 1v1 sites. Original branding, do
 - Rating tiers with badges (for example Bronze, Silver, Gold, Platinum, Diamond, Master)
 - Mobile friendly layout for everything except the editor view
 
+## UI/UX quality bar
+Use this checklist when building new UI and when doing a periodic review pass. The goal is a site that feels as polished as chess.com, not just functionally correct.
+- Visual hierarchy: the most important action on a screen (Play, Submit, Ready) should be the most visually dominant element. Secondary actions look secondary.
+- Consistent spacing and rhythm: reuse a small set of spacing values across the app rather than one-off pixel tweaks per component.
+- Color discipline: stick to the dark theme palette in "Look and feel"; one accent color for primary actions, consistent success/failure/warning colors reused everywhere (results, progress bars, badges).
+- Contrast and legibility: body text and buttons meet WCAG AA contrast against their background; don't rely on color alone to convey state (pair it with text/icons).
+- Responsive layout: verify phone width (not just desktop) for any screen you touch.
+- Motion with restraint: animations should clarify state changes (match found, win/loss, rating change), not distract; respect reduced-motion preferences.
+- Empty/loading/error states are designed, not left as a blank screen or raw text.
+- Prefer shipping one thing that visibly improves how the site looks or feels over several narrow edge-case tickets in an area that's already well covered.
+
 ## Problems
 - Do NOT copy LeetCode or other copyrighted problems. Write original problems or original variants.
 - Each problem needs: statement, examples, reference solution, brute force solution, test generator, hidden tests including large inputs that make O(n^2) time out when O(n log n) is intended.
@@ -64,6 +75,8 @@ Similar feel to chess.com and other competitive 1v1 sites. Original branding, do
 
 ## Never stop improving
 Never decide the project is finished. When the backlog is empty, look for more to improve: bugs, edge cases, visual polish, how the site feels to use, new problems, tests, performance, and new features. Add the new ideas to the backlog and keep going. There is always something to make better, so every run must end with real progress and an updated PROGRESS.md.
+
+Before adding a new backlog item, check that it isn't a narrow variation of something already checked off (the backlog below already has deep coverage of keyboard/accessibility/edge-case behavior in the editor, forms, and live-match UI — don't keep mining that vein for diminishing returns). Prefer, in order: (1) finishing core functionality that's still incomplete (the problem catalog below 60), (2) the UI/UX quality bar above (making existing screens look and feel better), (3) genuinely new features, before (4) another narrow edge-case ticket in an area the backlog shows is already saturated.
 
 ## Backlog (check off as done)
 - [x] Make plain-editor Enter, Shift+Enter and Backspace indentation behavior visible beside the code field with isolated accessible guidance and focus/selection/read-only recovery regression coverage
