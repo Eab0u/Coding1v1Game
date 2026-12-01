@@ -1,5 +1,6 @@
 logs/
 STOP
+.loop-session-base
 node_modules/
 .env
 .env.*
