@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Catalog validation requires a reachable sandbox
+- Prioritized the first 20 drafts because ranked pairing requires published problems. Tried the expansion batch after the launch batch stopped. Both returned zero validation results, and a direct probe of the configured Judge0 endpoint returned ECONNREFUSED.
+- Docker has no Judge0 container and reports cgroup v2. The documented deployment requires cgroup v1. Both milestones remain unchecked.
+- All 2,088 existing tests across 117 files passed. Both batch attempts stopped before executing draft Python.
+- Resume with `npm run problems -- validate --launch` when a compatible isolated Judge0 endpoint is reachable.
+
 ### 2026-12-02 - Launch and expansion validation remain blocked
 - Retried launch validation first because ranked matchmaking needs published problems, then tried the expansion batch. The configured Judge0 endpoint refused the connection, and both batches stopped at their first draft with zero results.
 - Confirmed Docker has no Judge0 container and both Docker Desktop and Ubuntu WSL use cgroup v2. The documented Judge0 CE 1.13.1 setup requires cgroup v1.
