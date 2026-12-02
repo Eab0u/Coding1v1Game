@@ -51,21 +51,8 @@ export default async function Profile({ params }: { params: Promise<{ username: 
           </section>
         </Card>
         {data.history.length > 0 && <p><a className="button button--secondary" href="#recent-duels-title">Jump to recent duels</a></p>}
-        <section className="profile-refresh" aria-labelledby="profile-refresh-title">
-          <div><h2 id="profile-refresh-title">Check the latest player stats</h2><p id="profile-refresh-note">Rating, tier, record and duel history reflect when this page loaded. Refresh after a completed duel to load the latest stats for this player.</p></div>
-          <a className="button button--secondary" href={`/profile/${encodeURIComponent(data.username)}`} aria-describedby="profile-refresh-note">Refresh profile</a>
-        </section>
-        <details className="tier-guide">
-          <summary>Explore rating tiers</summary>
-          <p>Tier badges follow current MMR. Ratings are rounded for display; tier boundaries use the full rating.</p>
-          <ul aria-label="Rating tier thresholds">{RATING_TIERS.map(tier => <li key={tier.name} className={ratingTier(data.rating) === tier.name ? "tier-guide-current" : undefined}>
-            <strong>{tier.name}</strong><span>{tier.minimum}+ MMR</span>{ratingTier(data.rating) === tier.name && <span className="tier-guide-marker">Current tier</span>}
-          </li>)}</ul>
-          <p>New players enter Bronze at 800 MMR. A tier can rise or fall as ratings change after completed duels.</p>
-        </details>
         <Card className="profile-climb" data-trend={values.length ? trend : undefined}><h2>Rating journey</h2>{values.length ? <>
           <p>Last {data.ratings.length} rated {data.ratings.length === 1 ? "duel" : "duels"} · {Math.round(values[0])} → {Math.round(values.at(-1)!)} MMR</p>
-          <p id="rating-window-note" className="rating-window-note">Showing {data.ratings.length} of up to 50 recent rated duels. Older rated duels may fall outside this window. The all-time record above includes every completed duel, including unrated duels.</p>
           <p className="profile-rating-change"><strong>{change > 0 ? "+" : ""}{change} MMR</strong><span>over this history window</span></p>
           <div className="rating-plot">
             <div className="rating-axis" aria-hidden="true"><span>{high} MMR</span><span>{(high + low) / 2} MMR</span><span>{low} MMR</span></div>
@@ -80,6 +67,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
             </div>
           </div>
           <div className="rating-timeline"><span>Before first duel in this window</span><span>Latest: <time dateTime={new Date(data.ratings.at(-1)!.completed_at).toISOString()}>{new Date(data.ratings.at(-1)!.completed_at).toISOString().slice(0, 10)}</time> UTC</span></div>
+          <p id="rating-window-note" className="rating-window-note">Showing {data.ratings.length} of up to 50 recent rated duels. Older rated duels may fall outside this window. The all-time record above includes every completed duel, including unrated duels.</p>
           <details className="rating-history"><summary>Rating history data</summary>
             <p>Oldest to newest within this history window. Dates are UTC. MMR values and changes are rounded independently from full precision. A displayed zero change can include a small gain or loss; subtracting the displayed ratings may differ from the displayed change.</p>
             <ol aria-label="Rated duel changes">{data.ratings.map((row, i) => {
@@ -93,6 +81,18 @@ export default async function Profile({ params }: { params: Promise<{ username: 
             })}</ol>
           </details>
         </> : <p>Players start at 800 MMR. This player has no completed rated duels to chart yet.</p>}</Card>
+        <section className="profile-refresh" aria-labelledby="profile-refresh-title">
+          <div><h2 id="profile-refresh-title">Check the latest player stats</h2><p id="profile-refresh-note">Rating, tier, record and duel history reflect when this page loaded. Refresh after a completed duel to load the latest stats for this player.</p></div>
+          <a className="button button--secondary" href={`/profile/${encodeURIComponent(data.username)}`} aria-describedby="profile-refresh-note">Refresh profile</a>
+        </section>
+        <details className="tier-guide">
+          <summary>Explore rating tiers</summary>
+          <p>Tier badges follow current MMR. Ratings are rounded for display; tier boundaries use the full rating.</p>
+          <ul aria-label="Rating tier thresholds">{RATING_TIERS.map(tier => <li key={tier.name} className={ratingTier(data.rating) === tier.name ? "tier-guide-current" : undefined}>
+            <strong>{tier.name}</strong><span>{tier.minimum}+ MMR</span>{ratingTier(data.rating) === tier.name && <span className="tier-guide-marker">Current tier</span>}
+          </li>)}</ul>
+          <p>New players enter Bronze at 800 MMR. A tier can rise or fall as ratings change after completed duels.</p>
+        </details>
         <Card className="profile-history">
           <h2 id="recent-duels-title" tabIndex={-1}>Recent duels</h2>
           <p>Up to 20 completed duels, newest first.</p>

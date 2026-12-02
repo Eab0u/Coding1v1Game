@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Public profile rating chart placement
+- Retried launch and expansion validation. The configured isolated Judge0 service was unavailable, and both batches stopped on their first draft with zero results. Both catalog milestones remain open.
+- Moved the public profile rating chart ahead of refresh and tier guidance. The recent-duels shortcut remains first, and the chart's history-window explanation follows the plot and remains available to screen readers.
+- Updated Chromium tests at 320, 375 and 1280 pixels to verify chart placement and keyboard order. Updated three assertions that expected the previous tab order. All 2,102 tests across 117 files passed, along with typecheck and targeted lint.
+- Next up is restoring isolated Judge0 access and validating the launch catalog.
+
 ### 2026-12-02 - Personal-best MMR on public profiles
 - Retried both catalog batches. The configured Judge0 deployment was unavailable, so each stopped at its first draft with zero validation results. Both catalog milestones remain open.
 - Public profiles now show a compact Personal best stat beside current MMR. It uses the highest post-duel rating across all completed rated duels, including duels outside the 50-duel chart. The stat appears after the first rated result.

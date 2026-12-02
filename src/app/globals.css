@@ -317,7 +317,7 @@ code { font-family: var(--font-mono); }
 .profile-record-summary span { color: var(--color-muted); }
 .profile-record dt { color: var(--color-muted); }
 .profile-record dd { margin: 0; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
-.profile-climb { --rating-trend-color: var(--color-muted); }
+.profile-climb { --rating-trend-color: var(--color-muted); margin-bottom: var(--space-4); }
 .profile-climb[data-trend="gain"] { --rating-trend-color: var(--color-success); }
 .profile-climb[data-trend="loss"] { --rating-trend-color: var(--color-danger); }
 .rating-chart { position: relative; color: var(--rating-trend-color); background: var(--color-bg); border-radius: var(--radius-sm); }

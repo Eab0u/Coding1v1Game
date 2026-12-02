@@ -350,7 +350,7 @@ it.each([320, 375, 1280])('opens the rating tier guide with the keyboard at %spx
     await page.keyboard.press('Space');
     expect(await list.isVisible()).toBe(false);
     await page.keyboard.press('Tab');
-    expect(await page.locator('.rating-history summary').evaluate(el => el === document.activeElement)).toBe(true);
+    expect(await page.locator('.profile-duels a').evaluate(el => el === document.activeElement)).toBe(true);
   } finally { await page.close(); }
 });
 
@@ -1799,18 +1799,27 @@ it.each([320, 375, 1280])('keeps standings refresh visible and keyboard accessib
   } finally { await page.close(); }
 });
 
-it.each([320, 375, 1280])('keeps profile refresh visible and keyboard accessible at %spx', async width => {
+it.each([320, 375, 1280])('shows the rating chart before profile utilities and keeps their keyboard order at %spx', async width => {
   const page = await browser.newPage({ viewport: { width, height: 600 } });
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Profile({params:Promise.resolve({username})}))}`);
     const refresh = page.getByRole('link', {name:'Refresh profile'});
+    const chart = page.getByRole('img', { name: /Rating over the last/ });
+    const chartBounds = (await chart.boundingBox())!;
+    expect(chartBounds.y + chartBounds.height).toBeLessThan((await refresh.boundingBox())!.y);
+    expect(chartBounds.y + chartBounds.height).toBeLessThan((await page.locator('#rating-window-note').boundingBox())!.y);
+    expect(chartBounds.x + chartBounds.width).toBeLessThanOrEqual(width);
     expect(await refresh.getAttribute('href')).toBe(`/profile/${username}`);
     expect(await page.locator('#profile-refresh-note').isVisible()).toBe(true);
     await page.getByRole('link', {name:'Your account',exact:true}).focus();
     await page.keyboard.press('Tab');
     expect(await page.getByRole('link', {name:'Jump to recent duels'}).evaluate(el => el === document.activeElement)).toBe(true);
     await page.keyboard.press('Tab');
+    expect(await page.locator('.rating-history summary').evaluate(el => el === document.activeElement)).toBe(true);
+    await page.keyboard.press('Tab');
     expect(await refresh.evaluate(el => el === document.activeElement)).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await page.locator('.tier-guide summary').evaluate(el => el === document.activeElement)).toBe(true);
     const bounds = (await refresh.boundingBox())!;
     expect(bounds.height).toBeGreaterThanOrEqual(44);
     expect(bounds.x).toBeGreaterThanOrEqual(0);
