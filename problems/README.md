@@ -21,6 +21,20 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Descending Triples
+
+Count strictly decreasing selections of three readings in chronological
+order. The reference compresses strengths into descending ranks and tracks
+earlier readings and decreasing pairs with two Fenwick trees. Querying
+strictly higher strengths excludes ties. The reference takes O(n log n)
+time and O(n) space. The quadratic baseline counts valid choices on both
+sides of each middle reading.
+
+Two 100,000-reading benchmarks cover descending groups of repeated values
+with a count above 32-bit range and distinct increasing values with no valid
+triples. Fixture tests compare the Fenwick approach with exhaustive
+enumeration on 2,000 seeded inputs. Isolated Judge0 validation is pending.
+
 ### Relay Surge Span
 
 Find the shortest span of at least two signed energy readings that reaches

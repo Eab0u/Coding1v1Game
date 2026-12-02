@@ -4,7 +4,7 @@ The agent reads this file at the start of every run and updates it at the end.
 Newest entries go at the top of the Log section.
 
 ## Current status
-The private catalog now has 40 drafts. Relay Surge Span is the newest and awaits isolated Judge0 validation.
+The private catalog now has 41 drafts. Relay Descending Triples is the newest and awaits isolated Judge0 validation.
 
 Match lifecycle orchestration is implemented. Apply migrations through 005_match_lifecycle.sql and run `npm run lifecycle` alongside the app and matchmaking with isolated Judge0 credentials. Both participants click Ready within 60 seconds; the server activates difficulty-scaled clocks, admits bounded submissions, judges durable jobs and atomically persists final scores, ratings and history. Best judged submissions count at the deadline. Infrastructure failures retry and delay settlement rather than scoring losses. Pending reservations expire without ratings. No catalog problems have been published; validated problems and live infrastructure smoke checks remain required before public ranked play.
 
@@ -31,14 +31,20 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 - SQL migrations are transactional and tracked in Postgres. PGlite executes schema tests without an external database.
 
 ## Blockers
-- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Surge Span returned infrastructure errors from the configured sandbox.
+- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Descending Triples returned infrastructure errors from the configured sandbox.
 - Docker daemon is not running in this environment, so Docker Postgres startup and the network migration runner were not exercised. The SQL itself passes embedded Postgres tests.
 - npm audit reports 8 moderate development dependency findings through typescript-eslint/minimatch; no production dependency findings. Revisit when upstream tooling updates; no forced major downgrade applied.
 
 ## Next up
-Restore isolated Judge0 access and validate problems 1–20 to enable pairing. Then validate drafts 21–40 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
+Restore isolated Judge0 access and validate problems 1–20 to enable pairing. Then validate drafts 21–41 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-01 - Relay Descending Triples draft
+- Retried Relay Balance Window validation. Judge0 returned an infrastructure error and Docker's Linux engine was unavailable. Advanced the 21–60 milestone by authoring and checking off problem 41.
+- Added a hard counting problem with an O(n log n) Fenwick tree reference, a quadratic baseline and two 100,000-reading benchmarks. Fixture tests compare the counting algorithm with exhaustive enumeration on 2,000 seeded inputs and verify both benchmark answers.
+- All 1,920 tests across 97 files passed. Lint and typecheck passed.
+- Judge0 also returned an infrastructure error for the new draft. Python execution and baseline CPU timeouts await isolated validation before publication.
+
 ### 2026-12-01 - Relay Surge Span draft
 - Retried Relay Balance Window validation. Judge0 returned an infrastructure error and Docker's Linux engine was unavailable. Advanced the 21–60 milestone by authoring and checking off problem 40.
 - Added a hard signed-span problem with an earliest-start tiebreaker, a linear prefix-sum deque solution, a quadratic baseline and two 100,000-reading benchmarks. Fixture tests compare the deque against exhaustive search on 2,000 seeded inputs and verify both large answers.
