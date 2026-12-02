@@ -40,6 +40,11 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Catalog validation blocked before execution
+- Selected problems 1–20 as the prerequisite for ranked pairing and retried both catalog batches. Launch stopped at Relay Balance Window and expansion stopped at Relay Stable Captures. Both returned zero results.
+- A direct Judge0 request returned `ECONNREFUSED`. The Docker engine reports cgroup v2 and has no Judge0 container. Both catalog milestones remain open pending a compatible isolated deployment. No draft Python ran and no problems were published.
+- All 2,088 existing tests passed across 117 files.
+
 ### 2026-12-02 - Launch catalog outage coverage
 - Prioritized live validation of the first 20 problems. The launch and expansion commands each stopped at the first draft with zero validation results. The configured local Judge0 endpoint refused connections. Docker had no Judge0 container and reported cgroup v2, while the documented deployment requires cgroup v1.
 - Corrected the connection-refusal regression test to invoke `validate --launch` and verify that it reports Relay Balance Window, exits with status 1, returns an empty result list and opens no database connection.
