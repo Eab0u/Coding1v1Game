@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Leaderboard filter layout
+- Retried launch and expansion validation. Both stopped at their first draft with zero results because the configured isolated Judge0 endpoint was unreachable. Both catalog milestones remain open.
+- Grouped the leaderboard filters under visible Period and Players labels. The groups sit side by side on desktop and stack on phones, with green and underlined selections and 44px link targets.
+- Extended Chromium fixture coverage at 320, 375 and 1280 pixels across both periods and player scopes. The first run exposed an empty-state action below the fold at 320 pixels. Moving the labels beside the controls on phones resolved it.
+- All 2,113 tests across 117 files passed. Lint and typecheck passed. Next is restoring isolated Judge0 access and validating the launch catalog.
+
 ### 2026-12-02 - Catalog batch validation reports
 - Retried launch and expansion validation. The configured Judge0 endpoint was unavailable, so each batch stopped on its first draft with zero results. Both catalog milestones remain open.
 - Batch validation now reports draft-specific failures alongside successes in input order, continues to the remaining drafts and exits nonzero if any draft fails. A sandbox outage stops the batch and preserves the report collected so far. Single-draft validation and publication still fail immediately.

@@ -50,11 +50,18 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
     <header className="site-header"><Link className="brand" href="/">CodeDuel<span className="accent">.</span></Link><a href="/account">Your account</a></header>
     <main id="main" tabIndex={-1} className="ladder">
       <h1>The ladder.</h1>
-      <nav className="ladder-filters" aria-label="Leaderboard period">
-        <a href={scope ? "/leaderboard?scope=friends" : "/leaderboard"} aria-current={period === "global" ? "page" : undefined}>Global rating</a>
-        <a href={scope ? "/leaderboard?period=weekly&scope=friends" : "/leaderboard?period=weekly"} aria-current={period === "weekly" ? "page" : undefined}>Weekly climb</a>
-      </nav>
-      <nav className="ladder-filters" aria-label="Leaderboard players"><Link href={`/leaderboard?period=${period}`} aria-current={!scope ? "page" : undefined}>Everyone</Link><Link href={`/leaderboard?period=${period}&scope=friends`} aria-current={scope ? "page" : undefined}>Friends</Link></nav>
+      <div className="ladder-filter-bar">
+        <nav className="ladder-filters" aria-label="Leaderboard period">
+          <span aria-hidden="true">Period</span>
+          <a href={scope ? "/leaderboard?scope=friends" : "/leaderboard"} aria-current={period === "global" ? "page" : undefined}>Global rating</a>
+          <a href={scope ? "/leaderboard?period=weekly&scope=friends" : "/leaderboard?period=weekly"} aria-current={period === "weekly" ? "page" : undefined}>Weekly climb</a>
+        </nav>
+        <nav className="ladder-filters" aria-label="Leaderboard players">
+          <span aria-hidden="true">Players</span>
+          <Link href={`/leaderboard?period=${period}`} aria-current={!scope ? "page" : undefined}>Everyone</Link>
+          <Link href={`/leaderboard?period=${period}&scope=friends`} aria-current={scope ? "page" : undefined}>Friends</Link>
+        </nav>
+      </div>
       <Card className="ladder-card">
         {needsLogin ? <section className="ladder-empty" aria-labelledby="friends-login-title">
           <p className="eyebrow">YOUR CIRCLE</p><h2 id="friends-login-title">Climb with familiar rivals.</h2>

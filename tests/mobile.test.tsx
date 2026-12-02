@@ -141,7 +141,7 @@ it.each([320, 375, 1280].flatMap(width => [false, true].map(root => ({ width, ro
   } finally { await page.close(); }
 });
 
-const ladderViewports = [{ width: 375, height: 667 }, { width: 1280, height: 800 }];
+const ladderViewports = [{ width: 320, height: 667 }, { width: 375, height: 667 }, { width: 1280, height: 800 }];
 it.each(ladderViewports.flatMap(viewport => ["global", "weekly"].flatMap(period =>
   ["everyone", "friends"].map(scope => ({ ...viewport, period, scope }))
 )))('shows the first ranked player on initial load at $width x $height ($period, $scope)', async ({ width, height, period, scope }) => {
@@ -162,7 +162,27 @@ it.each(ladderViewports.flatMap(viewport => ["global", "weekly"].flatMap(period 
     expect(await page.getByRole('link', { name: period === 'weekly' ? 'Weekly climb' : 'Global rating' }).getAttribute('aria-current')).toBe('page');
     const scopeFilter = page.getByRole('link', { name: scope === 'friends' ? 'Friends' : 'Everyone', exact: true });
     expect(await scopeFilter.getAttribute('aria-current')).toBe('page');
-    await page.getByRole('link', { name: 'Friends', exact: true }).focus();
+    const periodGroup = page.getByRole('navigation', { name: 'Leaderboard period' });
+    const playersGroup = page.getByRole('navigation', { name: 'Leaderboard players' });
+    expect(await periodGroup.getByText('Period', { exact: true }).isVisible()).toBe(true);
+    expect(await playersGroup.getByText('Players', { exact: true }).isVisible()).toBe(true);
+    const periodBounds = (await periodGroup.boundingBox())!;
+    const playersBounds = (await playersGroup.boundingBox())!;
+    if (width === 1280) {
+      expect(playersBounds.y).toBe(periodBounds.y);
+      expect(playersBounds.x).toBeGreaterThan(periodBounds.x + periodBounds.width);
+    } else {
+      expect(playersBounds.y).toBeGreaterThan(periodBounds.y + periodBounds.height);
+      expect(playersBounds.width).toBe(periodBounds.width);
+    }
+    await periodGroup.getByRole('link', { name: 'Global rating' }).focus();
+    const filters = await periodGroup.getByRole('link').all();
+    filters.push(...await playersGroup.getByRole('link').all());
+    for (const [index, filter] of filters.entries()) {
+      if (index > 0) await page.keyboard.press('Tab');
+      expect(await filter.evaluate(el => document.activeElement === el)).toBe(true);
+      expect((await filter.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
     await page.keyboard.press('Tab');
     expect(await player.evaluate(el => document.activeElement === el)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
