@@ -21,6 +21,21 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Capture Charge
+
+Find the largest sum of a contiguous capture whose length is between the given
+minimum and twice that minimum. The reference uses prefix sums and a monotonic
+deque. At each exclusive end, eligible starts lie between `end - 2 * minimum`
+and `end - minimum`, inclusive. The deque tracks the smallest eligible prefix
+sum in O(n) total time and O(n) space. The baseline enumerates captures with
+running sums in O(n * minimum) time.
+
+Fixture tests compare the deque against enumeration on 2,000 seeded logs.
+Two 100,000-reading benchmarks cover a sum beyond 32-bit range and alternating
+charges with repeated prefix sums. Isolated Judge0 validation is pending.
+
+Run `npm run problems -- validate problems/drafts/relay-capture-charge.json` to validate.
+
 ### Relay Shared Channels
 
 `drafts/relay-shared-channels.json` asks for the maximum bitwise AND of two
