@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Empty public leaderboard actions
+- Retried launch and expansion validation. The configured isolated Judge0 deployment was unreachable, and both batches stopped at their first draft with zero validation results. Both catalog milestones remain open.
+- Compacted the empty public Global rating and Weekly climb cards so Find a duel and Sign in or create an account fit in the first viewport. Kept Find a duel primary and retained each ladder's entry rules.
+- Extended Chromium coverage to check initial visibility at 320 × 667, 375 × 667 and 1280 × 800, plus keyboard order, touch target height and horizontal fit. All 2,094 tests across 117 files passed. Lint and typecheck passed.
+- Next up is launch catalog validation once isolated Judge0 is reachable.
+
 ### 2026-12-02 - Empty recent duels dashboard
 - Retried launch and expansion validation. Both batches stopped at their first draft with zero validation results. Docker had no running Judge0 container. Both milestones remain open, and launch validation is next once the isolated sandbox is reachable.
 - Gave the signed-in Recent duels card a first-duel prompt and a Back to Play shortcut. The shortcut focuses the Ranked duels heading, with Play next in keyboard order. The profile history link stays available, and preview guidance appears when there are completed duels to show.

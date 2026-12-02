@@ -237,6 +237,8 @@ code { font-family: var(--font-mono); }
   }
 }
 .ladder-empty { padding: clamp(20px, 5vw, 32px); }
+.ladder-empty--public { display: grid; gap: var(--space-3); }
+.ladder-empty--public > :is(h2, p, .ladder-empty-actions) { margin: 0; }
 .ladder-empty > p:not(.eyebrow) { color: var(--color-muted); max-width: 65ch; }
 .ladder-empty-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
 .ladder-empty-actions .button { flex: 0 1 auto; overflow-wrap: anywhere; }
