@@ -40,6 +40,11 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Catalog validation retry and sandbox request coverage
+- Prioritized problems 1–20 because ranked matchmaking needs published problems. Retried both catalog batches. The configured Judge0 endpoint refused the connection, and the launch and expansion batches stopped at Relay Balance Window and Relay Stable Captures respectively, each with zero validation results. Docker Desktop reports cgroup v2 and has no Judge0 container. Both milestones remain open.
+- Extended the launch CLI regression to verify that the first Judge0 request uses the draft's CPU and memory limits, the configured Python language, and disabled networking. All 2,097 tests across 117 files passed, along with the focused CLI rerun, targeted lint and typecheck.
+- Next: restore a compatible isolated Judge0 deployment and rerun launch validation.
+
 ### 2026-12-02 - Signed-out account entry
 - Retried both catalog batches. Isolated Judge0 validation stopped at Relay Balance Window and Relay Stable Captures with zero results. Both catalog milestones remain open.
 - Compacted the signed-out account page and put both form shortcuts in one row. The sign-in shortcut and card use the green accent, and both shortcuts still move keyboard focus to their form headings.

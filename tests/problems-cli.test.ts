@@ -120,7 +120,15 @@ it("stops launch catalog validation when the judge transport refuses the connect
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
   await run("validate", "--launch");
-  expect(fetch).toHaveBeenCalled();
+  expect(fetch).toHaveBeenCalledTimes(1);
+  const [draft] = mocks.validate.mock.calls[0];
+  const [, request] = fetch.mock.calls[0];
+  expect(JSON.parse(request.body)).toMatchObject({
+    language_id: 71,
+    cpu_time_limit: draft.cpuLimitMs / 1000,
+    memory_limit: draft.memoryLimitKb,
+    enable_network: false,
+  });
   expect(process.exitCode).toBe(1);
   expect(mocks.validate).toHaveBeenCalledTimes(1);
   expect(mocks.pool).not.toHaveBeenCalled();
