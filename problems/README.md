@@ -21,6 +21,19 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Polarity Repair
+
+Maximize the sum of a nonempty interval after optionally reversing one
+reading's sign. Track the best interval ending at each position with zero
+repairs and with one repair. The reference takes O(n) time and O(1) auxiliary
+space. The quadratic baseline enumerates intervals and tracks the smallest
+reading in each, since reversing a negative minimum gives the greatest gain.
+
+Fixture tests enumerate repair positions on 2,000 seeded logs and verify two
+100,000-reading benchmarks. The negative log favors repairing a singleton,
+and the positive log favors leaving the entire interval intact. Isolated
+Judge0 validation is pending.
+
 ### Relay Outage Exposure
 
 Sum the lengths of captures containing exactly one outage. For each right
