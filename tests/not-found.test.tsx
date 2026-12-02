@@ -11,6 +11,8 @@ it("offers public recovery without exposing why a resource is unavailable", () =
   expect(within(main).getByRole("heading", {level: 1})).toHaveTextContent("Get back to your duel.");
   expect(main).toHaveTextContent("This link is unavailable. Check the address");
   const navigation = screen.getByRole("navigation", {name: "Page recovery"});
+  const guidance = screen.getByText(/An unavailable page does not pause/);
+  expect(navigation.compareDocumentPosition(guidance) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   expect(within(navigation).getByRole("link", {name: "Back to arena"})).toHaveAttribute("href", "/");
   expect(within(navigation).getByRole("link", {name: "Explore standings"})).toHaveAttribute("href", "/leaderboard");
 });

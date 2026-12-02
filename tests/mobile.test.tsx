@@ -176,12 +176,19 @@ it.each([320, 375, 1280].flatMap(width => [ {width, interrupted: false}, {width,
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(interrupted ? <ErrorRecovery error={new Error("private")} retry={() => {}} /> : <NotFound />)}`);
     if (!interrupted) {
+      const viewportHeight = width === 1280 ? 800 : 667;
+      await page.setViewportSize({ width, height: viewportHeight });
       const guidance = page.locator('#unavailable-match-guidance');
       expect(await guidance.isVisible()).toBe(true);
       expect(await page.getByRole('link', {name: 'Back to arena'}).getAttribute('aria-describedby')).toBe(await guidance.getAttribute('id'));
       const bounds = (await guidance.boundingBox())!;
       expect(bounds.x).toBeGreaterThanOrEqual(0);
       expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+      for (const name of ['Back to arena', 'Explore standings']) {
+        const action = (await page.getByRole('link', { name }).boundingBox())!;
+        expect(action.y).toBeGreaterThanOrEqual(0);
+        expect(action.y + action.height).toBeLessThanOrEqual(Math.min(viewportHeight, bounds.y));
+      }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     await page.keyboard.press('Tab');

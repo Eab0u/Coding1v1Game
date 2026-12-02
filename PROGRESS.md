@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - 404 recovery actions
+- Retried launch and expansion catalog validation. Both stopped at the first draft with zero results. Docker reports cgroup v2 and has no running Judge0 container. Both catalog milestones remain open pending a compatible isolated Judge0 deployment.
+- Moved Back to arena and Explore standings above the detailed 404 recovery guidance and tightened the spacing. The arena link retains its accessible live-match guidance and the page still announces connection changes.
+- Extended component and Chromium coverage for reading order, keyboard order, touch targets and first-viewport visibility at 320 × 667, 375 × 667 and 1280 × 800. All 2,090 tests across 117 files passed, along with lint and typecheck.
+- Next up remains launch catalog validation once isolated Judge0 is reachable.
+
 ### 2026-12-02 - Leaderboard podium badges
 - Retried launch and expansion catalog validation. Both stopped at the first draft with zero results because isolated Judge0 validation could not complete. Both catalog milestones remain open.
 - Added gold, silver and bronze rank badges to the leaderboard. Shared ranks receive the same treatment, with numeric ranks and profile links kept in their existing order.
