@@ -1170,11 +1170,39 @@ it.each([320, 375, 1280])('keeps profile record totals and win rate readable at 
     expect(await record.getByText('299997 completed duels', { exact: true }).isVisible()).toBe(true);
     expect(await record.getByText('33.3% win rate', { exact: true }).isVisible()).toBe(true);
     expect(await record.getByRole('term').allTextContents()).toEqual(['Wins', 'Losses', 'Draws']);
-    for (const card of await record.locator('.card').all()) {
+    for (const card of await record.locator('.profile-record > div').all()) {
       expect(await card.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   } finally { await page.close(); }
+});
+
+it.each([
+  [375, 667, false], [1280, 800, false],
+  [375, 667, true], [1280, 800, true],
+])('shows the profile overview on initial load at %s × %s (empty: %s)', async (width, height, empty) => {
+  const page = await browser.newPage({ viewport: { width, height } });
+  state.profileEmpty = empty;
+  try {
+    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Profile({ params: Promise.resolve({ username }) }))}`);
+    const overview = page.locator('.profile-overview');
+    const record = overview.getByRole('region', { name: 'All-time match record' });
+    for (const element of [
+      overview.getByRole('heading', { level: 1 }),
+      overview.getByText('800 MMR', { exact: true }),
+      overview.getByText('Bronze', { exact: true }),
+      record.getByText(empty ? '0 completed duels' : '299997 completed duels', { exact: true }),
+      record.getByText(empty ? 'Win rate appears after the first completed duel.' : '33.3% win rate', { exact: true }),
+      record.locator('dl'),
+    ]) {
+      const bounds = (await element.boundingBox())!;
+      expect(bounds.y).toBeGreaterThanOrEqual(0);
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+    }
+    expect(await overview.evaluate(el => Boolean(el.compareDocumentPosition(document.querySelector('.profile-refresh')!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  } finally { state.profileEmpty = false; await page.close(); }
 });
 
 it.each([320, 375, 1280])('keeps the standings summary readable at %spx', async width => {

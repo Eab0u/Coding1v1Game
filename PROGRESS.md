@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Public profile overview
+- Retried validation for Relay Balance Window. The configured Judge0 endpoint returned an infrastructure error and the local Docker engine was unavailable. Both catalog milestones remain open.
+- Grouped the player name, current MMR, tier, and all-time record in a compact card above the history shortcut, refresh controls and tier guide. The record shows the completed-duel total, win rate or first-duel guidance, and win/loss/draw counts.
+- Chromium regression tests verified first-viewport visibility for populated and empty profiles at 375 × 667 and 1280 × 800. Existing keyboard tests confirmed access to the history shortcut and refresh action. All 1,987 tests across 116 files passed. Lint and typecheck passed.
+- Next, restore isolated Judge0 access and validate problems 1–20.
+
 ### 2026-12-02 - Incoming rematch visibility
 - Moved the rematch panel directly below the outcome and compacted the phone layout. The incoming prompt, countdown, Accept and Decline fit in the first viewport at 375 × 667 and 1280 × 800. New match remains the primary action in the idle outcome banner.
 - Polling preserves focus on existing controls. If a new invitation replaces the focused Rematch button, focus moves to the invitation summary and the next Tab reaches Accept. Expiry replaces the incoming prompt with deadline guidance, and server settlement removes the response controls.

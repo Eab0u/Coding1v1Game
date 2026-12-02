@@ -30,13 +30,21 @@ export default async function Profile({ params }: { params: Promise<{ username: 
         <a className="button button--primary" href={`/profile/${username}`}>Retry profile</a>
         <Link className="button button--secondary" href="/">Back to arena</Link>
       </Card> : data && <>
-        <p className="eyebrow">PLAYER PROFILE</p><h1>{data.username}</h1>
+        <Card className="profile-overview">
+          <h1>{data.username}</h1>
+          <div className="profile-rating"><strong>{Math.round(data.rating)} <small>MMR</small></strong><Badge tone="accent">{ratingTier(data.rating)}</Badge></div>
+          <section className="profile-record-section" aria-labelledby="record-title" aria-describedby="record-rules">
+            <h2 id="record-title">All-time match record</h2>
+            <p className="profile-record-summary"><strong>{completed} completed {completed === 1 ? "duel" : "duels"}</strong><span>{winRate ? `${winRate} win rate` : "Win rate appears after the first completed duel."}</span></p>
+            <dl className="profile-record">{([['Wins', data.record.wins], ['Losses', data.record.losses], ['Draws', data.record.draws]] as const).map(([label, count]) => <div key={label}><dt>{label}</dt><dd><strong>{count}</strong></dd></div>)}</dl>
+            <p id="record-rules" className="availability">Win rate is wins divided by all completed duels, including draws. Waiting, active and cancelled matches are excluded.</p>
+          </section>
+        </Card>
         {data.history.length > 0 && <p><a className="button button--secondary" href="#recent-duels-title">Jump to recent duels</a></p>}
         <section className="profile-refresh" aria-labelledby="profile-refresh-title">
           <div><h2 id="profile-refresh-title">Check the latest player stats</h2><p id="profile-refresh-note">Rating, tier, record and duel history reflect when this page loaded. Refresh after a completed duel to load the latest stats for this player.</p></div>
           <a className="button button--secondary" href={`/profile/${encodeURIComponent(data.username)}`} aria-describedby="profile-refresh-note">Refresh profile</a>
         </section>
-        <div className="profile-rating"><strong>{Math.round(data.rating)} <small>MMR</small></strong><Badge tone="accent">{ratingTier(data.rating)}</Badge></div>
         <details className="tier-guide">
           <summary>Explore rating tiers</summary>
           <p>Tier badges follow current MMR. Ratings are rounded for display; tier boundaries use the full rating.</p>
@@ -45,12 +53,6 @@ export default async function Profile({ params }: { params: Promise<{ username: 
           </li>)}</ul>
           <p>New players enter Bronze at 800 MMR. A tier can rise or fall as ratings change after completed duels.</p>
         </details>
-        <section className="profile-record-section" aria-labelledby="record-title" aria-describedby="record-rules">
-          <h2 id="record-title">All-time match record</h2>
-          <p className="profile-record-summary"><strong>{completed} completed {completed === 1 ? "duel" : "duels"}</strong><span>{winRate ? `${winRate} win rate` : "Win rate appears after the first completed duel."}</span></p>
-          <dl className="profile-record">{([['Wins', data.record.wins], ['Losses', data.record.losses], ['Draws', data.record.draws]] as const).map(([label, count]) => <div className="card" key={label}><dt>{label}</dt><dd><strong>{count}</strong></dd></div>)}</dl>
-          <p id="record-rules" className="availability">Win rate is wins divided by all completed duels, including draws. Waiting, active and cancelled matches are excluded.</p>
-        </section>
         <Card className="profile-climb"><h2>Rating journey</h2>{values.length ? <>
           <p>Last {data.ratings.length} rated {data.ratings.length === 1 ? "duel" : "duels"} · {Math.round(values[0])} → {Math.round(values.at(-1)!)} MMR</p>
           <p id="rating-window-note" className="rating-window-note">Showing {data.ratings.length} of up to 50 recent rated duels. Older rated duels may fall outside this window. The all-time record above includes every completed duel, including unrated duels.</p>
