@@ -1768,6 +1768,20 @@ it.each([320, 375, 1280])('jumps past the dashboard introduction to recent duels
     expect(await page.locator('#home-recent-duels-title').evaluate(el => document.activeElement === el)).toBe(true);
     await page.keyboard.press('Tab');
     expect(await page.locator('.recent-duel-result').first().evaluate(el => document.activeElement === el)).toBe(true);
+    const history = page.locator('.home-history');
+    const daily = page.locator('.daily-challenge');
+    expect(await history.evaluate(el => el.nextElementSibling?.classList.contains('daily-challenge'))).toBe(true);
+    const historyBounds = (await history.boundingBox())!;
+    const dailyBounds = (await daily.boundingBox())!;
+    if (width === 1280) {
+      expect(historyBounds.y).toBeCloseTo(dailyBounds.y);
+      expect(historyBounds.x + historyBounds.width).toBeLessThan(dailyBounds.x);
+      expect(historyBounds.width).toBeGreaterThan(dailyBounds.width);
+    } else {
+      expect(historyBounds.x).toBeCloseTo(dailyBounds.x);
+      expect(historyBounds.width).toBeCloseTo(dailyBounds.width);
+      expect(historyBounds.y + historyBounds.height).toBeLessThan(dailyBounds.y);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally { await page.close(); }
 });
