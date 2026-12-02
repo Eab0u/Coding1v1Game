@@ -112,7 +112,7 @@ it("names and styles profile links across incoming, accepted and outgoing friend
 
 it("keeps both leaderboard filters and derives the friend scope from the session", async () => {
   render(await Leaderboard({searchParams:Promise.resolve({scope:"friends",period:"weekly"})}));
-  expect(mocks.standings).toHaveBeenCalledWith({},"weekly","actor");
+  expect(mocks.standings).toHaveBeenCalledWith({},"weekly","actor",expect.any(Date));
   expect(screen.getByRole("link",{name:"Global rating"})).toHaveAttribute("href","/leaderboard?scope=friends");
   expect(screen.getByRole("link",{name:"Friends"})).toHaveAttribute("aria-current","page");
 });

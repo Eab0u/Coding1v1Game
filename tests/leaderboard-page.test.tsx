@@ -40,7 +40,7 @@ it("offers accessible period links and honest empty states", async () => {
 it("renders weekly standings and signed gains", async () => {
   mocks.load.mockResolvedValue([{username:"Ada", rating:912.4, score:12.4, rank:1}]);
   render(await Leaderboard({ searchParams: Promise.resolve({period:"weekly"}) }));
-  expect(mocks.load).toHaveBeenCalledWith({}, "weekly");
+  expect(mocks.load).toHaveBeenCalledWith({}, "weekly", undefined, expect.any(Date));
   expect(screen.getByRole("table", {name:"Weekly climb standings"})).toBeVisible();
   expect(screen.getByRole("rowheader", {name:"Ada"})).toBeVisible();
   expect(screen.getByText("+12 MMR")).toBeVisible();
@@ -63,7 +63,7 @@ it("omits the standings table when no players qualify", async () => {
 it("falls back to global for unknown periods and contains database errors", async () => {
   mocks.load.mockRejectedValue(new Error("SECRET"));
   render(await Leaderboard({ searchParams: Promise.resolve({period:"invalid"}) }));
-  expect(mocks.load).toHaveBeenCalledWith({}, "global");
+  expect(mocks.load).toHaveBeenCalledWith({}, "global", undefined, undefined);
   expect(screen.getByRole("alert")).toHaveTextContent("Standings unavailable");
   expect(screen.queryByText(/SECRET/)).not.toBeInTheDocument();
   expect(screen.queryByText("The first rivals are on their way.")).not.toBeInTheDocument();
@@ -73,7 +73,7 @@ it("falls back to global for unknown periods and contains database errors", asyn
 it.each(["global", "weekly"])("preserves the %s friends ladder when retrying a failed read", async period => {
   mocks.load.mockRejectedValue(new Error("private database details"));
   render(await Leaderboard({ searchParams: Promise.resolve({ period, scope: "friends" }) }));
-  expect(mocks.load).toHaveBeenCalledWith({}, period, "player");
+  expect(mocks.load).toHaveBeenCalledWith({}, period, "player", period === "weekly" ? expect.any(Date) : undefined);
   expect(screen.getByRole("alert")).toHaveTextContent("Standings unavailable");
   const retry = screen.getByRole("link", { name: "Retry standings" });
   expect(retry).toHaveAttribute("href", `/leaderboard?period=${period}&scope=friends`);
@@ -94,7 +94,7 @@ it("keeps signed-out friends standings as a sign-in state without a retry", asyn
 
 it.each(["global", "weekly"])("guides signed-in players through empty %s friends standings", async period => {
   render(await Leaderboard({ searchParams: Promise.resolve({ period, scope: "friends" }) }));
-  expect(mocks.load).toHaveBeenCalledWith({}, period, "player");
+  expect(mocks.load).toHaveBeenCalledWith({}, period, "player", period === "weekly" ? expect.any(Date) : undefined);
   expect(screen.getByRole("region", { name: period === "weekly" ? "Your circle’s next climb starts here." : "Bring your rivals to the ladder." })).toBeVisible();
   expect(screen.getByRole("link", { name: "Find a duel" })).toHaveAttribute("href", "/");
   expect(screen.getByRole("link", { name: "Invite friends" })).toHaveAttribute("href", "/friends");
@@ -274,6 +274,33 @@ it.each([
     view.unmount();
   }
 });
+it.each([
+  ["everyone", "populated"],
+  ["everyone", "empty"],
+  ["friends", "populated"],
+  ["friends", "empty"],
+])("keeps the queried UTC week across Monday midnight for %s %s standings", async (scope, state) => {
+  vi.useFakeTimers({ toFake: ["Date"] });
+  const snapshot = new Date("2026-11-08T23:59:59.999Z");
+  vi.setSystemTime(snapshot);
+  const friends = scope === "friends";
+  mocks.load.mockImplementationOnce(async () => {
+    vi.setSystemTime(new Date("2026-11-09T00:00:00.000Z"));
+    return state === "populated" ? [{ username: "Ada", rating: 810, score: 10, rank: 1 }] : [];
+  });
+
+  render(await Leaderboard({ searchParams: Promise.resolve({ period: "weekly", scope }) }));
+
+  expect(mocks.load).toHaveBeenCalledWith({}, "weekly", friends ? "player" : undefined, snapshot);
+  const window = screen.getByText("Current UTC week").parentElement!;
+  expect(Array.from(window.querySelectorAll("time"), time => time.dateTime)).toEqual([
+    "2026-11-02T00:00:00.000Z",
+    "2026-11-09T00:00:00.000Z",
+  ]);
+  if (state === "populated") expect(screen.getByRole("link", { name: "Ada" })).toBeVisible();
+  else expect(screen.getByRole("region", { name: friends ? "Your circle’s next climb starts here." : "A new week. An open ladder." })).toBeVisible();
+});
+
 it.each(["global", "unavailable", "signed-out"])("withholds weekly window for %s standings", async state => {
   if (state === "unavailable") mocks.load.mockRejectedValue(new Error("offline"));
   if (state === "signed-out") mocks.current.mockResolvedValue(null);

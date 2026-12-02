@@ -10,8 +10,8 @@ export const metadata = { title: "Leaderboard | CodeDuel" };
 
 export const dynamic = "force-dynamic";
 
-function WeeklyWindow() {
-  const start = new Date();
+function WeeklyWindow({ snapshot }: { snapshot: Date }) {
+  const start = new Date(snapshot);
   start.setUTCHours(0, 0, 0, 0);
   start.setUTCDate(start.getUTCDate() - (start.getUTCDay() + 6) % 7);
   const end = new Date(start);
@@ -34,15 +34,16 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   const scope = (await searchParams).scope === "friends";
   let needsLogin = false;
   const period = (await searchParams).period === "weekly" ? "weekly" : "global";
+  const snapshot = period === "weekly" ? new Date() : undefined;
   const retryHref = `/leaderboard?period=${period}${scope ? "&scope=friends" : ""}`;
   let entries: LeaderboardEntry[] = [];
   let unavailable = false;
   try {
     if (scope) {
       const user = await auth.current((await cookies()).get(SESSION_COOKIE)?.value);
-      if (user) entries = await loadLeaderboard(database(), period, user.id);
+      if (user) entries = await loadLeaderboard(database(), period, user.id, snapshot);
       else needsLogin = true;
-    } else entries = await loadLeaderboard(database(), period);
+    } else entries = await loadLeaderboard(database(), period, undefined, snapshot);
   } catch { unavailable = true; }
   return <div className="shell">
     <a className="skip-link" href="#main">Skip to content</a>
@@ -97,7 +98,7 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
           </section>}
         <p><Link href="/friends">Manage friends</Link></p>
         <p id="ranking-rules" className="availability">{period === "weekly" ? "Ranked by net rating gained in completed duels since Monday 00:00 UTC. Players with no completed rated duels this week are excluded." : "Ranked by current rating, including new players. Equal ratings share a rank."} Tier badges follow current MMR, using full precision even when the displayed rating rounds up. Rankings use full precision; displayed values are rounded. Ties share a rank.</p>
-        {period === "weekly" && !unavailable && !needsLogin && <WeeklyWindow />}
+        {snapshot && !unavailable && !needsLogin && <WeeklyWindow snapshot={snapshot} />}
         <details className="tier-guide">
           <summary>Explore leaderboard rating tiers</summary>
           <p>Badges show current rating tiers on both ladders. Weekly gains determine weekly rank, but do not determine your tier.</p>

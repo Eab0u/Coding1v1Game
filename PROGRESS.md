@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Weekly standings snapshot
+- Weekly standings now use one request timestamp for the Monday UTC cutoff, the latest eligible completion time and the displayed date range.
+- Added rollover tests for populated and empty Everyone and Friends standings, plus embedded Postgres checks for completions at and around the cutoff. Updated the Friends page test to verify that the snapshot travels with the signed-in player ID.
+- All 2,106 tests across 117 files passed on rerun. Lint and typecheck passed. An arena keyboard-scroll assertion failed on the first run and passed on rerun.
+- Isolated Judge0 access remains the blocker for validating the launch catalog.
+
 ### 2026-12-02 - Periodic correctness and UI review
 - Reviewed the recent home, profile, leaderboard and recovery changes against the design goals, including action order, responsive layout, chart legibility, loading feedback and reduced-motion styling.
 - Aligned the profile rating scale labels with their gridlines. Chromium now measures all three label positions at 320, 375 and 1280 pixels.
