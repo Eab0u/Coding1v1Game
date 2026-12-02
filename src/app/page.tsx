@@ -18,6 +18,22 @@ export default async function Home() {
     user = await auth.current((await cookies()).get(SESSION_COOKIE)?.value);
     data = await loadHome(database(), user?.id);
   } catch { unavailable = true; }
+  const firstDuelGuide = (
+    <aside className="arena-guide" aria-labelledby="arena-guide-title">
+      <details className="first-duel-guide">
+        <summary id="arena-guide-title">Before your first duel</summary>
+        <p>Pairing requires a published, validated problem in your rating band. If none is available, try again later.</p>
+        <p>Once paired, both players have 60 seconds to click Ready. The duel clock starts when both are ready; an expired reservation does not change ratings.</p>
+        <h3>Plan your duel</h3>
+        <p id="duel-length-note">Difficulty follows the two players&apos; average rating. Allow time for the full duel after both players are ready.</p>
+        <dl className="duel-lengths" aria-label="Duel lengths by difficulty" aria-describedby="duel-length-note">
+          <div><dt>Easy</dt><dd><strong>5 minutes</strong><span>Below 1200 MMR</span></dd></div>
+          <div><dt>Medium</dt><dd><strong>15 minutes</strong><span>1200 to below 1600 MMR</span></dd></div>
+          <div><dt>Hard</dt><dd><strong>30 minutes</strong><span>1600+ MMR</span></dd></div>
+        </dl>
+      </details>
+    </aside>
+  );
   return (
     <div className="shell">
       <a className="skip-link" href="#main">Skip to content</a>
@@ -35,34 +51,46 @@ export default async function Home() {
           {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
           <a className="button button--primary" href="/">Retry dashboard</a>
           <a className="button button--secondary" href="/leaderboard">View leaderboard</a>
-        </Card> : <section className="hero" aria-labelledby="welcome">
+        </Card> : <section className={user ? "hero hero--signed-in" : "hero"} aria-labelledby="welcome">
           <div>
-            <p className="eyebrow">ONE PROBLEM. TWO PLAYERS.</p>
-            <h1 id="welcome">Your next rival<br />thinks in code.</h1>
-            <p className="intro">Ranked Python duels. Solve the same algorithm problem, race the clock, and climb the ladder.</p>
+            {!user && <p className="eyebrow">ONE PROBLEM. TWO PLAYERS.</p>}
+            <h1 id="welcome">{user ? "Ranked duels" : <>Your next rival<br />thinks in code.</>}</h1>
+            {!user && <p className="intro">Ranked Python duels. Solve the same algorithm problem, race the clock, and climb the ladder.</p>}
             <Play signedIn={!!user} />
-            <aside className="arena-guide" aria-labelledby="arena-guide-title">
-              <details className="first-duel-guide">
-              <summary id="arena-guide-title">Before your first duel</summary>
-              <p>Pairing requires a published, validated problem in your rating band. If none is available, try again later.</p>
-              <p>Once paired, both players have 60 seconds to click Ready. The duel clock starts when both are ready; an expired reservation does not change ratings.</p>
-              <h3>Plan your duel</h3>
-              <p id="duel-length-note">Difficulty follows the two players&apos; average rating. Allow time for the full duel after both players are ready.</p>
-              <dl className="duel-lengths" aria-label="Duel lengths by difficulty" aria-describedby="duel-length-note">
-                <div><dt>Easy</dt><dd><strong>5 minutes</strong><span>Below 1200 MMR</span></dd></div>
-                <div><dt>Medium</dt><dd><strong>15 minutes</strong><span>1200 to below 1600 MMR</span></dd></div>
-                <div><dt>Hard</dt><dd><strong>30 minutes</strong><span>1600+ MMR</span></dd></div>
-              </dl>
-              </details>
-            </aside>
+            {!user && firstDuelGuide}
           </div>
-          <Card>
+          {user ? <Card className="home-ladder">
+            <p className="eyebrow">YOUR LADDER</p>
+            <div className="home-ladder-stats">
+              <div>
+                <h2>{Math.round(user.rating)} <small>MMR</small></h2>
+                <Badge tone="accent">{ratingTier(user.rating)}</Badge>
+              </div>
+              <div className="home-streak">
+                <dl aria-describedby="home-streak-note">
+                  <dt>Current win streak</dt>
+                  <dd>{data.streak} consecutive {data.streak === 1 ? "win" : "wins"}</dd>
+                </dl>
+              </div>
+            </div>
+            <details className="tier-guide">
+              <summary>Explore rating tiers</summary>
+              <p className="home-tier-note">Displayed ratings are rounded. Tier boundaries use your full rating, even when the displayed MMR rounds up. New players start in Bronze at 800 MMR.</p>
+              <ul aria-label="Rating tier thresholds">{RATING_TIERS.map(tier => <li key={tier.name} className={ratingTier(user.rating) === tier.name ? "tier-guide-current" : undefined}>
+                <strong>{tier.name}</strong><span>{tier.minimum}+ MMR</span>{ratingTier(user.rating) === tier.name && <span className="tier-guide-marker">Current tier</span>}
+              </li>)}</ul>
+              <p>Your tier can rise or fall after completed duels. Refresh this dashboard to check your latest standing.</p>
+            </details>
+            <p id="home-streak-note">Consecutive wins across your completed duels. A loss or draw resets the count; cancelled reservations do not count.</p>
+            {data.streak === 0 && <p className="home-streak-empty">Your next win starts a new streak.</p>}
+          </Card> : <Card>
             <div className="preview-header"><Badge tone="accent">Python arena</Badge><Badge>1 vs 1</Badge></div>
             <h2>Same challenge.<br />Your own approach.</h2>
             <div className="duel-mark" aria-hidden="true"><span className="player-mark">{">_"}</span><span>VS</span><span className="player-mark">{"</>"}</span></div>
             <p className="preview-caption">One function. Hidden tests. A place on the ladder.</p>
-          </Card>
+          </Card>}
         </section>}
+        {!unavailable && user && firstDuelGuide}
         {!unavailable && <aside className="dashboard-refresh" aria-labelledby="dashboard-refresh-title">
           <div><h2 id="dashboard-refresh-title">Your dashboard at a glance</h2><p id="dashboard-refresh-note">Ratings, streaks, recent duels and the daily preview reflect when this page loaded. Refresh after a completed duel or a new UTC day to see the latest available data.</p></div>
           {/* A document request reloads both the session and dashboard data. */}
@@ -74,15 +102,8 @@ export default async function Home() {
           {user && data.recent.length > 0 && <a className="button button--secondary home-history-shortcut" href="#home-recent-duels-title">Jump to recent duels</a>}
           {data.daily && <a className="button button--secondary home-daily-shortcut" href="#home-daily-challenge-title">Jump to daily challenge</a>}
         </nav>}
-        {!unavailable && <section className="dashboard-grid" aria-label="Player dashboard">
-          <Card className="home-ladder"><p className="eyebrow">YOUR LADDER</p><h2>{user ? Math.round(user.rating) : "800"} <small>MMR</small></h2>{user && <><Badge tone="accent">{ratingTier(user.rating)}</Badge><p className="home-tier-note">Your tier follows your current MMR at full precision. Displayed ratings are rounded.</p><details className="tier-guide">
-            <summary>Explore rating tiers</summary>
-            <p>Tier boundaries use your full rating, even when the displayed MMR rounds up. New players start in Bronze at 800 MMR.</p>
-            <ul aria-label="Rating tier thresholds">{RATING_TIERS.map(tier => <li key={tier.name} className={ratingTier(user.rating) === tier.name ? "tier-guide-current" : undefined}>
-              <strong>{tier.name}</strong><span>{tier.minimum}+ MMR</span>{ratingTier(user.rating) === tier.name && <span className="tier-guide-marker">Current tier</span>}
-            </li>)}</ul>
-            <p>Your tier can rise or fall after completed duels. Refresh this dashboard to check your latest standing.</p>
-          </details></>}{user ? <div className="home-streak"><dl aria-describedby="home-streak-note"><dt>Current win streak</dt><dd>{data.streak} consecutive {data.streak === 1 ? "win" : "wins"}</dd></dl><p id="home-streak-note">Consecutive wins across your completed duels. A loss or draw resets the count; cancelled reservations do not count.</p>{data.streak === 0 && <p className="home-streak-empty">Your next win starts a new streak.</p>}</div> : <p>Your starting rating. Sign in to track your climb.</p>}</Card>
+        {!unavailable && <section className={user ? "dashboard-grid dashboard-grid--signed-in" : "dashboard-grid"} aria-label="Player dashboard">
+          {!user && <Card className="home-ladder"><p className="eyebrow">YOUR LADDER</p><h2>800 <small>MMR</small></h2><p>Your starting rating. Sign in to track your climb.</p></Card>}
           <Card className="daily-challenge"><p className="eyebrow">DAILY CHALLENGE (UTC)</p>{data.daily ? <><h2 id="home-daily-challenge-title" tabIndex={-1}>{data.daily.title}</h2><Badge>{data.daily.difficulty}</Badge>{Array.isArray(data.daily.topics) && data.daily.topics.length > 0 && <div className="daily-topics"><p>Practice topics</p><ul aria-label="Daily challenge topics">{data.daily.topics.map((topic: string, index: number) => <li key={index}>{topic}</li>)}</ul></div>}<p className="daily-preview-note">A daily problem preview. Practice submissions are not available yet.</p><p id="daily-signature-hint" className="daily-signature-hint">Function signature. Scroll sideways to read long lines. Keyboard: focus the code and use the arrow keys.</p><pre className="daily-signature" role="region" aria-label="Daily challenge function signature" aria-describedby="daily-signature-hint" tabIndex={0}><code>{data.daily.function_signature}</code></pre><details className="daily-statement"><summary>Read challenge statement</summary><div>{data.daily.statement}</div>{data.daily.constraints?.trim() && <section className="daily-constraints" aria-labelledby="daily-constraints-title"><h3 id="daily-constraints-title">Input constraints</h3><p className="daily-constraints-note">Use the largest allowed inputs to plan your solution.</p><p className="daily-constraints-text">{data.daily.constraints}</p></section>}{Array.isArray(data.daily.examples) && data.daily.examples.length > 0 && <section className="daily-examples" aria-labelledby="daily-examples-title"><h3 id="daily-examples-title">Public examples</h3><p>These examples illustrate the function contract. Duel submissions are scored against separate hidden tests.</p><ProblemExamples examples={data.daily.examples} /></section>}</details></> : <><h2>A fresh challenge is on its way.</h2><p>Daily problems appear here once the validated catalog is published.</p></>}</Card>
           <Card className="home-history"><h2 id="home-recent-duels-title" tabIndex={-1}>Recent duels</h2>{user && <p className="home-history-note">Your latest five completed duels. MMR changes are rounded; a displayed zero can include a small gain or loss. Your profile shows up to 20, plus your record and rating journey.</p>}{data.recent.length ? <ul className="recent-duels">{data.recent.map(match => { const outcome = match.winner_id === user?.id ? "WIN" : match.winner_id ? "LOSS" : "DRAW"; return <li key={match.id}><strong className={`history-result history-result--${outcome.toLowerCase()}`}>{outcome}</strong><span><Link className="recent-duel-result" href={`/match/${encodeURIComponent(match.id)}/results`} aria-label={`View results for ${match.title} against ${match.opponent}`}>{match.title}</Link><small>vs <Link className="recent-duel-opponent" href={`/profile/${encodeURIComponent(match.opponent)}`}>{match.opponent}</Link></small><span className="home-rating-change">{match.delta == null ? "Rating change unavailable" : `${Math.round(match.delta) > 0 ? "+" : ""}${Math.round(match.delta) || 0} MMR change`}</span><DuelDate value={match.completed_at} /></span></li>; })}</ul> : <p>{user ? "Your first duel starts your story. Completed matches will appear here." : "Sign in to see your match history."}</p>}{user && <Link className="button button--secondary home-history-link" href={`/profile/${encodeURIComponent(user.username)}`}>View your duel history</Link>}</Card>
         </section>}

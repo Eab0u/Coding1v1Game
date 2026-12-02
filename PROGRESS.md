@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Signed-in home ladder overview
+- Retried Relay Balance Window and Relay Stable Captures in Judge0. The configured endpoint refused the connection, so both catalog milestones remain open.
+- Replaced the signed-in home preview card with a compact MMR, tier and win streak overview beside Play. Shortened the heading to Ranked duels and placed the first-duel guide immediately below the overview and Play area.
+- Updated Chromium coverage for the first viewport at 375 × 667 and 1280 × 800, the tier guide and keyboard order. The full suite passed all 2,055 tests across 116 files. Typecheck and lint for the changed TypeScript files passed.
+- Next, restore isolated Judge0 access and validate problems 1–20.
+
 ### 2026-12-02 - Friends invitation layout
 - Retried Relay Balance Window and Relay Stable Captures. The configured Judge0 endpoint refused TCP connections, and Docker Desktop reports cgroup v2 with no Judge0 containers. Both catalog milestones remain open. No Python solutions ran on the host.
 - Moved the signed-in invitation form ahead of refresh, section links and the guide. Used a shorter page heading and a green accent on the invitation card. Preserved invitation feedback and the keyboard path through refresh and section links.

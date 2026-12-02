@@ -1394,10 +1394,10 @@ it.each([320, 375, 1280])('keeps the home rating tier readable at %spx', async w
     expect(await card.textContent()).toContain('Displayed ratings are rounded.');
     const streak = card.locator('.home-streak');
     expect(await streak.isVisible()).toBe(true);
-    expect(await streak.textContent()).toContain('A loss or draw resets the count');
+    expect(await card.locator('#home-streak-note').textContent()).toContain('A loss or draw resets the count');
     expect(await streak.locator('dd').textContent()).toBe('0 consecutive wins');
-    expect(await streak.evaluate(el => getComputedStyle(el).borderTopStyle)).toBe('solid');
-    expect(await streak.locator('p').first().evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    expect(await streak.evaluate(el => getComputedStyle(el).borderInlineStartStyle)).toBe('solid');
+    expect(await streak.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     const outer = (await card.boundingBox())!;
     const inner = (await badge.boundingBox())!;
     expect(inner.x).toBeGreaterThanOrEqual(outer.x);
@@ -1608,6 +1608,18 @@ it.each([
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
     expect((await refresh.boundingBox())!.y).toBeGreaterThan(bounds.y + bounds.height);
     expect((await shortcuts.boundingBox())!.y).toBeGreaterThan(bounds.y + bounds.height);
+    if (signedIn) {
+      const stats = page.locator('.home-ladder-stats');
+      const standing = (await stats.boundingBox())!;
+      expect(await stats.innerText()).toContain('800 MMR');
+      expect(await stats.innerText()).toContain('Bronze');
+      expect(await stats.innerText()).toContain('0 consecutive wins');
+      expect(standing.y).toBeGreaterThanOrEqual(0);
+      expect(standing.y + standing.height).toBeLessThanOrEqual(height);
+      expect((await refresh.boundingBox())!.y).toBeGreaterThan(standing.y + standing.height);
+    } else {
+      expect(await page.locator('.home-ladder-stats').count()).toBe(0);
+    }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
     const account = signedIn ? `Account: ${username}` : 'Sign in / Create account';
@@ -1619,6 +1631,10 @@ it.each([
       expect(await page.getByRole('button', { name: 'Sound off' }).evaluate(el => document.activeElement === el)).toBe(true);
     }
     await page.keyboard.press('Tab');
+    if (signedIn) {
+      expect(await page.locator('.home-ladder .tier-guide summary').evaluate(el => document.activeElement === el)).toBe(true);
+      await page.keyboard.press('Tab');
+    }
     expect(await page.locator('.first-duel-guide summary').evaluate(el => document.activeElement === el)).toBe(true);
     await page.keyboard.press('Tab');
     expect(await refresh.evaluate(el => document.activeElement === el)).toBe(true);
@@ -1776,7 +1792,7 @@ it.each([320, 375, 1280])('opens dashboard tier guidance by keyboard at %spx', a
     expect(await list.isVisible()).toBe(false);
     expect(await summary.evaluate(el => el === document.activeElement)).toBe(true);
     await page.keyboard.press('Tab');
-    expect(await page.getByRole('region', {name:'Daily challenge function signature'}).evaluate(el => el === document.activeElement)).toBe(true);
+    expect(await page.locator('.first-duel-guide summary').evaluate(el => el === document.activeElement)).toBe(true);
   } finally { await page.close(); }
 });
 
