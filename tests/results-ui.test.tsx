@@ -325,7 +325,7 @@ it.each([-1, NaN, Infinity, -Infinity, undefined])('withholds invalid saved timi
  const result:DuelResult={title:'Sample',outcome:'WIN',players:[{...players[0],cpu:value as number,submitted:value as number}]};
  const view=render(<Results result={result}/>);
  const panel=within(screen.getByRole('region',{name:'Your result'}));
- expect(scoreCell('Benchmark CPU',0)).toHaveTextContent('Unavailable');
+ expect(scoreCell('Benchmark CPU',0)).toHaveTextContent(/^Unavailable$/);
  expect(scoreCell('Submitted after start',0)).toHaveTextContent('Unavailable');
  expect(panel.queryByRole('progressbar')).toBeNull();
  expect(panel.getByText('Submission history unavailable')).toBeVisible();
@@ -340,7 +340,7 @@ it.each([-1, NaN, Infinity, -Infinity, undefined])('withholds invalid saved timi
  expect(scoreCell('Benchmark CPU',0)).toHaveTextContent('12.35 ms');
  expect(scoreCell('Submitted after start',0)).toHaveTextContent('1.25 s');
  view.rerender(<Results result={{...result,players:[{...players[0],passed:0,cpu:null,submitted:null}]}}/>);
- expect(scoreCell('Benchmark CPU',0)).toHaveTextContent('Not recorded');
+ expect(scoreCell('Benchmark CPU',0)).toHaveTextContent(/^Not recorded$/);
  expect(scoreCell('Submitted after start',0)).toHaveTextContent('No submission');
 });
 

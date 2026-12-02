@@ -30,7 +30,7 @@ function ScoreComparison({players}: {players: DuelResult["players"]}) {
       submitted: validTime(player.submitted)
         ? `${(player.submitted / 1000).toFixed(2)} s`
         : player.submitted === null && countsMissing ? "Not recorded" : fallback ? "No submission" : "Unavailable",
-      fallback,
+      cpuLabel: validTime(player.cpu) ? (fallback ? "Fallback benchmark CPU" : "Median benchmark CPU") : null,
     };
   });
   return <table className="card result-score-table" aria-labelledby="player-comparison">
@@ -40,7 +40,7 @@ function ScoreComparison({players}: {players: DuelResult["players"]}) {
     <tbody>
       <tr><th scope="row">Hidden tests passed</th>{scores.map(score => <td key={score.username}>{score.tests}</td>)}</tr>
       <tr><th scope="row">Benchmark CPU</th>{scores.map(score =>
-        <td key={score.username}>{score.cpu}<small>{score.fallback ? "Fallback benchmark CPU" : "Median benchmark CPU"}</small></td>
+        <td key={score.username}>{score.cpu}{score.cpuLabel && <small>{score.cpuLabel}</small>}</td>
       )}</tr>
       <tr><th scope="row">Submitted after start</th>{scores.map(score => <td key={score.username}>{score.submitted}</td>)}</tr>
     </tbody>

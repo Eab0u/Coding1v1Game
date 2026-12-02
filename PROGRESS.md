@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Periodic quality and UI/UX review
+- Reviewed recent dashboard and results changes, Friends navigation, shared styling and route loading/error states. Checked the shared primary button at 6.91:1 contrast and muted card text at 7.31:1. The stylesheet disables animations under reduced motion.
+- Fixed the results table showing median or fallback CPU captions alongside missing or invalid times. Added exact-cell assertions for both states. Valid measured and fallback scores retain their captions.
+- Added a results hierarchy item to GOAL.md. The viewer's rating change sits below several panels; the item specifies phone and desktop acceptance criteria for bringing it into the outcome banner.
+- All 2,078 tests passed across 117 files, including Chromium results checks at 320, 375 and 1280 px. TypeScript and lint for the changed code passed.
+
 ### 2026-12-02 - Compact home dashboard controls
 - Retried Relay Balance Window and Relay Stable Captures. Both validation attempts stopped because the configured isolated Judge0 deployment was unavailable. Both catalog milestones remain open.
 - Grouped dashboard refresh and the available recent-duel and daily-challenge shortcuts below Play. Shortened the visible shortcut labels so they fit side by side on phones. Kept snapshot guidance visible and preserved keyboard order and jump destinations.
