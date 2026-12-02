@@ -39,6 +39,11 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Guest home dashboard
+- Replaced the guest history placeholder with a compact account card that explains ranked queue access, rating and win streak tracking, and completed duel history. The card links to the existing account page.
+- Added guest and signed-in rendering assertions and Chromium checks for the account link, keyboard order and horizontal overflow at 375 × 667 and 1280 × 800. All 2,057 tests across 116 files passed. Typecheck and lint for the changed TypeScript files passed.
+- Next, restore isolated Judge0 access and validate problems 1–20. Both catalog validation milestones remain open.
+
 ### 2026-12-02 - Recent duels dashboard layout
 - Retried Relay Balance Window and Relay Stable Captures. The configured Judge0 sandbox remained unreachable, so both catalog milestones stay open. No draft solutions ran on the host.
 - Put Recent duels first in the signed-in dashboard content, with a wider history column beside the daily challenge on desktop and a single column on phones. The dashboard shortcuts still lead directly to both sections.

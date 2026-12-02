@@ -34,14 +34,14 @@ export default async function Home() {
       </details>
     </aside>
   );
-  const recentDuels = (
+  const recentDuels = user && (
     <Card className="home-history">
       <h2 id="home-recent-duels-title" tabIndex={-1}>Recent duels</h2>
-      {user && <p className="home-history-note">Your latest five completed duels. MMR changes are rounded; a displayed zero can include a small gain or loss. Your profile shows up to 20, plus your record and rating journey.</p>}
+      <p className="home-history-note">Your latest five completed duels. MMR changes are rounded; a displayed zero can include a small gain or loss. Your profile shows up to 20, plus your record and rating journey.</p>
       {data.recent.length ? (
         <ul className="recent-duels">
           {data.recent.map(match => {
-            const outcome = match.winner_id === user?.id ? "WIN" : match.winner_id ? "LOSS" : "DRAW";
+            const outcome = match.winner_id === user.id ? "WIN" : match.winner_id ? "LOSS" : "DRAW";
             return (
               <li key={match.id}>
                 <strong className={`history-result history-result--${outcome.toLowerCase()}`}>{outcome}</strong>
@@ -55,8 +55,8 @@ export default async function Home() {
             );
           })}
         </ul>
-      ) : <p>{user ? "Your first duel starts your story. Completed matches will appear here." : "Sign in to see your match history."}</p>}
-      {user && <Link className="button button--secondary home-history-link" href={`/profile/${encodeURIComponent(user.username)}`}>View your duel history</Link>}
+      ) : <p>Your first duel starts your story. Completed matches will appear here.</p>}
+      <Link className="button button--secondary home-history-link" href={`/profile/${encodeURIComponent(user.username)}`}>View your duel history</Link>
     </Card>
   );
   return (
@@ -129,9 +129,15 @@ export default async function Home() {
         </nav>}
         {!unavailable && <section className={user ? "dashboard-grid dashboard-grid--signed-in" : "dashboard-grid"} aria-label="Player dashboard">
           {!user && <Card className="home-ladder"><p className="eyebrow">YOUR LADDER</p><h2>800 <small>MMR</small></h2><p>Your starting rating. Sign in to track your climb.</p></Card>}
-          {user && recentDuels}
+          {recentDuels}
           <Card className="daily-challenge"><p className="eyebrow">DAILY CHALLENGE (UTC)</p>{data.daily ? <><h2 id="home-daily-challenge-title" tabIndex={-1}>{data.daily.title}</h2><Badge>{data.daily.difficulty}</Badge>{Array.isArray(data.daily.topics) && data.daily.topics.length > 0 && <div className="daily-topics"><p>Practice topics</p><ul aria-label="Daily challenge topics">{data.daily.topics.map((topic: string, index: number) => <li key={index}>{topic}</li>)}</ul></div>}<p className="daily-preview-note">A daily problem preview. Practice submissions are not available yet.</p><p id="daily-signature-hint" className="daily-signature-hint">Function signature. Scroll sideways to read long lines. Keyboard: focus the code and use the arrow keys.</p><pre className="daily-signature" role="region" aria-label="Daily challenge function signature" aria-describedby="daily-signature-hint" tabIndex={0}><code>{data.daily.function_signature}</code></pre><details className="daily-statement"><summary>Read challenge statement</summary><div>{data.daily.statement}</div>{data.daily.constraints?.trim() && <section className="daily-constraints" aria-labelledby="daily-constraints-title"><h3 id="daily-constraints-title">Input constraints</h3><p className="daily-constraints-note">Use the largest allowed inputs to plan your solution.</p><p className="daily-constraints-text">{data.daily.constraints}</p></section>}{Array.isArray(data.daily.examples) && data.daily.examples.length > 0 && <section className="daily-examples" aria-labelledby="daily-examples-title"><h3 id="daily-examples-title">Public examples</h3><p>These examples illustrate the function contract. Duel submissions are scored against separate hidden tests.</p><ProblemExamples examples={data.daily.examples} /></section>}</details></> : <><h2>A fresh challenge is on its way.</h2><p>Daily problems appear here once the validated catalog is published.</p></>}</Card>
-          {!user && recentDuels}
+          {!user && <Card className="home-guest-account">
+            <div>
+              <h2>What you unlock with an account</h2>
+              <p>Queue for ranked Python duels, track your rating and win streak, and revisit completed matches.</p>
+            </div>
+            <Link className="button button--secondary" href="/account">Sign in or create an account</Link>
+          </Card>}
         </section>}
         <section className="principles" aria-labelledby="scoring">
           <h2 id="scoring">What wins a duel?</h2>

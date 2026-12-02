@@ -80,7 +80,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
 
 ## Backlog (check off as done)
 - [x] Put Recent duels first in the signed-in dashboard content. Pair it with the daily challenge on desktop and stack them in reading order on phones, with no horizontal overflow or lost keyboard destinations.
-- [ ] Polish the guest home dashboard by replacing its empty personal history card with a compact explanation of what signing in unlocks.
+- [x] Polish the guest home dashboard by replacing its empty personal history card with a compact explanation of what signing in unlocks.
 - [x] Bring signed-in rating, tier and win streak alongside Play on the home page. Show all three stats in the first viewport at 375 × 667 and 1280 × 800, ahead of dashboard utilities, with keyboard access to the tier and first-duel guides.
 - [x] Put the signed-in Friends invitation form ahead of refresh controls and explanatory guides. Show the complete Send friend request action in the first viewport for empty and populated lists at 375 × 667 and 1280 × 800. Keep invitation feedback and keyboard access to the friend sections.
 - [x] Put the public profile overview ahead of page utilities. Group the player name, current MMR, tier, completed-duel total, win rate, and win/loss/draw counts. Verify the overview fits in the first viewport for populated and empty profiles at 375 × 667 and 1280 × 800. Preserve keyboard access to the history shortcut and refresh action.

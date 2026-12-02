@@ -1786,6 +1786,23 @@ it.each([320, 375, 1280])('jumps past the dashboard introduction to recent duels
   } finally { await page.close(); }
 });
 
+it.each([375, 1280])('shows the guest account card and its keyboard action at %spx', async width => {
+  const page = await browser.newPage({ viewport: { width, height: width === 375 ? 667 : 800 } });
+  try {
+    state.signedIn = false;
+    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Home())}`);
+    const card = page.locator('.home-guest-account');
+    const account = card.getByRole('link', { name: 'Sign in or create an account' });
+    expect(await card.getByRole('heading').isVisible()).toBe(true);
+    expect(await account.getAttribute('href')).toBe('/account');
+    expect((await account.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await page.locator('.daily-statement > summary').focus();
+    await page.keyboard.press('Tab');
+    expect(await account.evaluate(el => el === document.activeElement)).toBe(true);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally { state.signedIn = true; await page.close(); }
+});
+
 it.each([320, 375, 1280])('opens dashboard tier guidance by keyboard at %spx', async width => {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   try {
