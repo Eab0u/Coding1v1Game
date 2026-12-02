@@ -123,9 +123,12 @@ function ArenaSession({initial}:{initial:ArenaSnapshot}) {
   const actionPending=!!sending && !submissionExpired && !reservationExpired && match.status===(sending==="ready" ? "pending" : "active");
   const progressPhase=match.status==="active" ? seconds===0 ? "settling" : "active"
     : match.status==="completed" ? "completed" : match.status==="cancelled" ? "cancelled" : "pending";
+  const actionFeedback = submitStatusMessage({submissionExpired,reservationExpired,actionPending,sending,submission,status:match.status,playerReady});
+  const submitDescription = match.status === "pending" ? "readiness-status" : "submission-status";
   const finalMinute=match.status==="active" && seconds!==null && seconds>0 && seconds<=60;
+  const sectionNavigation = <nav className="arena-navigation" aria-label="Arena sections"><a className="button button--secondary" href="#arena-problem-title">Read problem</a><a className="button button--secondary" href="#arena-solution-title">Your solution</a></nav>;
   return <div className="shell arena"><a className="skip-link" href="#main-content">Skip to duel</a><header className="site-header"><Link className="brand" href="/">Code<span className="accent">Duel</span></Link><span>Python arena</span><DuelFeedback feedback={feedback}/></header>
-    <main id="main-content" tabIndex={-1}><nav className="arena-navigation" aria-label="Arena sections"><a className="button button--secondary" href="#arena-problem-title">Read problem</a><a className="button button--secondary" href="#arena-solution-title">Your solution</a></nav><div className="arena-scoreboard">
+    <main id="main-content" tabIndex={-1}>{match.status!=="pending" && sectionNavigation}<div className={match.status==="pending" ? "arena-scoreboard arena-scoreboard--pending" : "arena-scoreboard"}>
       <div><span className="eyebrow">YOU</span><h2>{match.player.username}</h2><p>{Math.round(match.player.rating)} MMR</p></div>
       <div className={`arena-clock${match.status==="pending" && reservationSeconds!==null ? " arena-clock--reservation" : ""}${finalMinute ? " arena-clock--urgent" : ""}`}><span className="eyebrow">{match.status}</span><p role="timer" aria-label="Time remaining">{match.status==="pending" ? reservationSeconds===null ? "Waiting to start" : reservationSeconds===0 ? "Confirming status" : `Ready in ${reservationSeconds}s` : seconds===null ? "No timer" : `${Math.floor(seconds/60)}:${String(seconds%60).padStart(2,"0")}`}</p></div>
       <div><span className="eyebrow">OPPONENT</span><h2>{match.opponent.username}</h2><p>{Math.round(match.opponent.rating)} MMR</p></div>
@@ -133,10 +136,15 @@ function ArenaSession({initial}:{initial:ArenaSnapshot}) {
     <p role="status" aria-label="Duel start" aria-live="polite" aria-atomic="true" className={match.status==="active" && seconds!==null && seconds>0 ? "arena-started" : "sr-only"}>{match.status==="active" && seconds!==null && seconds>0 ? "Duel started. The clock is running. You can now submit your solution; submit your latest edits before time expires." : ""}</p>
     <div role="status" aria-atomic="true" className={finalMinute ? "arena-time-warning" : undefined}>{finalMinute ? "Final minute. Submit your latest edits before the clock expires." : ""}</div>
     <p role="status" aria-label="Readiness expiry" aria-live="polite" aria-atomic="true" className="sr-only">{reservationExpired ? "Time to mark ready has expired. Waiting for server confirmation of activation or cancellation. This page keeps checking automatically; no result or rating change is confirmed." : ""}</p>
-    {match.status==="pending" && <section className="arena-readiness" aria-label="Duel readiness" role="status" aria-live={reservationExpired ? "off" : "polite"}>
-      <div><span className={`badge${playerReady ? " arena-ready" : ""}`}>You: {playerReady ? "Ready" : "Not ready"}</span><span className={`badge${match.opponent.ready ? " arena-ready" : ""}`}>Opponent: {match.opponent.ready ? "Ready" : "Not ready"}</span></div>
-      <p>{reservationExpired ? "The readiness window has ended. Checking with the server for activation or cancellation; no result is confirmed yet." : playerReady ? "Waiting for the server to start the duel when both players are ready." : "Review the problem, then mark yourself ready to start."} Reservations expire 60 seconds after pairing.</p>
+    {match.status==="pending" && <section className="arena-readiness" aria-label="Duel reservation">
+      <div className="arena-readiness-summary" aria-label="Duel readiness" role="status" aria-live={reservationExpired ? "off" : "polite"}>
+        <div><span className={`badge${playerReady ? " arena-ready" : ""}`}>You: {playerReady ? "Ready" : "Not ready"}</span><span className={`badge${match.opponent.ready ? " arena-ready" : ""}`}>Opponent: {match.opponent.ready ? "Ready" : "Not ready"}</span></div>
+        <p>{reservationExpired ? "The readiness window has ended. Checking with the server for activation or cancellation; no result is confirmed yet." : playerReady ? "Waiting for the server to start the duel when both players are ready." : "Review the problem, then mark yourself ready to start."} Reservations expire 60 seconds after pairing.</p>
+      </div>
+      <button type="button" className="button button--primary" aria-busy={actionPending && sending==="ready"} aria-describedby="readiness-status" disabled={!!sending || playerReady || reservationExpired} onClick={()=>void act("ready")}>{playerReady ? "Ready confirmed" : "Ready to duel"}</button>
+      <p id="readiness-status" role="status" aria-atomic="true" className={actionPending ? "arena-action-pending" : undefined}>{actionFeedback}</p>
     </section>}
+    {match.status==="pending" && sectionNavigation}
     <div role="status" aria-label="Duel completion" aria-live="polite" aria-atomic="true" className="sr-only">{match.status==="completed" ? "Duel complete. Results are ready. View results for the outcome and recorded rating changes." : ""}</div>
     {match.status==="completed" && <section className="arena-completed" aria-labelledby="completed-title">
       <div><h2 id="completed-title">Duel complete. Results are ready.</h2><p>View the outcome, score comparison and recorded rating changes on your results page.</p><p className="muted">You can still copy or download the code visible in this tab before leaving.</p></div>
@@ -171,9 +179,8 @@ function ArenaSession({initial}:{initial:ArenaSnapshot}) {
         else void act("submit");
       }}>
         <SolutionEditor value={source} onChange={setSource} readOnly={closed} starter={`${initial.problem.signature}\n    pass\n`} submission={<div className="arena-submit">
-          {match.status==="pending" && <button className="button button--primary" aria-busy={actionPending && sending==="ready"} aria-describedby="submission-status" disabled={!!sending || playerReady || reservationExpired} onClick={()=>void act("ready")}>{playerReady ? "Ready confirmed" : "Ready to duel"}</button>}
-          <button className="button button--primary" aria-busy={actionPending && sending==="submit"} disabled={!!sending || match.status!=="active" || seconds===0 || !!sourceError} onClick={()=>void act("submit")} aria-keyshortcuts="Control+Enter Meta+Enter" aria-describedby={closed ? "submission-status submit-shortcut" : "solution-size solution-validation submission-status submit-shortcut"}>Submit solution</button>
-          <p id="submission-status" role="status" aria-atomic="true" className={actionPending ? "arena-action-pending" : undefined}>{submitStatusMessage({submissionExpired,reservationExpired,actionPending,sending,submission,status:match.status,playerReady})}</p>
+          <button className="button button--primary" aria-busy={actionPending && sending==="submit"} disabled={!!sending || match.status!=="active" || seconds===0 || !!sourceError} onClick={()=>void act("submit")} aria-keyshortcuts="Control+Enter Meta+Enter" aria-describedby={closed ? "submission-status submit-shortcut" : `solution-size solution-validation ${submitDescription} submit-shortcut`}>Submit solution</button>
+          {match.status!=="pending" && <p id="submission-status" role="status" aria-atomic="true" className={actionPending ? "arena-action-pending" : undefined}>{actionFeedback}</p>}
           {!closed && <div className={`arena-source-limit${sourceError ? " arena-source-limit--invalid" : ""}`}>
             <p id="solution-size">{source.length.toLocaleString("en-US")} / {MAX_SOLUTION_LENGTH.toLocaleString("en-US")} character units <span className="muted">(Python source limit)</span></p>
             <p id="solution-validation" role="status">{sourceError || "Within the submission limit. Some symbols count as two character units."}</p>

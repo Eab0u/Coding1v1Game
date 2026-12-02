@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Arena reservation readiness
+- Retried launch and expansion catalog validation. The configured isolated Judge0 service was unavailable, so both commands stopped at the first draft with zero validation results. Docker Desktop reports cgroup v2 and has no running Judge0 container. Both catalog milestones remain open.
+- Completed one UI item while catalog validation is blocked. Ready to duel and its server feedback now sit directly below the reservation countdown alongside both players' readiness. During reservations, Ready comes before the problem and editor shortcuts in keyboard order.
+- Chromium fixtures verify the first viewport and 44px target at 320 x 667, 375 x 667 and 1280 x 800. Updated component tests cover acknowledgement, expiry and terminal transitions. All 2,102 tests in 117 files passed, along with typecheck and targeted lint.
+- Next up is restoring isolated Judge0 access for launch catalog validation.
+
 ### 2026-12-02 - Error recovery actions in the first viewport
 - Retried both remaining catalog milestones. The configured Judge0 deployment was unreachable. Launch stopped at Relay Balance Window and expansion stopped at Relay Stable Captures, both with zero validation results. Docker still reports cgroup v2 and has no running Judge0 container. Both catalog milestones remain open.
 - Added and completed one UI backlog item while catalog validation is blocked. Both error boundaries now put the recovery actions ahead of connectivity guidance, with full-width Retry and Reload controls and paired navigation links on phones. The root fallback continues to use its own styles.

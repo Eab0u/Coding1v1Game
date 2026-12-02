@@ -59,7 +59,7 @@ it.each(['pending','acknowledged','failed'] as const)('retires %s readiness feed
   const fetcher=vi.fn().mockImplementation((_url,options)=>options?.method==='POST' ? post : Promise.resolve({ok:true,json:async()=>snapshot}));
   vi.stubGlobal('fetch',fetcher);
   render(<Arena initial={snapshot}/>);
-  const feedback=document.getElementById('submission-status')!;
+  const feedback=document.getElementById('readiness-status')!;
   const button=screen.getByRole('button',{name:'Ready to duel'});
   fireEvent.click(button);
   expect(feedback).toHaveTextContent('Confirming readiness');
@@ -76,9 +76,8 @@ it.each(['pending','acknowledged','failed'] as const)('retires %s readiness feed
   expect(fetcher.mock.calls.filter(call=>call[1]?.method==='POST')).toHaveLength(1);
   snapshot={...snapshot,status:'cancelled'};
   await act(async()=>{await vi.advanceTimersByTimeAsync(1000);});
-  expect(document.getElementById('submission-status')).toBe(feedback);
-  expect(feedback).toHaveTextContent('No ratings changed');
-  expect(feedback).not.toHaveTextContent('Readiness is closed');
+  expect(feedback).not.toBeInTheDocument();
+  expect(document.getElementById('submission-status')).toHaveTextContent('No ratings changed');
 });
 it.each(['completed','cancelled'] as const)('keeps shortcut guidance aligned with activation, expiry and %s polling',async status=>{
   vi.useFakeTimers();
@@ -1022,7 +1021,7 @@ it.each(['ready','submit'] as const)('shows pending %s acknowledgement, preserve
   fireEvent.click(button);
   expect(button).toBeDisabled();
   expect(button).toHaveAttribute('aria-busy','true');
-  const status=document.getElementById('submission-status')!;
+  const status=document.getElementById(action==='ready' ? 'readiness-status' : 'submission-status')!;
   expect(status).toHaveAttribute('aria-atomic','true');
   expect(status).toHaveClass('arena-action-pending');
   expect(status).toHaveTextContent(action==='ready' ? 'Confirming readiness with the server' : 'Sending your solution');
@@ -1124,7 +1123,7 @@ it.each([
   const post=new Promise(resolve=>{resolvePost=resolve;});
   vi.stubGlobal('fetch',vi.fn().mockImplementation((_url,options)=>options?.method==='POST' ? post : Promise.resolve({ok:true,json:async()=>snapshot})));
   render(<Arena initial={start}/>);
-  const feedback=document.getElementById('submission-status')!;
+  const feedback=document.getElementById(action==='ready' ? 'readiness-status' : 'submission-status')!;
   fireEvent.click(screen.getByRole('button',{name:action==='ready' ? 'Ready to duel' : 'Submit solution'}));
   const acknowledge=async()=>{await act(async()=>{resolvePost({ok:true,json:async()=>({status:action==='ready' ? 'pending' : 'queued'})});});};
   if (!delayed) {
@@ -1134,10 +1133,12 @@ it.each([
   snapshot={...start,status,deadline:status==='active' ? '2026-11-06T12:05:00Z' : start.deadline};
   await act(async()=>{await vi.advanceTimersByTimeAsync(0);});
   if (delayed) await acknowledge();
-  expect(document.getElementById('submission-status')).toBe(feedback);
-  expect(feedback).not.toHaveTextContent(/Waiting for both players|Solution queued|Confirming readiness|Sending your solution/);
-  expect(feedback).not.toHaveClass('arena-action-pending');
-  expect(feedback).toHaveTextContent(status==='completed' ? 'Results are ready' : status==='cancelled' ? 'No ratings changed' : 'Your best judged solution counts');
+  const settledFeedback=document.getElementById('submission-status')!;
+  if (action==='ready') expect(feedback).not.toBeInTheDocument();
+  else expect(settledFeedback).toBe(feedback);
+  expect(settledFeedback).not.toHaveTextContent(/Waiting for both players|Solution queued|Confirming readiness|Sending your solution/);
+  expect(settledFeedback).not.toHaveClass('arena-action-pending');
+  expect(settledFeedback).toHaveTextContent(status==='completed' ? 'Results are ready' : status==='cancelled' ? 'No ratings changed' : 'Your best judged solution counts');
 });
 
 it.each(['pending','active','settling','completed','cancelled'] as const)('uses lifecycle-aware empty score guidance on reopening %s',phase=>{

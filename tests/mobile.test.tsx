@@ -935,6 +935,36 @@ it('animates rating changes and respects reduced motion', async()=>{
 });
 
 
+it.each([[320, 667], [375, 667], [1280, 800]])('puts Ready by the clock at %s × %s', async (width, height) => {
+  const page = await browser.newPage({ viewport: { width, height } });
+  try {
+    const content = renderToStaticMarkup(<Arena initial={{
+      id: 'reservation', status: 'pending', deadline: null, serverTime: '2026-11-06T12:00:00Z',
+      reservationExpiresAt: '2026-11-06T12:01:00Z',
+      player: { username, rating: 800 }, opponent: { username: 'another_long_player_name', rating: 1200, ready: true },
+      problem: { title: 'Relay test', statement: 'Count signals.', signature: 'def solve(signals):', difficulty: 'easy', constraints: '1 to 100 signals', examples: [] },
+      progress: null,
+    }}/>);
+    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${content}`);
+    const reservation = page.getByRole('region', { name: 'Duel reservation' });
+    const ready = reservation.getByRole('button', { name: 'Ready to duel' });
+    for (const control of [page.getByRole('timer'), ready, reservation.getByRole('status', { name: 'Duel readiness' })]) {
+      const box = (await control.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(height);
+    }
+    expect((await ready.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    expect(await ready.getAttribute('aria-describedby')).toBe('readiness-status');
+    await page.locator('#main-content').focus();
+    await page.keyboard.press('Tab');
+    expect(await ready.evaluate(element => element === document.activeElement)).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await page.getByRole('link', { name: 'Read problem' }).evaluate(element => element === document.activeElement)).toBe(true);
+  } finally {
+    await page.close();
+  }
+});
+
 it('keeps the arena readable with keyboard-scrollable code on narrow screens', async () => {
   const page = await browser.newPage();
   const css = readFileSync('src/app/globals.css', 'utf8');
