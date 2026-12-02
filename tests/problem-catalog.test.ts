@@ -2,6 +2,7 @@
 import { readdir, readFile } from "node:fs/promises";
 import { expect, it } from "vitest";
 import { launchCatalog } from "../scripts/launch-problems";
+import { expansionCatalog } from "../scripts/expansion-problems";
 import { generateSmallCases, parseProblemDraft } from "../src/lib/problem-pipeline";
 
 const raw = await readFile(new URL("../problems/drafts/relay-balance-window.json", import.meta.url), "utf8");
@@ -13,11 +14,17 @@ const catalog = (await readdir(draftsDirectory))
   .map(filename => filename.slice(0, -5))
   .sort();
 
-it("includes all launch drafts and at least 60 catalog drafts", () => {
+it("includes distinct launch and expansion drafts in documented authoring order", async () => {
+  const goal = await readFile(new URL("../GOAL.md", import.meta.url), "utf8");
+  const orderedExpansion = [...goal.matchAll(/Author problem (\d+), (.*?), with Python solutions/g)]
+    .filter(([, number]) => Number(number) >= 21 && Number(number) <= 60)
+    .map(([, , title]) => title.toLowerCase().replaceAll(" ", "-"));
+  const selected = [...launchCatalog, ...expansionCatalog];
   expect(launchCatalog).toHaveLength(20);
-  expect(new Set(launchCatalog).size).toBe(20);
-  expect(catalog).toEqual(expect.arrayContaining([...launchCatalog]));
-  expect(catalog.length).toBeGreaterThanOrEqual(60);
+  expect(expansionCatalog).toHaveLength(40);
+  expect(expansionCatalog).toEqual(orderedExpansion);
+  expect(new Set(selected).size).toBe(60);
+  expect(catalog).toEqual(expect.arrayContaining(selected));
 });
 
 it.each(catalog)("preflights the catalog draft %s with the CLI parser", async slug => {

@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Expansion catalog validation command
+- Added `npm run problems -- validate --expansion` for drafts 21 through 60 in authoring order. It uses the existing batch validator and opens no database pool. Documented the command in README.md and checked off the command subtask in GOAL.md.
+- Added coverage for draft order, catalog membership, uniqueness across both batches, and rejection of mixed flags or publication with a batch flag. All 2,088 tests across 117 files passed. TypeScript and lint for changed files passed.
+- Both catalog batches stopped at their first draft with zero validation results. A direct probe of the configured Judge0 endpoint returned ECONNREFUSED. Both catalog milestones remain open.
+- Next, restore the isolated Judge0 endpoint and rerun launch validation before expansion validation.
+
 ### 2026-12-02 - Launch catalog validation command
 - Added `npm run problems -- validate --launch` to validate drafts 1?20 in authoring order. The CLI and catalog tests share the launch list. The command uses the existing validation batch path and opens no database pool.
 - Added tests for the 20-draft selection, draft membership and uniqueness, and rejection of mixed arguments or publication with the launch flag.

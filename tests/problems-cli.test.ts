@@ -24,7 +24,7 @@ async function run(mode: string, ...paths: string[]) {
   vi.stubEnv("JUDGE0_PYTHON_LANGUAGE_ID", "71");
   vi.stubEnv("JUDGE0_AUTH_TOKEN", "secret-must-not-be-printed");
   vi.stubEnv("DATABASE_URL", "postgres://private-database");
-  process.argv = ["node", "scripts/problems.ts", mode, ...(paths[0] === "--launch" ? paths : ["problems/drafts/relay-basin-storage.json", ...paths])];
+  process.argv = ["node", "scripts/problems.ts", mode, ...(paths[0]?.startsWith("--") ? paths : ["problems/drafts/relay-basin-storage.json", ...paths])];
   await import("../scripts/problems");
 }
 
@@ -79,8 +79,28 @@ it("validates exactly the 20 launch drafts in authoring order", async () => {
   expect(mocks.pool).not.toHaveBeenCalled();
 });
 
-it.each([["publish", "--launch"], ["validate", "--launch", secondDraft]])(
-  "rejects invalid launch batch arguments for %s",
+it("validates the 40 expansion drafts with no database connection", async () => {
+  mocks.validate.mockResolvedValue({ validated: true });
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+
+  await run("validate", "--expansion");
+
+  const results = JSON.parse(log.mock.calls[0][0]);
+  expect(results).toHaveLength(40);
+  expect(mocks.validate).toHaveBeenCalledTimes(40);
+  expect(results[0].path).toBe("problems/drafts/relay-stable-captures.json");
+  expect(results[39].path).toBe("problems/drafts/relay-capture-charge.json");
+  expect(mocks.pool).not.toHaveBeenCalled();
+});
+
+it.each([
+  ["publish", "--launch"],
+  ["validate", "--launch", secondDraft],
+  ["publish", "--expansion"],
+  ["validate", "--expansion", secondDraft],
+  ["validate", "--launch", "--expansion"],
+])(
+  "rejects invalid catalog batch arguments for %s",
   async (mode, ...args) => {
     await expect(run(mode, ...args)).rejects.toThrow("Usage:");
     expect(mocks.validate).not.toHaveBeenCalled();

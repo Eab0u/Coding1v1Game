@@ -456,6 +456,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
 - [x] Sound effects and animations
 - [x] Anti-cheat basics: rate limits, disable paste in editor optionally, problem rotation
 - [ ] Problems 21 to 60
+  - [x] Add a single validation command for expansion drafts 21 to 60 in authoring order, with CLI and catalog coverage.
   - [x] Author problem 21, Relay Stable Captures, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 22, Relay Overnight Alerts, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 23, Relay Calibration Windows, with Python solutions, seeded cases, full-size benchmarks and fixture tests
