@@ -466,6 +466,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
   - [x] Author problem 49, Relay Ramp Repair, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 50, Relay Harmonic Captures, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 51, Relay Dispatch Audit, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 52, Relay Outage Exposure, with Python solutions, seeded cases, full-size benchmarks and fixture tests
 - [x] Mobile layout polish
 - [x] Friend relationships and friends-only leaderboard filter
 

@@ -21,6 +21,19 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Outage Exposure
+
+Sum the lengths of captures containing exactly one outage. For each right
+endpoint, valid starts fall strictly after the penultimate outage and at or
+before the latest outage. Their lengths form an arithmetic progression.
+Tracking the two outage positions takes O(n) time and O(1) auxiliary space.
+The baseline extends each possible start until the second outage, taking
+O(n²) time in the worst case and O(1) auxiliary space.
+
+Fixture tests check examples and boundary cases, 2,000 seeded logs, and two
+100,000-reading benchmarks with central and trailing outages. Isolated
+Judge0 validation is pending.
+
 ### Relay Dispatch Audit
 
 Sum the minimum hop counts from station 0 to every reachable station.
