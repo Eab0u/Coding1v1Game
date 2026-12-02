@@ -21,6 +21,18 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Noise Threshold
+
+Count contiguous captures whose bitwise XOR is strictly below a limit.
+The reference queries a binary trie of earlier prefix masks before inserting
+the current prefix. It takes O(10n) time and at most 2,047 trie nodes. The
+quadratic baseline visits every capture and updates its running XOR.
+
+Two 100,000-reading benchmarks exercise repeated zero masks and a full
+cycle of prefix masks. Fixture tests compare the trie with exhaustive
+enumeration on 2,000 seeded inputs and verify the benchmark counts by
+counting qualifying prefix pairs. Isolated Judge0 validation is pending.
+
 ### Relay Mask Captures
 
 Count contiguous captures whose combined flags exactly match a target mask.
