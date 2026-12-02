@@ -681,6 +681,11 @@ it.each([320, 375, 1280])('opens daily challenge statements with the keyboard at
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Home())}`);
+    const difficulty = page.locator('.daily-challenge .problem-heading .problem-difficulty');
+    expect(await difficulty.innerText()).toContain('Easy');
+    const difficultyBounds = (await difficulty.boundingBox())!;
+    expect(difficultyBounds.x).toBeGreaterThanOrEqual(0);
+    expect(difficultyBounds.x + difficultyBounds.width).toBeLessThanOrEqual(width);
     const topics = page.getByRole('list', { name: 'Daily challenge topics' });
     expect(await topics.isVisible()).toBe(true);
     expect(await topics.locator('li').count()).toBe(3);
@@ -1046,6 +1051,11 @@ it('keeps the arena readable with keyboard-scrollable code on narrow screens', a
         await page.setViewportSize({ width, height: 900 });
         await page.setContent(`<style>${css}</style>${content}`);
         expect(await page.evaluate(() => document.documentElement.scrollWidth), `${status} overflow at ${width}px`).toBeLessThanOrEqual(width);
+        const difficulty = page.locator('.arena-problem .problem-heading .problem-difficulty');
+        expect(await difficulty.innerText()).toContain('Medium');
+        const difficultyBounds = (await difficulty.boundingBox())!;
+        expect(difficultyBounds.x).toBeGreaterThanOrEqual(0);
+        expect(difficultyBounds.x + difficultyBounds.width).toBeLessThanOrEqual(width);
         const skip = page.getByRole('link', { name: 'Skip to duel' });
         await skip.focus();
         await page.keyboard.press('Enter');

@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Problem difficulty badges
+- Retried launch and expansion validation. The configured Judge0 endpoint was unreachable, so both batches stopped at their first draft with zero results. Docker reported cgroup v2 and no running containers. Both catalog milestones remain open.
+- Added and completed one UI item while catalog validation is blocked. The arena and daily challenge now show the same Easy, Medium and Hard badges beside their problem titles. The badges pair text with level bars and wrap beneath long titles when space is limited. An unknown saved difficulty shows a neutral fallback.
+- Added component coverage for all difficulty levels and the fallback. Updated Chromium coverage for long titles, badge layout and problem keyboard navigation at phone and desktop widths. All 2,128 tests across 119 files passed. Lint and typecheck passed.
+- Next up is restoring isolated Judge0 access for launch catalog validation.
+
 ### 2026-12-02 - First Hard problem draft
 - Retried launch and expansion validation. Both batches stopped at their first draft because the configured Judge0 endpoint was unreachable.
 - Added Relay Alternating Uplink as draft 61 to cover the Hard rating band. It uses two Fenwick trees for the reference solution and quadratic endpoint dynamic programming for the baseline. The examples, 2,000 seeded logs and two 100,000-reading benchmarks have data-only fixture coverage.

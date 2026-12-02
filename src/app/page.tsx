@@ -8,6 +8,7 @@ import { RATING_TIERS, ratingTier } from "../lib/profile";
 import { loadHome } from "../lib/home";
 import { DuelDate } from "../components/duel-date";
 import { ProblemExamples } from "../components/problem-examples";
+import { ProblemDifficulty } from "../components/problem-difficulty";
 import { Play } from "../components/play";
 
 export default async function Home() {
@@ -152,8 +153,10 @@ export default async function Home() {
           <Card className="daily-challenge">
             <p className="eyebrow">DAILY CHALLENGE (UTC)</p>
             {data.daily ? <>
-              <h2 id="home-daily-challenge-title" tabIndex={-1}>{data.daily.title}</h2>
-              <Badge>{data.daily.difficulty}</Badge>
+              <div className="problem-heading">
+                <h2 id="home-daily-challenge-title" tabIndex={-1}>{data.daily.title}</h2>
+                <ProblemDifficulty difficulty={data.daily.difficulty} />
+              </div>
               {Array.isArray(data.daily.topics) && data.daily.topics.length > 0 && <div className="daily-topics">
                 <p>Practice topics</p>
                 <ul aria-label="Daily challenge topics">
