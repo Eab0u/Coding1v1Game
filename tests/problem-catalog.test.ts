@@ -6,6 +6,26 @@ import { generateSmallCases, parseProblemDraft } from "../src/lib/problem-pipeli
 const raw = await readFile(new URL("../problems/drafts/relay-balance-window.json", import.meta.url), "utf8");
 const draft = parseProblemDraft(JSON.parse(raw));
 
+const launchCatalog = [
+  "relay-balance-window", "spaced-beacon-pairs", "signal-rise-debt",
+  "channel-budget-windows", "delayed-drop-pairs", "relay-cooldown-score",
+  "buffered-signal-gain", "beacon-horizon-wait", "relay-cycle-intervals",
+  "relay-balanced-cuts", "relay-prefix-diversity", "relay-floor-repair",
+  "relay-parity-streak", "relay-order-conflicts", "relay-load-capacity",
+  "relay-missing-slot", "relay-unique-span", "relay-target-bursts",
+  "relay-channel-chain", "relay-basin-storage",
+];
+
+it.each(launchCatalog)("preflights the launch draft %s with the CLI parser", async slug => {
+  const contents = await readFile(new URL(`../problems/drafts/${slug}.json`, import.meta.url));
+  expect(contents.byteLength).toBeLessThanOrEqual(4_000_000);
+
+  const launchDraft = parseProblemDraft(JSON.parse(contents.toString("utf8")));
+  expect(launchDraft.slug).toBe(slug);
+  expect(launchDraft.referenceSolution).not.toBe(launchDraft.bruteForceSolution);
+  expect(generateSmallCases(launchDraft)).toHaveLength(2000);
+});
+
 // Trusted test helpers inspect data only; catalog Python never executes locally.
 function enumerateWindows(values: number[], target: number) {
   let longest = 0;

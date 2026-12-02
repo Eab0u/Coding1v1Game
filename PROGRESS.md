@@ -31,14 +31,19 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 - SQL migrations are transactional and tracked in Postgres. PGlite executes schema tests without an external database.
 
 ## Blockers
-- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Capture Charge returned infrastructure errors from the configured sandbox. The local Docker engine was unavailable.
-- Docker daemon is not running in this environment, so Docker Postgres startup and the network migration runner were not exercised. The SQL itself passes embedded Postgres tests.
+- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. Relay Balance Window and Relay Stable Captures both failed to reach the configured local endpoint. Docker Desktop started successfully, but its WSL2 engine uses cgroup v2 and the documented Judge0 CE 1.13.1 setup uses cgroup v1.
+- Docker Postgres startup and the network migration runner still need verification. The SQL itself passes embedded Postgres tests.
 - npm audit reports 8 moderate development dependency findings through typescript-eslint/minimatch; no production dependency findings. Revisit when upstream tooling updates; no forced major downgrade applied.
 
 ## Next up
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Launch catalog validation preflight
+- Selected problems 1–20 because validated problems are required for ranked pairing. Retried Relay Balance Window and checked Relay Stable Captures from the next milestone. The configured local Judge0 endpoint refused connections even after Docker Desktop started. Both milestones remain open.
+- Added preflight coverage for all 20 launch drafts. The tests use the CLI parser, verify the file-size limit and matching slug, check that the solution sources differ, and generate 2,000 small inputs per draft. The baseline suite passed all 1,987 tests, and the updated catalog suite passed all 23 tests. Typecheck and lint for the changed test passed.
+- Next, connect an isolated Judge0 deployment and run the Python correctness comparisons and CPU benchmarks for all 20 launch drafts.
+
 ### 2026-12-02 - Public profile overview
 - Retried validation for Relay Balance Window. The configured Judge0 endpoint returned an infrastructure error and the local Docker engine was unavailable. Both catalog milestones remain open.
 - Grouped the player name, current MMR, tier, and all-time record in a compact card above the history shortcut, refresh controls and tier guide. The record shows the completed-duel total, win rate or first-duel guidance, and win/loss/draw counts.
