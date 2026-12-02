@@ -21,6 +21,19 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Harmonic Captures
+
+Count contiguous captures whose greatest common divisor equals a target.
+The reference groups suffixes ending at each pulse by their divisor and
+tracks their multiplicities. Each distinct divisor is at most half its
+predecessor, so there are O(log M) groups for a maximum pulse count M.
+The reference uses O(n log M) GCD calls and O(log M) auxiliary space.
+The baseline scans each start separately and uses O(n²) GCD calls.
+
+Fixture tests compare grouped suffixes with direct enumeration on 2,000
+seeded logs and verify two 100,000-pulse benchmarks with counts above the
+signed 32-bit limit. Isolated Judge0 validation is pending.
+
 ### Relay Ramp Repair
 
 Find the longest strictly increasing contiguous run after discarding at most
