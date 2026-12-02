@@ -79,6 +79,7 @@ Never decide the project is finished. When the backlog is empty, look for more t
 Before adding a new backlog item, check that it isn't a narrow variation of something already checked off (the backlog below already has deep coverage of keyboard/accessibility/edge-case behavior in the editor, forms, and live-match UI — don't keep mining that vein for diminishing returns). Prefer, in order: (1) finishing core functionality that's still incomplete (the problem catalog below 60), (2) the UI/UX quality bar above (making existing screens look and feel better), (3) genuinely new features, before (4) another narrow edge-case ticket in an area the backlog shows is already saturated.
 
 ## Backlog (check off as done)
+- [x] Make recent dashboard duels easier to scan with separate rows, problem and opponent details on the left, and aligned outcomes and signed MMR changes on the right. Verify long titles, unavailable ratings and both link targets on phones and desktop.
 - [x] Make the public profile rating chart easier to read with distinct starting and latest markers, a labeled midpoint, and gain, loss and flat styling backed by the signed MMR change. Verify alignment and layout on phones and desktop.
 - [x] Put Recent duels first in the signed-in dashboard content. Pair it with the daily challenge on desktop and stack them in reading order on phones, with no horizontal overflow or lost keyboard destinations.
 - [x] Polish the guest home dashboard by replacing its empty personal history card with a compact explanation of what signing in unlocks.

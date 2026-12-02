@@ -39,18 +39,22 @@ export default async function Home() {
       <h2 id="home-recent-duels-title" tabIndex={-1}>Recent duels</h2>
       <p className="home-history-note">Your latest five completed duels. MMR changes are rounded; a displayed zero can include a small gain or loss. Your profile shows up to 20, plus your record and rating journey.</p>
       {data.recent.length ? (
-        <ul className="recent-duels">
+        <ul className="recent-duels" role="list">
           {data.recent.map(match => {
             const outcome = match.winner_id === user.id ? "WIN" : match.winner_id ? "LOSS" : "DRAW";
+            const change = match.delta == null ? null : Math.round(match.delta) || 0;
+            const direction = change == null || change === 0 ? "flat" : change > 0 ? "gain" : "loss";
             return (
               <li key={match.id}>
-                <strong className={`history-result history-result--${outcome.toLowerCase()}`}>{outcome}</strong>
-                <span>
+                <div className="recent-duel-details">
                   <Link className="recent-duel-result" href={`/match/${encodeURIComponent(match.id)}/results`} aria-label={`View results for ${match.title} against ${match.opponent}`}>{match.title}</Link>
-                  <small>vs <Link className="recent-duel-opponent" href={`/profile/${encodeURIComponent(match.opponent)}`}>{match.opponent}</Link></small>
-                  <span className="home-rating-change">{match.delta == null ? "Rating change unavailable" : `${Math.round(match.delta) > 0 ? "+" : ""}${Math.round(match.delta) || 0} MMR change`}</span>
+                  <small className="recent-duel-versus">vs <Link className="recent-duel-opponent" href={`/profile/${encodeURIComponent(match.opponent)}`}>{match.opponent}</Link></small>
                   <DuelDate value={match.completed_at} />
-                </span>
+                </div>
+                <div className="recent-duel-score">
+                  <strong className={`history-result history-result--${outcome.toLowerCase()}`}>{outcome}</strong>
+                  <span className={`home-rating-change rating-change--${direction}`}>{change == null ? "Rating change unavailable" : `${change > 0 ? "+" : ""}${change} MMR change`}</span>
+                </div>
               </li>
             );
           })}

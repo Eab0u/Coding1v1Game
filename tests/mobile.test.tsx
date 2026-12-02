@@ -1163,9 +1163,19 @@ it.each([320, 375, 1280])('distinguishes all home outcomes without overflow at %
       expect(await badge.isVisible()).toBe(true);
       expect(await badge.evaluate(el => getComputedStyle(el).borderTopStyle)).toBe('solid');
       colors.push(await badge.evaluate(el => getComputedStyle(el).color));
-      const row = badge.locator('..');
+      const row = badge.locator('xpath=ancestor::li');
       const result = row.locator('.recent-duel-result');
       const opponent = row.locator('.recent-duel-opponent');
+      const change = row.locator('.home-rating-change');
+      const [rowBox, resultBox, badgeBox, changeBox] = await Promise.all(
+        [row, result, badge, change].map(item => item.boundingBox()),
+      );
+      expect(resultBox!.x + resultBox!.width).toBeLessThan(badgeBox!.x);
+      expect(resultBox!.x + resultBox!.width).toBeLessThan(changeBox!.x);
+      expect(changeBox!.y).toBeGreaterThanOrEqual(badgeBox!.y + badgeBox!.height);
+      expect(changeBox!.x + changeBox!.width).toBeCloseTo(badgeBox!.x + badgeBox!.width, 0);
+      expect(changeBox!.x + changeBox!.width).toBeLessThan(rowBox!.x + rowBox!.width);
+      expect(await row.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(38, 36, 33)');
       await result.focus();
       await page.keyboard.press('Tab');
       expect(await opponent.evaluate(el => el === document.activeElement)).toBe(true);

@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Recent duel rows
+- Retried a draft from each catalog milestone. The configured Judge0 endpoint refused TCP connections, and Docker listed only the database container. Both validation milestones remain open.
+- Gave each recent duel its own row, with problem, opponent and completion time on the left and the outcome and MMR change aligned on the right. Positive and negative changes use the shared gain and loss colors. Rounded zero and unavailable changes use neutral text.
+- Updated rendering tests for all rating states and Chromium checks for column alignment, long titles, keyboard navigation and overflow at 320, 375 and 1280 pixels. All 2,057 tests across 116 files passed. Typecheck and lint for the changed TypeScript files passed.
+- Next, restore isolated Judge0 access and validate problems 1–20.
+
 ### 2026-12-02 - Profile rating chart
 - Retried Relay Balance Window and Relay Stable Captures. The configured Judge0 endpoint was unreachable, so both catalog milestones remain open. No draft solutions ran on the host.
 - Added distinct start and latest markers, a labeled midpoint, and shaded rating trends. The chart and signed MMR change share gain, loss and flat styling based on the displayed rounded change.
