@@ -21,6 +21,17 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Volatility Budget
+
+Sum each contiguous review's spread multiplied by its length. The linear
+reference uses monotonic stacks to assign each review's maximum and minimum
+to the rightmost occurrence of that value. If an extremum has `L` possible
+starts and `R` possible ends, the lengths of those reviews sum to
+`L * R * (L + R) / 2`. The quadratic baseline expands each possible start
+while maintaining both extrema. The 100,000-reading benchmarks cover a
+constant series and alternating extremes. The alternating series has a
+spread of 40 for every review of length two or more.
+
 ### Relay Activation Waves
 
 Count first-time relay activations round by round. The relays activated so
