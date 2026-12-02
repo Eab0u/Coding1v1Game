@@ -21,6 +21,18 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Neutral Signals
+
+Count contiguous intervals with zero bitwise XOR. An interval cancels
+when its two boundary prefixes have the same XOR. The reference counts
+matching prefixes in O(n) time with 1,024 counters. The quadratic baseline
+enumerates intervals while maintaining their running XOR.
+
+The 100,000-reading benchmarks use all-zero masks to exercise totals above
+the signed 32-bit range and alternating nonzero masks that cancel only at
+lengths divisible by four. Fixture tests compare prefix counting with direct
+enumeration on 2,000 seeded cases.
+
 ### Relay Ring Sampling
 
 Maximize the total signed reading from stations on a ring when any two
