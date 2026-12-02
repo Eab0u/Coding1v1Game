@@ -21,6 +21,20 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Surge Span
+
+Find the shortest span of at least two signed energy readings that reaches
+a threshold, returning the earliest start when lengths tie. The reference
+admits prefix sums into a monotonic deque only once their starts are two
+readings behind the current end. Each candidate enters and leaves at most
+once, giving O(n) time and space. The baseline scans forward from every
+start in O(n²) time.
+
+Two 100,000-reading benchmarks cover alternating changes that require
+three readings and a uniform array whose sum reaches 100 billion only at
+full length. Fixture tests compare the deque against exhaustive search on
+2,000 seeded inputs. Isolated Judge0 validation is pending.
+
 ### Relay Upgrade Wait
 
 Sum the clockwise distance from each relay to its first strictly greater

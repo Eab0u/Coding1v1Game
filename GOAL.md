@@ -453,6 +453,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
   - [x] Author problem 37, Relay Delay Debt, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 38, Relay Upgrade Wait, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 39, Relay Pair Layouts, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 40, Relay Surge Span, with Python solutions, seeded cases, full-size benchmarks and fixture tests
 - [x] Mobile layout polish
 - [x] Friend relationships and friends-only leaderboard filter
 
