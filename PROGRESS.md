@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Full catalog preflight
+- Prioritized problems 1–20 and retried Relay Balance Window. Retried Relay Stable Captures for problems 21–60. The configured Judge0 endpoint refused TCP connections. Docker Desktop is running with cgroup v2 and has no Judge0 containers. Both validation milestones remain open.
+- Extended the catalog preflight from the 20 launch drafts to every JSON draft. It checks launch roster retention, the 60-draft minimum, the CLI file-size limit, parsing, filename/slug agreement, distinct solution sources and generation of 2,000 small inputs per draft. No Python solutions ran on the host.
+- The baseline suite passed all 2,010 tests across 116 files. After the change, all 64 catalog tests passed. Typecheck and lint for the changed test passed.
+- Next, restore a reachable isolated Judge0 deployment, then run the launch batch for Python correctness and CPU benchmarks.
+
 ### 2026-12-02 - Batch sandbox validation
 - Selected problems 1–20 as the launch blocker. Retried Relay Balance Window and Relay Stable Captures from the second milestone. The configured Judge0 endpoint refused connections, and Docker had no Judge0 containers or images. Both catalog milestones remain unchecked.
 - Added sequential validation for multiple explicit draft paths in one CLI invocation. The CLI identifies the draft on sandbox failure, returns the successful results collected so far and exits with status 1. Publication still accepts one draft. Added CLI regression tests for batch order, failure recovery output and the publication boundary.

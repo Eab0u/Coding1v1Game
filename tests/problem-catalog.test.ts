@@ -1,5 +1,5 @@
 // @vitest-environment node
-import { readFile } from "node:fs/promises";
+import { readdir, readFile } from "node:fs/promises";
 import { expect, it } from "vitest";
 import { generateSmallCases, parseProblemDraft } from "../src/lib/problem-pipeline";
 
@@ -16,14 +16,25 @@ const launchCatalog = [
   "relay-channel-chain", "relay-basin-storage",
 ];
 
-it.each(launchCatalog)("preflights the launch draft %s with the CLI parser", async slug => {
-  const contents = await readFile(new URL(`../problems/drafts/${slug}.json`, import.meta.url));
+const draftsDirectory = new URL("../problems/drafts/", import.meta.url);
+const catalog = (await readdir(draftsDirectory))
+  .filter(filename => filename.endsWith(".json"))
+  .map(filename => filename.slice(0, -5))
+  .sort();
+
+it("includes all launch drafts and at least 60 catalog drafts", () => {
+  expect(catalog).toEqual(expect.arrayContaining(launchCatalog));
+  expect(catalog.length).toBeGreaterThanOrEqual(60);
+});
+
+it.each(catalog)("preflights the catalog draft %s with the CLI parser", async slug => {
+  const contents = await readFile(new URL(`${slug}.json`, draftsDirectory));
   expect(contents.byteLength).toBeLessThanOrEqual(4_000_000);
 
-  const launchDraft = parseProblemDraft(JSON.parse(contents.toString("utf8")));
-  expect(launchDraft.slug).toBe(slug);
-  expect(launchDraft.referenceSolution).not.toBe(launchDraft.bruteForceSolution);
-  expect(generateSmallCases(launchDraft)).toHaveLength(2000);
+  const catalogDraft = parseProblemDraft(JSON.parse(contents.toString("utf8")));
+  expect(catalogDraft.slug).toBe(slug);
+  expect(catalogDraft.referenceSolution).not.toBe(catalogDraft.bruteForceSolution);
+  expect(generateSmallCases(catalogDraft)).toHaveLength(2000);
 });
 
 // Trusted test helpers inspect data only; catalog Python never executes locally.
