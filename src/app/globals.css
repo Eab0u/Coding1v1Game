@@ -112,19 +112,57 @@ code { font-family: var(--font-mono); }
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--space-2);
-  margin: var(--space-3) 0;
+  margin: var(--space-4) 0;
   padding: 0;
   list-style: none;
 }
 .duel-preview-players li {
+  position: relative;
   padding: var(--space-2);
+  background: var(--color-bg);
   border: 1px solid var(--color-border);
   border-radius: var(--radius-sm);
   text-align: center;
   font-size: 0.875rem;
   font-weight: 700;
 }
-.duel-preview-caption { color: var(--color-muted); margin: 0; }
+.duel-preview-players li::before,
+.duel-preview-players li::after {
+  content: "";
+  position: absolute;
+  inset-inline-start: 50%;
+  inline-size: calc(50% + var(--space-1) + 1px);
+  block-size: var(--space-4);
+  border-inline-start: 1px solid var(--color-accent);
+}
+.duel-preview-players li::before {
+  inset-block-end: 100%;
+  border-block-start: 1px solid var(--color-accent);
+  border-start-start-radius: var(--radius-sm);
+}
+.duel-preview-players li::after {
+  inset-block-start: 100%;
+  border-block-end: 1px solid var(--color-accent);
+  border-end-start-radius: var(--radius-sm);
+}
+.duel-preview-players li + li::before,
+.duel-preview-players li + li::after {
+  transform: scaleX(-1);
+  transform-origin: left;
+}
+.duel-preview-judge {
+  border: 1px solid var(--color-accent);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+  padding: var(--space-2) var(--space-3);
+  text-align: center;
+}
+.duel-preview-judge strong { color: var(--color-success); }
+.duel-preview-judge p {
+  color: var(--color-muted);
+  font-size: 0.875rem;
+  margin: 0;
+}
 .principles { padding-bottom: 48px; }
 .scoring-note { color: var(--color-muted); max-width: 70ch; }
 .scoring-guide { border: 1px solid var(--color-border); border-radius: var(--radius-md); padding: 12px 16px; background: var(--color-surface); }

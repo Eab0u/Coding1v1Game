@@ -2061,6 +2061,20 @@ it.each([
       const [player, rival] = await Promise.all([players.nth(0).boundingBox(), players.nth(1).boundingBox()]);
       expect(player!.y).toBe(rival!.y);
       expect(player!.x + player!.width).toBeLessThan(rival!.x);
+      const starter = (await preview.locator('.duel-preview-starter').boundingBox())!;
+      const judge = preview.locator('.duel-preview-judge');
+      expect(await judge.getByText('Same hidden tests', { exact: true }).count()).toBe(1);
+      expect(await judge.getByText('Both submissions are judged independently.', { exact: true }).count()).toBe(1);
+      const judgeBounds = (await judge.boundingBox())!;
+      const [splitHeight, mergeHeight] = await players.first().evaluate(node =>
+        ['::before', '::after'].map(part => parseFloat(getComputedStyle(node, part).blockSize))
+      );
+      expect(splitHeight).toBeGreaterThan(0);
+      expect(mergeHeight).toBeGreaterThan(0);
+      expect(player!.y - starter.y - starter.height).toBeCloseTo(splitHeight);
+      expect(judgeBounds.y - player!.y - player!.height).toBeCloseTo(mergeHeight);
+      expect(judgeBounds.x).toBe(starter.x);
+      expect(judgeBounds.width).toBe(starter.width);
       const previewBounds = (await preview.boundingBox())!;
       expect(rival!.x + rival!.width).toBeLessThan(previewBounds.x + previewBounds.width);
       if (width < 480) expect(previewBounds.y).toBeGreaterThan(bounds.y + bounds.height);

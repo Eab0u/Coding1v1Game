@@ -131,7 +131,10 @@ export default async function Home() {
               <li>Your solution</li>
               <li>Rival’s solution</li>
             </ul>
-            <p className="duel-preview-caption">Write your own solution. The same hidden tests judge both submissions.</p>
+            <div className="duel-preview-judge">
+              <strong>Same hidden tests</strong>
+              <p>Both submissions are judged independently.</p>
+            </div>
           </Card>}
         </section>}
         {!unavailable && user && firstDuelGuide}

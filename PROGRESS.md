@@ -40,6 +40,13 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Guest duel preview flow
+
+- Both catalog validation commands stopped at the first draft because the isolated Judge0 endpoint was unavailable. Both milestones remain open.
+- Connected the guest home preview's shared Python starter to two solution lanes and a common hidden-test panel. Sign in to play stays first.
+- All 2,137 tests across 119 files passed, including Chromium layout and keyboard coverage at 375 × 667 and 1280 × 800. Lint and typecheck passed.
+- Next, restore isolated Judge0 access and validate the launch catalog.
+
 ### 2026-12-02 - Home footer shortcut
 
 - Retried launch and expansion validation. The isolated Judge0 endpoint was unreachable, so both batches stopped on their first draft with zero results. Both catalog milestones remain open.
