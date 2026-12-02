@@ -5,6 +5,8 @@ import { Badge, Card } from "../../../components/ui";
 import { database } from "../../../lib/auth-server";
 import { loadProfile, ratingTier, RATING_TIERS } from "../../../lib/profile";
 
+export const metadata = { title: "Player profile | CodeDuel" };
+
 export const dynamic = "force-dynamic";
 
 export default async function Profile({ params }: { params: Promise<{ username: string }> }) {

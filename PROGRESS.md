@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+
+### 2026-12-02 - Periodic quality and UI/UX review
+- Reviewed the last 20 commits, the dashboard data loader and render paths, account action order, shared palette and spacing, and loading and error recovery. The dashboard separates load failures from empty history and daily challenges. The shared stylesheet honors reduced motion.
+- Account, Friends, leaderboard, profile, arena and results all inherited the home document title. Added descriptive titles for browser tabs and route announcements, with six regression cases.
+- Added a signed-in account layout item to GOAL.md. Refresh and tier guidance precede Play on this route. The item specifies viewport and keyboard-order checks.
+- Validation covered 2,065 existing tests including Chromium phone and desktop fixtures, plus six title cases in a separate run after mocking the server-only auth dependency. Lint, typecheck and the production build passed.
 ### 2026-12-02 - Daily challenge empty state
 - Retried sandbox validation for Relay Balance Window and Relay Stable Captures. Both commands failed to reach Judge0, and Docker listed only the stopped Postgres container. Both catalog milestones remain open.
 - Replaced the daily challenge placeholder with a compact inset panel explaining that daily challenges begin when the first validated problems are published.

@@ -8,6 +8,8 @@ import { Play } from "../../components/play";
 import { PasswordField } from "../../components/password-field";
 import { UsernameField } from "../../components/username-field";
 import { accountFeedback } from "../../lib/account-feedback";
+export const metadata = { title: "Account | CodeDuel" };
+
 export const runtime = "nodejs";
 async function accountState(token?: string) {
   try { return { user: await auth.current(token), unavailable: false }; }

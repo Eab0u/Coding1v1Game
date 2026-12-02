@@ -6,6 +6,8 @@ import { Badge, Card } from "../../components/ui";
 import { auth, database } from "../../lib/auth-server";
 import { loadLeaderboard, type LeaderboardEntry } from "../../lib/leaderboard";
 
+export const metadata = { title: "Leaderboard | CodeDuel" };
+
 export const dynamic = "force-dynamic";
 
 function WeeklyWindow() {

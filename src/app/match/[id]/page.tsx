@@ -6,6 +6,8 @@ import { loadArena } from "../../../lib/arena";
 import { Arena } from "../../../components/arena";
 import Link from "next/link";
 import { Card } from "../../../components/ui";
+export const metadata = { title: "Duel arena | CodeDuel" };
+
 export const runtime = "nodejs";
 export default async function MatchPage({params}:{params:Promise<{id:string}>}) {
   const { id } = await params;

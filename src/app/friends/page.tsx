@@ -6,6 +6,8 @@ import { loadFriends, type FriendEntry } from "../../lib/friends";
 import { ratingTier } from "../../lib/profile";
 import { Badge, Button, Card } from "../../components/ui";
 import { UsernameField } from "../../components/username-field";
+export const metadata = { title: "Friends | CodeDuel" };
+
 export const dynamic = "force-dynamic";
 export default async function Friends({ searchParams }: { searchParams: Promise<{ message?: string }> }) {
   let user = null;

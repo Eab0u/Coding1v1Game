@@ -6,6 +6,8 @@ import { loadResult } from "../../../../lib/results";
 import { Results } from "../../../../components/results";
 import Link from "next/link";
 import { Card } from "../../../../components/ui";
+export const metadata = { title: "Duel results | CodeDuel" };
+
 export const runtime = "nodejs";
 export default async function ResultsPage({params}:{params:Promise<{id:string}>}) {
   const { id } = await params;
