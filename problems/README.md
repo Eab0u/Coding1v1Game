@@ -21,6 +21,19 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Drop Audit
+
+Count pairs whose drop meets an inclusive threshold and whose positions are
+within a fixed reach. The reference expires earlier readings as the window
+advances and uses a Fenwick tree over compressed reading values to query
+how many eligible readings meet the threshold. It takes O(n log n) time
+and O(n) space. The baseline scans the preceding readings within reach,
+which takes quadratic time when the reach is proportional to the input size.
+
+Fixture tests compare the window with exhaustive pair enumeration on 2,000
+seeded inputs and check three 100,000-reading benchmarks using closed-form
+counts. Isolated Judge0 validation is pending.
+
 ### Relay Median Coverage
 
 Count captures whose lower median meets a required strength. Map qualifying
