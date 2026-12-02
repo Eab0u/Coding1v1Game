@@ -1051,24 +1051,25 @@ it('keeps rating scales, timeline and history data usable at phone and desktop w
 });
 
 
-it.each([320, 375, 1280])('keeps profile duel outcomes and scroll guidance accessible at %spx', async width => {
+it.each([320, 375, 1280])('keeps profile duel details and outcomes visible together at %spx', async width => {
   const page = await browser.newPage({viewport:{width,height:900}});
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css','utf8')}</style>${renderToStaticMarkup(await Profile({params:Promise.resolve({username})}))}`);
-    const region = page.getByRole('region',{name:'Recent duel history'});
-    expect(await region.getAttribute('aria-describedby')).toBe('history-scroll-hint');
-    expect(await page.locator('#history-scroll-hint').isVisible()).toBe(true);
-    const badge = region.locator('.history-result--win');
+    const history = page.getByRole('list', {name:'Recent duel history'});
+    const row = history.getByRole('listitem');
+    const badge = row.locator('.history-result--win');
+    const title = row.getByRole('heading', {name: 'D'.repeat(120)});
     expect(await badge.textContent()).toBe('WIN');
     expect(await badge.evaluate(el => getComputedStyle(el).borderTopStyle)).toBe('solid');
-    await region.focus();
-    expect(await region.evaluate(el => el === document.activeElement)).toBe(true);
-    if (width < 640) {
-      await page.keyboard.press('ArrowRight');
-      await page.waitForFunction(() => document.querySelector('.profile-history .ladder-scroll')!.scrollLeft > 0);
-    }
+    expect(await row.getByText('+12 MMR').isVisible()).toBe(true);
+    expect(await row.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
+    const titleBox = (await title.boundingBox())!;
+    const badgeBox = (await badge.boundingBox())!;
+    if (width < 640) expect(badgeBox.y).toBeGreaterThan(titleBox.y + titleBox.height);
+    else expect(badgeBox.x).toBeGreaterThan(titleBox.x + titleBox.width);
+    await page.locator('#recent-duels-title').focus();
     await page.keyboard.press('Tab');
-    const opponent = region.getByRole('link',{name:username});
+    const opponent = row.getByRole('link', {name: username});
     expect(await opponent.evaluate(el => el === document.activeElement)).toBe(true);
     expect((await opponent.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -1488,18 +1489,16 @@ it.each([320, 375, 1280])('keeps recent duel completion times readable at %spx',
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   } finally { await page.close(); }
 });
-it.each([320, 375, 1280])('keeps profile completion timestamps inside the scrollable history at %spx', async width => {
+it.each([320, 375, 1280])('keeps profile completion timestamps inside each duel row at %spx', async width => {
   const page = await browser.newPage({viewport:{width,height:900}});
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css','utf8')}</style>${renderToStaticMarkup(await Profile({params:Promise.resolve({username})}))}`);
-    const region = page.getByRole('region',{name:'Recent duel history'});
-    await region.focus();
-    await region.evaluate(el => { el.scrollLeft = el.scrollWidth; });
-    const date = region.locator('.duel-date');
+    const row = page.getByRole('list', {name:'Recent duel history'}).getByRole('listitem');
+    const date = row.locator('.duel-date');
     expect(await date.textContent()).toContain('Nov 1, 2026, 00:00 UTC');
     expect(await date.locator('time').getAttribute('datetime')).toBe('2026-11-01T00:00:00.000Z');
     const bounds = (await date.boundingBox())!;
-    const frame = (await region.boundingBox())!;
+    const frame = (await row.boundingBox())!;
     expect(bounds.x).toBeGreaterThanOrEqual(frame.x);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(frame.x + frame.width);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
@@ -1839,8 +1838,6 @@ it.each([320, 375, 1280])('jumps past profile details to duel history at %spx', 
     expect((await jump.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.keyboard.press('Enter');
     expect(await page.locator('#recent-duels-title').evaluate(el => document.activeElement === el)).toBe(true);
-    await page.keyboard.press('Tab');
-    expect(await page.getByRole('region', {name:'Recent duel history'}).evaluate(el => document.activeElement === el)).toBe(true);
     await page.keyboard.press('Tab');
     expect(await page.getByRole('link', {name:username, exact:true}).evaluate(el => document.activeElement === el)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);

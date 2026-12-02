@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Responsive public profile duel history
+- Retried a draft from each open catalog milestone. Both still stopped before sandbox execution because the configured Judge0 deployment was unavailable. Added and completed the profile history improvement while those milestones remain blocked.
+- Replaced the horizontally scrolling table with a newest-first list. Each row groups the problem, opponent, outcome, MMR change and UTC completion time. Details stack on narrow screens and results align in columns on desktop. The history shortcut leads directly to the opponent links in keyboard order.
+- Updated profile and Chromium tests to cover long titles, outcomes, rating changes, timestamps and keyboard access at 320, 375 and 1280 px. All 2,074 tests across 117 files passed. Lint and typecheck passed.
+- Next, restore isolated Judge0 access and validate problems 1–20.
+
 ### 2026-12-02 - Launch catalog validation blocked
 - Prioritized problems 1–20 because ranked pairing requires published problems. The configured Judge0 endpoint refused TCP connections. Relay Balance Window and Relay Stable Captures stopped before sandbox execution. Docker Desktop reports cgroup v2 and has no Judge0 container. Both catalog milestones remain open.
 - Added a CLI regression that passes a refused connection through the judge adapter and validation pipeline. It verifies that batch validation stops on the first draft, reports no successful results, and opens no database connection.

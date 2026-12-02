@@ -14,7 +14,7 @@ it('shows a new player record and honest graph and history empty states', async 
   expect(screen.getByText(/Players start at 800 MMR/)).toBeVisible();
   expect(screen.queryByRole('img')).not.toBeInTheDocument();
   expect(screen.getByRole('link',{name:'Find a duel'})).toHaveAttribute('href','/');
-  expect(screen.queryByText(/Scroll the table sideways/)).not.toBeInTheDocument();
+  expect(screen.queryByRole('list', {name:'Recent duel history'})).not.toBeInTheDocument();
 });
 it('renders a constant rating graph, accessible data, opponent links and unrated matches', async () => {
   mocks.load.mockResolvedValue({username:'Ada',rating:1200,record:{wins:1,losses:0,draws:1},ratings:[{rating_before:1200,rating_after:1200,completed_at:new Date('2026-01-01Z')}],history:[{id:'1',title:'Test',opponent:'Bob',result:'DRAW',delta:null,completed_at:new Date('2026-01-01Z')}]});
@@ -138,7 +138,10 @@ it('distinguishes history outcomes and formats rounded MMR changes without signe
   expect(screen.getByText('-9 MMR')).toBeVisible();
   expect(screen.getAllByText('0 MMR')).toHaveLength(2);
   expect(screen.queryByText(/^[+-]0 MMR$/)).not.toBeInTheDocument();
-  expect(screen.getByRole('region',{name:'Recent duel history'})).toHaveAccessibleDescription(/Scroll the table sideways.*arrow keys/);
+  const history = screen.getByRole('list', {name:'Recent duel history'});
+  expect(Array.from(history.children, row => row.querySelector('h3')?.textContent)).toEqual(['First', 'Second', 'Third', 'Fourth']);
+  expect(history.children[0]).toHaveTextContent('vs Bob');
+  expect(history.querySelector('a')).toHaveAttribute('href', '/profile/Bob');
 });
 
 
@@ -165,7 +168,7 @@ it.each([[800.4, 800.6], [800.6, 800.4], [800.4, 801.8], [801.8, 800.4]])('agree
   const expected = `${Math.round(delta) > 0 ? '+' : ''}${Math.round(delta) || 0} MMR`;
   expect(container.querySelector('.rating-change strong')?.textContent).toBe(expected);
   expect(container.querySelector('.rating-history-change')?.textContent).toBe(`${expected} change`);
-  expect(screen.getByRole('table').querySelector('tbody tr td:nth-last-child(2)')?.textContent).toBe(expected);
+  expect(screen.getByRole('list', {name:'Recent duel history'})).toHaveTextContent(`Rating change: ${expected}`);
   expect(container.querySelector('.rating-change strong')).not.toHaveTextContent('-0 MMR');
 });
 
@@ -177,7 +180,7 @@ it('guides public profile visitors without treating the viewed player as the vie
   expect(screen.getByText(/This player has no completed rated duels/)).toBeVisible();
   expect(screen.getByRole('link',{name:'Explore standings'})).toHaveAttribute('href','/leaderboard');
   expect(screen.getAllByRole('link',{name:'Find a duel'})).toHaveLength(1);
-  expect(screen.queryByRole('table')).not.toBeInTheDocument();
+  expect(screen.queryByRole('list', {name:'Recent duel history'})).not.toBeInTheDocument();
   expect(screen.queryByText(/Your rating journey|Your next rival/)).not.toBeInTheDocument();
 });
 it.each([
@@ -203,7 +206,6 @@ it.each([
 ])('renders profile duel completion %s safely', async (completed_at, label, iso) => {
   mocks.load.mockResolvedValue({username:'Ada',rating:800,record:{wins:1,losses:0,draws:0},ratings:[],history:[{id:'1',title:'Test',opponent:'Bob',result:'WIN',delta:8,completed_at}]});
   const {container} = render(await Profile({params}));
-  expect(screen.getByRole('columnheader',{name:'Completed (UTC)'})).toBeVisible();
   expect(container.querySelector('.duel-date')).toHaveTextContent(label!);
   const time = container.querySelector('.profile-history time');
   if (iso) expect(time).toHaveAttribute('datetime',iso);

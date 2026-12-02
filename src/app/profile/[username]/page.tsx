@@ -87,7 +87,26 @@ export default async function Profile({ params }: { params: Promise<{ username: 
             })}</ol>
           </details>
         </> : <p>Players start at 800 MMR. This player has no completed rated duels to chart yet.</p>}</Card>
-        <Card className="profile-history"><h2 id="recent-duels-title" tabIndex={-1}>Recent duels</h2><p>Most recent 20 completed matches. Completion dates and times are UTC.</p>{data.history.length > 0 && <p id="history-scroll-hint" className="history-scroll-hint">Scroll the table sideways to see every column. Keyboard users can focus the table region and use the arrow keys.</p>}{data.history.length ? <div className="ladder-scroll" role="region" aria-label="Recent duel history" aria-describedby="history-scroll-hint" tabIndex={0}><table className="ladder-table"><caption>Match history for {data.username}</caption><thead><tr>{['Result', 'Opponent', 'Problem', 'Rating change', 'Completed (UTC)'].map(label => <th scope="col" key={label}>{label}</th>)}</tr></thead><tbody>{data.history.map(match => <tr key={match.id}><th scope="row"><span className={`history-result history-result--${match.result.toLowerCase()}`}>{match.result}</span></th><td><Link href={`/profile/${encodeURIComponent(match.opponent)}`}>{match.opponent}</Link></td><td>{match.title}</td><td>{match.delta === null ? 'Unrated' : `${Math.round(match.delta) > 0 ? '+' : ''}${Math.round(match.delta) === 0 ? 0 : Math.round(match.delta)} MMR`}</td><td><DuelDate value={match.completed_at} /></td></tr>)}</tbody></table></div> : <section className="profile-empty" aria-labelledby="profile-empty-title"><h3 id="profile-empty-title">No completed duels yet</h3><p>This player’s completed duels will appear here. Waiting, active and cancelled matches do not count toward this history.</p><p>Ready to build your own record? Find a duel from the arena, or explore the public standings.</p><div className="ladder-empty-actions"><Link className="button button--primary" href="/">Find a duel</Link><Link className="button button--secondary" href="/leaderboard">Explore standings</Link></div></section>}</Card>
+        <Card className="profile-history">
+          <h2 id="recent-duels-title" tabIndex={-1}>Recent duels</h2>
+          <p>Up to 20 completed duels, newest first.</p>
+          {data.history.length ? <ol className="profile-duels" aria-label="Recent duel history" role="list">
+            {data.history.map(match => {
+              const delta = match.delta === null ? null : Math.round(match.delta);
+              return <li key={match.id} className="profile-duel">
+                <div className="profile-duel-details">
+                  <h3>{match.title}</h3>
+                  <span>vs <Link href={`/profile/${encodeURIComponent(match.opponent)}`}>{match.opponent}</Link></span>
+                </div>
+                <div className="profile-duel-result">
+                  <strong className={`history-result history-result--${match.result.toLowerCase()}`}>{match.result}</strong>
+                  <span><span className="sr-only">Rating change: </span>{delta === null ? 'Unrated' : `${delta > 0 ? '+' : ''}${delta} MMR`}</span>
+                </div>
+                <DuelDate value={match.completed_at} />
+              </li>;
+            })}
+          </ol> : <section className="profile-empty" aria-labelledby="profile-empty-title"><h3 id="profile-empty-title">No completed duels yet</h3><p>This player’s completed duels will appear here. Waiting, active and cancelled matches do not count toward this history.</p><p>Ready to build your own record? Find a duel from the arena, or explore the public standings.</p><div className="ladder-empty-actions"><Link className="button button--primary" href="/">Find a duel</Link><Link className="button button--secondary" href="/leaderboard">Explore standings</Link></div></section>}
+        </Card>
         {data.history.length > 0 && <Link className="button button--primary" href="/">Find a duel</Link>}
       </>}
     </main>
