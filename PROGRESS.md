@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–53 as part of the 21–60 milestone. Continue authoring at problem 54 while validation is blocked. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Periodic correctness and UI/UX review
+- Reviewed the last 20 commits, the recent home hero change, dashboard success and failure rendering, shared colors and motion rules, route loading feedback, and global and weekly standings. Spot-checked the newest catalog draft's fixture coverage. Live Judge0 validation remains pending.
+- On dashboard failure, the home page hid Play but still placed the full promotional hero above the error. Recovery now occupies the hero's place, with the failure as the page heading and Retry dashboard as the primary action.
+- Strengthened the Chromium regression to check the entire Retry action before focus can scroll it into view at 320×667 and 1280×800. The full suite passed (1,958 tests), along with lint and typecheck.
+- Added a scoped leaderboard layout item to GOAL.md. Several guidance and refresh sections precede the first ranked player, especially on the weekly ladder.
+
 ### 2026-12-02 - Relay Polarity Repair draft
 - Retried Relay Balance Window validation. Judge0 returned an infrastructure error and the local Docker engine was unavailable, so advanced the 21–60 milestone by authoring problem 53.
 - Added a medium problem about maximizing a contiguous sum with one optional sign reversal, with a linear-time Python reference and a quadratic baseline.

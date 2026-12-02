@@ -691,14 +691,17 @@ it('keeps results recovery actions visible and keyboard accessible on phones', a
   } finally { await page.close(); }
 });
 
-it('keeps dashboard recovery visible and keyboard accessible on phones', async () => {
+it.each([[320, 667], [1280, 800]])('keeps dashboard recovery in the first viewport at %spx', async (width, height) => {
   state.homeUnavailable = true;
-  const page = await browser.newPage({ viewport: { width: 320, height: 900 } });
+  const page = await browser.newPage({ viewport: { width, height } });
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Home())}`);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     expect(await page.getByRole('alert').isVisible()).toBe(true);
     const retry = page.getByRole('link', { name: 'Retry dashboard' });
+    const bounds = (await retry.boundingBox())!;
+    expect(bounds.y).toBeGreaterThanOrEqual(0);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
     await retry.focus();
     expect(await retry.evaluate(el => el === document.activeElement)).toBe(true);
     expect((await retry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
