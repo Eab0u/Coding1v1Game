@@ -15,7 +15,7 @@ it("counts the current streak, excludes unfinished matches and keeps private pro
       ('draft','Draft','statement','def solve():','easy','n<10','SECRET','SECRET','SECRET','[]',1000,65536,null) RETURNING id`);
     for (let i = 0; i < 8; i++) {
       await db.query(`INSERT INTO matches (problem_id,player_one_id,player_two_id,status,winner_id,completed_at)
-        VALUES ($1,$2,$3,'completed',$4,now() + ($5::integer * interval '1 second'))`, [problems.rows[0].id, one, two, i < 2 ? null : one, i]);
+        VALUES ($1,$2,$3,'completed',$4,now() - interval '1 hour' + ($5::integer * interval '1 second'))`, [problems.rows[0].id, one, two, i < 2 ? null : one, i]);
     }
     const examples = [{ args: [[1, 2]], expected: 3, explanation: "Add both readings." }];
     await db.query("UPDATE problems SET topics=ARRAY['arrays','greedy'], examples=$1::jsonb WHERE id=$2", [JSON.stringify(examples), problems.rows[0].id]);
@@ -43,6 +43,10 @@ it("counts the current streak, excludes unfinished matches and keeps private pro
     expect(guest.daily).toEqual(data.daily);
     await db.query(`INSERT INTO matches (problem_id,player_one_id,player_two_id,status,completed_at)
       VALUES ($1,$2,$3,'completed',now() + interval '1 hour')`, [problems.rows[0].id, one, two]);
+    const beforeFutureDraw = await loadHome(db as unknown as Pool, one);
+    expect(beforeFutureDraw.streak).toBe(6);
+    expect(beforeFutureDraw.recent).toEqual(personal.recent);
+    await db.query("UPDATE matches SET completed_at=now() WHERE completed_at > now()");
     expect((await loadHome(db as unknown as Pool, one)).streak).toBe(0);
   } finally { await db.close(); }
 }, 30000);

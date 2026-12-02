@@ -40,6 +40,13 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Periodic quality and UI/UX review
+
+- Reviewed recent dashboard, standings and problem-preview changes, including typography, badge contrast, action hierarchy and mobile spacing. Checked loading and recovery feedback, reduced-motion styling and the matchmaking queue state.
+- Fixed a discrepancy between the dashboard and public profile. A future-dated completed duel could appear in recent history and reset a player's home win streak early. Both dashboard queries now use the completion-time cutoff. The database regression covers a future draw and its effect once it becomes current.
+- Queued players can see elapsed time and the current rating band, but the wait estimate is always unavailable. Added a scoped matchmaking estimate item to GOAL.md.
+- Verification passed for the dashboard database regression and 14 Chromium cases covering scoring rows, account Play visibility, recent-duel navigation and loading feedback on phone and desktop. The full suite was not run during this pass.
+
 ### 2026-12-02 - Problem difficulty badges
 - Retried launch and expansion validation. The configured Judge0 endpoint was unreachable, so both batches stopped at their first draft with zero results. Docker reported cgroup v2 and no running containers. Both catalog milestones remain open.
 - Added and completed one UI item while catalog validation is blocked. The arena and daily challenge now show the same Easy, Medium and Hard badges beside their problem titles. The badges pair text with level bars and wrap beneath long titles when space is limited. An unknown saved difficulty shows a neutral fallback.

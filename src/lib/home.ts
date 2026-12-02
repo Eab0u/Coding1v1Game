@@ -11,11 +11,11 @@ export async function loadHome(db: Pick<Pool, "query">, userId?: string) {
       FROM matches m JOIN problems p ON p.id=m.problem_id
       JOIN users u ON u.id=CASE WHEN m.player_one_id=$1 THEN m.player_two_id ELSE m.player_one_id END
       LEFT JOIN rating_history h ON h.match_id=m.id AND h.user_id=$1
-      WHERE (m.player_one_id=$1 OR m.player_two_id=$1) AND m.status='completed'
+      WHERE (m.player_one_id=$1 OR m.player_two_id=$1) AND m.status='completed' AND m.completed_at <= now()
       ORDER BY m.completed_at DESC, m.id DESC LIMIT 5`, [userId]),
     db.query(`WITH history AS (
       SELECT winner_id, row_number() OVER (ORDER BY completed_at DESC, id DESC) AS position
-      FROM matches WHERE (player_one_id=$1 OR player_two_id=$1) AND status='completed')
+      FROM matches WHERE (player_one_id=$1 OR player_two_id=$1) AND status='completed' AND completed_at <= now())
       SELECT count(*)::integer AS wins FROM history WHERE winner_id=$1 AND position <
       COALESCE((SELECT min(position) FROM history WHERE winner_id IS DISTINCT FROM $1::uuid), 9223372036854775807)`, [userId]),
   ]);
