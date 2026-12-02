@@ -22,6 +22,7 @@ it.each([false, true])("offers a native dashboard refresh with snapshot guidance
   expect(refresh).toHaveAttribute("href", "/");
   expect(refresh).toHaveAccessibleDescription(/reflect when this page loaded/);
   expect(refresh).toHaveAccessibleDescription(/completed duel or a new UTC day/);
+  expect(screen.queryByRole("navigation", { name: "Dashboard sections" })).not.toBeInTheDocument();
   mocks.load.mockResolvedValue({ daily: null, recent: [], streak: 4 });
   view.rerender(await Home());
   expect(mocks.load).toHaveBeenCalledTimes(2);
@@ -31,7 +32,7 @@ it("keeps the recovery action instead of snapshot refresh when loading fails", a
   mocks.load.mockRejectedValue(new Error("private"));
   render(await Home());
   expect(screen.queryByRole("link", { name: "Refresh dashboard" })).not.toBeInTheDocument();
-  expect(screen.queryByText("Your dashboard at a glance")).not.toBeInTheDocument();
+  expect(screen.queryByText(/reflect when this page loaded/)).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Retry dashboard" })).toHaveAttribute("href", "/");
 });
 it("offers guests a sign-in path and truthful empty states", async () => {
@@ -386,8 +387,10 @@ it.each([
   mocks.load.mockResolvedValue({ streak: 0, daily: daily ? { title: 'Signal', statement: 'Solve', difficulty: 'easy', function_signature: 'def solve():' } : null, recent: recent ? [{ id: 'm', title: 'Pairs', opponent: 'Bob', winner_id: 'one' }] : [] });
   render(await Home());
   const navigation = screen.getByRole('navigation', { name: 'Dashboard sections' });
-  expect(within(navigation).getByText('On this page')).toBeVisible();
-  expect(within(navigation).getAllByRole('link').map(link => link.textContent)).toEqual(names);
+  const refresh = screen.getByRole('link', { name: 'Refresh dashboard' });
+  expect(refresh.nextElementSibling).toBe(navigation);
+  expect(within(navigation).getAllByRole('link')).toHaveLength(names.length);
+  for (const name of names) expect(within(navigation).getByRole('link', { name })).toBeVisible();
   for (const link of within(navigation).getAllByRole('link')) {
     const heading = document.querySelector(link.getAttribute('href')!)!;
     expect(heading.tagName).toBe('H2');
@@ -399,5 +402,4 @@ it.each(['guest empty', 'signed-in empty', 'unavailable'])('omits empty dashboar
   if (mode === 'unavailable') mocks.load.mockRejectedValue(new Error('private'));
   render(await Home());
   expect(screen.queryByRole('navigation', { name: 'Dashboard sections' })).not.toBeInTheDocument();
-  expect(screen.queryByText('On this page')).not.toBeInTheDocument();
 });

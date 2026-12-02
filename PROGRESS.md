@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Compact home dashboard controls
+- Retried Relay Balance Window and Relay Stable Captures. Both validation attempts stopped because the configured isolated Judge0 deployment was unavailable. Both catalog milestones remain open.
+- Grouped dashboard refresh and the available recent-duel and daily-challenge shortcuts below Play. Shortened the visible shortcut labels so they fit side by side on phones. Kept snapshot guidance visible and preserved keyboard order and jump destinations.
+- Updated page and Chromium tests for empty and populated dashboards, shortcut spacing and touch targets, and focus order at 320, 375 and 1280 px. All 2,078 tests across 117 files passed. TypeScript and lint for the changed files passed.
+- Next, restore isolated Judge0 access and validate problems 1–20.
+
 ### 2026-12-02 - Side-by-side results scores
 - Retried Relay Balance Window and Relay Stable Captures. The configured Judge0 deployment was unavailable, so both catalog milestones remain open.
 - Added a score comparison table that aligns hidden tests, benchmark CPU and submission time for both players, including on phones. The table preserves fallback, missing and invalid score labels. Player cards retain rating details, progress and profile links.

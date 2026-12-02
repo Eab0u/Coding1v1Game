@@ -1680,6 +1680,18 @@ it.each([
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
     expect((await refresh.boundingBox())!.y).toBeGreaterThan(bounds.y + bounds.height);
     expect((await shortcuts.boundingBox())!.y).toBeGreaterThan(bounds.y + bounds.height);
+    const tools = (await page.locator('.dashboard-tools').boundingBox())!;
+    const actions = await page.locator('.dashboard-actions').getByRole('link').all();
+    const actionBounds = await Promise.all(actions.map(link => link.boundingBox()));
+    for (const box of actionBounds) {
+      expect(box!.height).toBeGreaterThanOrEqual(44);
+      expect(box!.x).toBeGreaterThanOrEqual(tools.x);
+      expect(box!.x + box!.width).toBeLessThanOrEqual(tools.x + tools.width);
+    }
+    expect(new Set(actionBounds.map(box => box!.y)).size).toBeLessThanOrEqual(width < 480 ? 2 : 1);
+    const note = (await page.locator('#dashboard-refresh-note').boundingBox())!;
+    expect(note.y + note.height - tools.y).toBeLessThanOrEqual(width < 480 ? 180 : 110);
+    expect(tools.y + tools.height).toBeLessThanOrEqual((await page.getByRole('region', { name: 'Player dashboard' }).boundingBox())!.y);
     if (signedIn) {
       const stats = page.locator('.home-ladder-stats');
       const standing = (await stats.boundingBox())!;
@@ -1979,14 +1991,8 @@ it.each([320, 375, 1280])('spaces dashboard navigation and preserves keyboard de
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
     }
-    if (width <= 480) {
-      expect(second.y - (first.y + first.height)).toBeGreaterThanOrEqual(12);
-      expect(first.width).toBe(second.width);
-      expect(first.width).toBe((await nav.boundingBox())!.width);
-    } else {
-      expect(second.y).toBe(first.y);
-      expect(second.x - (first.x + first.width)).toBeGreaterThanOrEqual(12);
-    }
+    expect(second.y).toBe(first.y);
+    expect(second.x - (first.x + first.width)).toBeGreaterThanOrEqual(8);
     await links.nth(0).focus();
     await page.keyboard.press('Tab');
     expect(await links.nth(1).evaluate(el => document.activeElement === el)).toBe(true);

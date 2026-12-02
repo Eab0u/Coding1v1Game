@@ -122,17 +122,18 @@ export default async function Home() {
           </Card>}
         </section>}
         {!unavailable && user && firstDuelGuide}
-        {!unavailable && <aside className="dashboard-refresh" aria-labelledby="dashboard-refresh-title">
-          <div><h2 id="dashboard-refresh-title">Your dashboard at a glance</h2><p id="dashboard-refresh-note">Ratings, streaks, recent duels and the daily preview reflect when this page loaded. Refresh after a completed duel or a new UTC day to see the latest available data.</p></div>
-          {/* A document request reloads both the session and dashboard data. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="button button--secondary" href="/" aria-describedby="dashboard-refresh-note">Refresh dashboard</a>
-        </aside>}
-        {!unavailable && ((user && data.recent.length > 0) || data.daily) && <nav className="dashboard-shortcuts" aria-label="Dashboard sections">
-          <span className="dashboard-shortcuts-label">On this page</span>
-          {user && data.recent.length > 0 && <a className="button button--secondary home-history-shortcut" href="#home-recent-duels-title">Jump to recent duels</a>}
-          {data.daily && <a className="button button--secondary home-daily-shortcut" href="#home-daily-challenge-title">Jump to daily challenge</a>}
-        </nav>}
+        {!unavailable && <div className="dashboard-tools">
+          <div className="dashboard-actions">
+            {/* A document request reloads both the session and dashboard data. */}
+            {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+            <a className="button button--secondary" href="/" aria-describedby="dashboard-refresh-note">Refresh dashboard</a>
+            {((user && data.recent.length > 0) || data.daily) && <nav className="dashboard-shortcuts" aria-label="Dashboard sections">
+              {user && data.recent.length > 0 && <a className="button button--ghost home-history-shortcut" href="#home-recent-duels-title" aria-label="Jump to recent duels">Recent duels</a>}
+              {data.daily && <a className="button button--ghost home-daily-shortcut" href="#home-daily-challenge-title" aria-label="Jump to daily challenge">Daily challenge</a>}
+            </nav>}
+          </div>
+          <p id="dashboard-refresh-note">Stats and the daily preview reflect when this page loaded. Refresh after a completed duel or a new UTC day.</p>
+        </div>}
         {!unavailable && <section className={user ? "dashboard-grid dashboard-grid--signed-in" : "dashboard-grid"} aria-label="Player dashboard">
           {!user && <Card className="home-ladder"><p className="eyebrow">YOUR LADDER</p><h2>800 <small>MMR</small></h2><p>Your starting rating. Sign in to track your climb.</p></Card>}
           {recentDuels}
