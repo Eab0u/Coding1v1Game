@@ -21,6 +21,19 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Channel Return
+
+Maximize the signed gain of a span with two matching endpoint channels.
+For each channel, store the smallest prefix sum immediately before a
+previous occurrence. Subtract it from the current inclusive prefix before
+recording the current occurrence. This takes O(n) time and O(k) space for
+k distinct channels. The quadratic baseline scans every endpoint pair.
+
+Data-only tests compare 2,000 seeded inputs and check three 100,000-packet
+benchmarks covering an all-positive span, distinct channels and an
+all-negative span. The Python solutions and CPU limits await isolated
+Judge0 validation.
+
 ### Relay Maintenance Cut
 
 Remove one fixed-length block and minimize the largest surviving signal jump.

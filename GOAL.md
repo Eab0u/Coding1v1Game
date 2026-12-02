@@ -441,6 +441,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
   - [x] Author problem 26, Relay Packet Consolidation, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 27, Relay Burst Compaction, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 28, Relay Maintenance Cut, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 29, Relay Channel Return, with Python solutions, seeded cases, full-size benchmarks and fixture tests
 - [x] Mobile layout polish
 - [x] Friend relationships and friends-only leaderboard filter
 
