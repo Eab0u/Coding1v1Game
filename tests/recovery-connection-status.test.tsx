@@ -64,7 +64,7 @@ function browserConnection(initial: boolean) {
 it("keeps a silent stable region until an outage and preserves manual recovery and focus", () => {
   const connect = browserConnection(true);
   const reset = vi.fn();
-  render(<ErrorRecovery error={new Error("private")} reset={reset} />);
+  render(<ErrorRecovery error={new Error("private")} retry={reset} />);
   const status = screen.getByRole("status");
   expect(status).toBeEmptyDOMElement();
   expect(status).toHaveAttribute("aria-live", "polite");
@@ -108,7 +108,7 @@ it("detects initial offline state, cleans up listeners and starts fresh on reope
 it("hydrates the standalone root error document offline and keeps controls stable through reconnection", async () => {
   const connect = browserConnection(false);
   const reset = vi.fn();
-  const view = <GlobalError error={new Error("private")} reset={reset} />;
+  const view = <GlobalError error={new Error("private")} retry={reset} />;
   const doc = new DOMParser().parseFromString(renderToStaticMarkup(view), "text/html");
   expect(doc.querySelector('[role="status"]')?.textContent).toBe("");
   const root = await act(async () => hydrateRoot(doc, view));

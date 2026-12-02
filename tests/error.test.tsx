@@ -4,7 +4,7 @@ import ErrorRecovery from "../src/app/error";
 
 it("retries the current view only on explicit activation and allows repeated attempts", () => {
   const reset = vi.fn();
-  render(<ErrorRecovery error={new Error("private database credentials")} reset={reset} />);
+  render(<ErrorRecovery error={new Error("private database credentials")} retry={reset} />);
   expect(reset).not.toHaveBeenCalled();
   const retry = screen.getByRole("button", { name: "Try this page again" });
   expect(retry).toHaveAttribute("type", "button");
@@ -15,7 +15,7 @@ it("retries the current view only on explicit activation and allows repeated att
 });
 
 it("provides accessible recovery destinations and honest live-match guidance", () => {
-  render(<ErrorRecovery error={Object.assign(new Error("secret"), { digest: "internal-reference" })} reset={vi.fn()} />);
+  render(<ErrorRecovery error={Object.assign(new Error("secret"), { digest: "internal-reference" })} retry={vi.fn()} />);
   const main = screen.getByRole("main");
   expect(main).toHaveAttribute("id", "error-recovery");
   expect(main).toHaveAttribute("tabindex", "-1");
@@ -31,30 +31,30 @@ it("provides accessible recovery destinations and honest live-match guidance", (
 
 it("keeps retry guidance associated, unique and stable without moving focus", () => {
   const reset = vi.fn();
-  const first = render(<ErrorRecovery error={new Error("first")} reset={reset} />);
+  const first = render(<ErrorRecovery error={new Error("first")} retry={reset} />);
   const retry = within(first.container).getByRole("button", { name: "Try this page again" });
   const id = retry.getAttribute("aria-describedby")!;
   expect(retry).toHaveAccessibleDescription(/does not submit code or start a new duel.*match clock may still be running/);
   expect(document.getElementById(id)).toHaveClass("recovery-guidance");
   retry.focus();
-  first.rerender(<ErrorRecovery error={new Error("another failure")} reset={reset} />);
+  first.rerender(<ErrorRecovery error={new Error("another failure")} retry={reset} />);
   expect(retry).toHaveAttribute("aria-describedby", id);
   expect(retry).toHaveFocus();
-  const second = render(<ErrorRecovery error={new Error("second")} reset={reset} />);
+  const second = render(<ErrorRecovery error={new Error("second")} retry={reset} />);
   expect(within(second.container).getByRole("button", { name: "Try this page again" }).getAttribute("aria-describedby")).not.toBe(id);
   expect(reset).not.toHaveBeenCalled();
 });
 
 it("offers a native current-document reload with stable loss guidance and independent retry", () => {
   const reset = vi.fn();
-  const view = render(<ErrorRecovery error={new Error("private")} reset={reset} />);
+  const view = render(<ErrorRecovery error={new Error("private")} retry={reset} />);
   const reload = screen.getByRole("button", { name: "Reload full page" });
   expect(reload).toHaveAttribute("type", "button");
   expect(reload).toHaveAccessibleDescription("If retrying keeps failing, reload the full page. Unsaved changes may be lost; a live match clock continues.");
   const id = reload.getAttribute("aria-describedby");
   expect(id).not.toBe(screen.getByRole("button", { name: "Try this page again" }).getAttribute("aria-describedby"));
   reload.focus();
-  view.rerender(<ErrorRecovery error={new Error("again")} reset={reset} />);
+  view.rerender(<ErrorRecovery error={new Error("again")} retry={reset} />);
   expect(reload).toHaveFocus();
   expect(reload).toHaveAttribute("aria-describedby", id);
   expect(reset).not.toHaveBeenCalled();
@@ -71,7 +71,7 @@ it("offers a native current-document reload with stable loss guidance and indepe
 
 it("preserves described existing-match recovery and keyboard focus across failures", () => {
   const reset = vi.fn();
-  const view = render(<ErrorRecovery error={new Error("first")} reset={reset} />);
+  const view = render(<ErrorRecovery error={new Error("first")} retry={reset} />);
   const home = screen.getByRole("link", { name: "Back to arena" });
   const id = home.getAttribute("aria-describedby")!;
   const guidance = document.getElementById(id);
@@ -79,7 +79,7 @@ it("preserves described existing-match recovery and keyboard focus across failur
   expect(guidance).toHaveClass("recovery-guidance");
   expect(guidance).toBeVisible();
   home.focus();
-  view.rerender(<ErrorRecovery error={new Error("next")} reset={reset} />);
+  view.rerender(<ErrorRecovery error={new Error("next")} retry={reset} />);
   expect(home).toHaveFocus();
   expect(home).toHaveAttribute("aria-describedby", id);
   expect(document.getElementById(id)).toBe(guidance);

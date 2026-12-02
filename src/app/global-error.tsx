@@ -5,7 +5,7 @@ import { RecoveryConnectionStatus } from "../components/recovery-connection-stat
 
 /* eslint-disable @next/next/no-html-link-for-pages -- Full document navigation recovers a failed root layout without relying on its client router. */
 // This boundary replaces the root layout, so it owns its document and styles.
-export default function GlobalError({ reset }: { error: Error & { digest?: string }; reset: () => void }) {
+export default function GlobalError({ retry }: { error: Error & { digest?: string }; retry: () => void }) {
   const guidanceId = useId();
   const reloadGuidanceId = useId();
   const matchGuidanceId = useId();
@@ -47,7 +47,7 @@ export default function GlobalError({ reset }: { error: Error & { digest?: strin
         <p id={reloadGuidanceId} className="recovery-guidance">If retrying keeps failing, reload the full page. Unsaved changes may be lost; a live match clock continues.</p>
         <p id={matchGuidanceId} className="recovery-guidance">The live duel server clock continues while this page is unavailable. Return home and press Play to recover your existing match; availability depends on what the server confirms.</p>
         <nav aria-label="Page recovery">
-          <button type="button" aria-describedby={guidanceId} onClick={reset}>Try this page again</button>
+          <button type="button" aria-describedby={guidanceId} onClick={retry}>Try this page again</button>
           <button className="recovery-reload" type="button" onClick={() => window.location.reload()} aria-describedby={reloadGuidanceId}>Reload full page</button>
           <a href="/" aria-describedby={matchGuidanceId}>Back to arena</a>
           <a href="/leaderboard">Explore standings</a>

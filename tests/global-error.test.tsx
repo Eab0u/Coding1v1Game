@@ -5,7 +5,7 @@ import { expect, it, vi } from "vitest";
 import GlobalError from "../src/app/global-error";
 
 it("owns a styled recovery document and hides internal failure details", () => {
-  const markup = renderToStaticMarkup(<GlobalError error={Object.assign(new Error("private credentials"), { digest: "secret-digest" })} reset={() => {}} />);
+  const markup = renderToStaticMarkup(<GlobalError error={Object.assign(new Error("private credentials"), { digest: "secret-digest" })} retry={() => {}} />);
   const doc = new DOMParser().parseFromString(markup, "text/html");
   expect(doc.documentElement.lang).toBe("en");
   expect(doc.title).toBe("Page recovery | CodeDuel");
@@ -19,7 +19,7 @@ it("owns a styled recovery document and hides internal failure details", () => {
 
 it("hydrates the standalone document and retries only on explicit activation", async () => {
   const reset = vi.fn();
-  const view = <GlobalError error={new Error("private")} reset={reset} />;
+  const view = <GlobalError error={new Error("private")} retry={reset} />;
   const doc = new DOMParser().parseFromString(renderToStaticMarkup(view), "text/html");
   const root = await act(async () => hydrateRoot(doc, view));
   try {
@@ -42,7 +42,7 @@ it("hydrates the standalone document and retries only on explicit activation", a
     expect(guidance.className).toBe("recovery-guidance");
     expect(guidance.textContent).toContain("does not submit code or start a new duel");
     expect(guidance.textContent).toContain("match clock may still be running");
-    await act(async () => root.render(<GlobalError error={new Error("next failure")} reset={reset} />));
+    await act(async () => root.render(<GlobalError error={new Error("next failure")} retry={reset} />));
     expect(doc.querySelector('nav a[href="/"]')).toBe(home);
     expect(home.getAttribute("aria-describedby")).toBe(matchGuidanceId);
     expect(doc.getElementById(matchGuidanceId)).toBe(matchGuidance);

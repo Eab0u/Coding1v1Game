@@ -39,6 +39,13 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–45 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-01 - Periodic correctness and UI review
+- Reviewed the last 20 commits, recent arena editor disclosures and submission controls, the home dashboard, results comparison, and loading and error recovery. Checked responsive styles, focus order, status feedback, and reduced-motion handling.
+- Switched both error boundaries to the installed Next.js retry callback. The former reset callback only cleared the local error, so a failed server render could immediately display the same error again. Updated recovery tests to exercise the callback supplied by Next.js.
+- Fixed undefined muted-text colors in the results comparison and aligned the tier note with the same palette. The secondary text has 7.31:1 contrast on cards and 8.39:1 on the darker inset. Chromium checks cover the computed colors at 320px and 1280px.
+- Added a home hierarchy item to GOAL.md. Refresh guidance and stacked section shortcuts precede Play on a populated dashboard. The item specifies guest and signed-in viewport and keyboard-order checks.
+- Validation during review included 1,932 passing tests across 101 files. After the recovery callback change, 14 recovery component tests and 33 targeted browser cases passed, along with lint and typecheck. Recovery tests exercised the callback with fixtures; a live server outage was not simulated.
+
 ### 2026-12-01 - Relay Broadcast Latency draft
 - Retried the initial catalog validation. Judge0 returned an infrastructure error and Docker's Linux engine was unavailable. Advanced the 21–60 milestone by authoring and checking off problem 45.
 - Added a medium directed-graph challenge with a linear Python BFS reference, a quadratic baseline, and three 100,000-station benchmarks. Fixture tests compare grouped BFS with tick-by-tick simulation on 2,000 seeded inputs and independently verify all benchmark totals, including one beyond 32 bits.

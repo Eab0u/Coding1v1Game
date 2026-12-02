@@ -98,7 +98,7 @@ it.each([320, 1280])('shows hover and press feedback on recovery links at %spx',
 it.each([320, 1280].flatMap(width => [false, true].map(root => ({ width, root }))))('colors offline and restored recovery guidance at $width px (root=$root)', async ({ width, root }) => {
   const page = await browser.newPage({ viewport: { width, height: 600 } });
   try {
-    const view = root ? <GlobalError error={new Error('private')} reset={() => {}} /> : <ErrorRecovery error={new Error('private')} reset={() => {}} />;
+    const view = root ? <GlobalError error={new Error('private')} retry={() => {}} /> : <ErrorRecovery error={new Error('private')} retry={() => {}} />;
     await page.setContent(`${root ? '' : `<style>${readFileSync('src/app/globals.css', 'utf8')}</style>`}${renderToStaticMarkup(view)}`);
     const status = page.getByRole('status');
     await status.evaluate(el => { el.innerHTML = '<p class="recovery-guidance"><strong>Browser offline.</strong> Reconnect before retrying.</p>'; });
@@ -145,7 +145,7 @@ it.each([320, 375, 1280].flatMap(width => ["global", "weekly"].map(period => ({ 
 it.each([320, 375, 1280])('keeps root-layout recovery usable without app styles at %spx', async width => {
   const page = await browser.newPage({ viewport: { width, height: 600 } });
   try {
-    await page.setContent(renderToStaticMarkup(<GlobalError error={new Error('private')} reset={() => {}} />));
+    await page.setContent(renderToStaticMarkup(<GlobalError error={new Error('private')} retry={() => {}} />));
     expect(await page.title()).toBe('Page recovery | CodeDuel');
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(38, 36, 33)');
@@ -167,7 +167,7 @@ it.each([320, 375, 1280])('keeps root-layout recovery usable without app styles 
 it.each([320, 375, 1280].flatMap(width => [ {width, interrupted: false}, {width, interrupted: true} ]))('keeps page recovery usable at $width px (interrupted: $interrupted)', async ({width, interrupted}) => {
   const page = await browser.newPage({ viewport: { width, height: 600 } });
   try {
-    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(interrupted ? <ErrorRecovery error={new Error("private")} reset={() => {}} /> : <NotFound />)}`);
+    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(interrupted ? <ErrorRecovery error={new Error("private")} retry={() => {}} /> : <NotFound />)}`);
     if (!interrupted) {
       const guidance = page.locator('#unavailable-match-guidance');
       expect(await guidance.isVisible()).toBe(true);
@@ -384,6 +384,12 @@ it.each([320, 1280])('distinguishes final full, partial and zero-pass scores vis
       const player = { username, before: 800, after: 800, passed, total: 8, cpu: 1, submitted: 1000 };
       await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(<Results result={{title:'Sample',outcome:'DRAW',players:[player]}}/>)}`);
       const badge = page.locator('.result-correctness-badge');
+      await page.getByText('Reading the comparison', { exact: true }).click();
+      for (const selector of ['.result-metrics-guide dd', '.result-metrics-details > p:last-child', '.result-correctness label span', '.result-correctness p', '.result-tier small']) {
+        const detail = page.locator(selector).first();
+        expect(await detail.isVisible()).toBe(true);
+        expect(await detail.evaluate(el => getComputedStyle(el).color)).toBe('rgb(196, 190, 181)');
+      }
       expect(await badge.textContent()).toBe(passed===8?'All hidden tests passed':passed===0?'No hidden tests passed':'Some hidden tests passed');
       expect(await badge.isVisible()).toBe(true);
       const color = passed===8?'rgb(164, 210, 117)':passed===0?'rgb(255, 170, 163)':'rgb(229, 181, 103)';
