@@ -21,6 +21,18 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Delay Debt
+
+Sum the positive offset drops across all pairs of packets in arrival
+order. The O(n log n) reference compresses offsets and uses two Fenwick
+trees to track the counts and sums of earlier offsets. For each packet,
+the contribution is the sum of greater earlier offsets minus their count
+times the current offset. The quadratic baseline enumerates every pair.
+
+Two 100,000-packet benchmarks cover distinct descending offsets and
+alternating signed extremes. Fixture tests compare both algorithms on
+2,000 seeded inputs. Isolated Judge0 validation is pending.
+
 ### Relay Neutral Signals
 
 Count contiguous intervals with zero bitwise XOR. An interval cancels
