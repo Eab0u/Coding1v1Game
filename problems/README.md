@@ -21,6 +21,18 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Charge Batches
+
+Maximize the number of disjoint contiguous batches whose signed charge sums
+equal a target. Taking the first batch to finish leaves at least as much room
+for later batches as any other first choice. A set of prefix sums finds each
+earliest finish in O(n) total time and O(n) space. The baseline uses dynamic
+programming to check every possible batch in O(n²) time and O(n) space.
+
+Fixture tests compare earliest finish with span enumeration on 2,000 seeded
+logs and verify two 100,000-reading benchmarks. Isolated Judge0 validation is
+pending.
+
 ### Relay Spectrum Airtime
 
 Sum the durations of contiguous recordings with exactly the target number of
