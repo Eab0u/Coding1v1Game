@@ -137,7 +137,36 @@ export default async function Home() {
         {!unavailable && <section className={user ? "dashboard-grid dashboard-grid--signed-in" : "dashboard-grid"} aria-label="Player dashboard">
           {!user && <Card className="home-ladder"><p className="eyebrow">YOUR LADDER</p><h2>800 <small>MMR</small></h2><p>Your starting rating. Sign in to track your climb.</p></Card>}
           {recentDuels}
-          <Card className="daily-challenge"><p className="eyebrow">DAILY CHALLENGE (UTC)</p>{data.daily ? <><h2 id="home-daily-challenge-title" tabIndex={-1}>{data.daily.title}</h2><Badge>{data.daily.difficulty}</Badge>{Array.isArray(data.daily.topics) && data.daily.topics.length > 0 && <div className="daily-topics"><p>Practice topics</p><ul aria-label="Daily challenge topics">{data.daily.topics.map((topic: string, index: number) => <li key={index}>{topic}</li>)}</ul></div>}<p className="daily-preview-note">A daily problem preview. Practice submissions are not available yet.</p><p id="daily-signature-hint" className="daily-signature-hint">Function signature. Scroll sideways to read long lines. Keyboard: focus the code and use the arrow keys.</p><pre className="daily-signature" role="region" aria-label="Daily challenge function signature" aria-describedby="daily-signature-hint" tabIndex={0}><code>{data.daily.function_signature}</code></pre><details className="daily-statement"><summary>Read challenge statement</summary><div>{data.daily.statement}</div>{data.daily.constraints?.trim() && <section className="daily-constraints" aria-labelledby="daily-constraints-title"><h3 id="daily-constraints-title">Input constraints</h3><p className="daily-constraints-note">Use the largest allowed inputs to plan your solution.</p><p className="daily-constraints-text">{data.daily.constraints}</p></section>}{Array.isArray(data.daily.examples) && data.daily.examples.length > 0 && <section className="daily-examples" aria-labelledby="daily-examples-title"><h3 id="daily-examples-title">Public examples</h3><p>These examples illustrate the function contract. Duel submissions are scored against separate hidden tests.</p><ProblemExamples examples={data.daily.examples} /></section>}</details></> :
+          <Card className="daily-challenge">
+            <p className="eyebrow">DAILY CHALLENGE (UTC)</p>
+            {data.daily ? <>
+              <h2 id="home-daily-challenge-title" tabIndex={-1}>{data.daily.title}</h2>
+              <Badge>{data.daily.difficulty}</Badge>
+              {Array.isArray(data.daily.topics) && data.daily.topics.length > 0 && <div className="daily-topics">
+                <p>Practice topics</p>
+                <ul aria-label="Daily challenge topics">
+                  {data.daily.topics.map((topic: string, index: number) => <li key={index}>{topic}</li>)}
+                </ul>
+              </div>}
+              <p className="daily-preview-note">Practice submissions are not available yet.</p>
+              <details className="daily-statement">
+                <summary>Read challenge statement</summary>
+                <div>{data.daily.statement}</div>
+                <h3>Function signature</h3>
+                <p id="daily-signature-hint" className="daily-signature-hint">To read long lines, focus the code and use the arrow keys.</p>
+                <pre className="daily-signature" role="region" aria-label="Daily challenge function signature" aria-describedby="daily-signature-hint" tabIndex={0}><code>{data.daily.function_signature}</code></pre>
+                {data.daily.constraints?.trim() && <section className="daily-constraints" aria-labelledby="daily-constraints-title">
+                  <h3 id="daily-constraints-title">Input constraints</h3>
+                  <p className="daily-constraints-note">Use the largest allowed inputs to plan your solution.</p>
+                  <p className="daily-constraints-text">{data.daily.constraints}</p>
+                </section>}
+                {Array.isArray(data.daily.examples) && data.daily.examples.length > 0 && <section className="daily-examples" aria-labelledby="daily-examples-title">
+                  <h3 id="daily-examples-title">Public examples</h3>
+                  <p>These examples illustrate the function contract. Duel submissions are scored against separate hidden tests.</p>
+                  <ProblemExamples examples={data.daily.examples} />
+                </section>}
+              </details>
+            </> :
             <section className="daily-empty" aria-labelledby="daily-empty-title">
               <h2 id="daily-empty-title">No daily challenge yet</h2>
               <p>Daily challenges begin when the first validated problems are published.</p>

@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Daily challenge reading order
+- Retried Relay Balance Window and Relay Stable Captures. The configured isolated Judge0 sandbox could not complete either validation, so both catalog milestones remain open.
+- Made Read challenge statement the first action in the compact daily preview. The disclosure presents the statement before the Python signature, constraints and public examples. Practice availability remains visible with the preview closed.
+- Updated unit and Chromium coverage for the collapsed preview, focus after the dashboard shortcut, keyboard expansion and signature scrolling at 320, 375 and 1280 px. All 2,081 tests across 117 files passed. TypeScript and lint for changed files passed.
+- Next, restore isolated Judge0 access and validate problems 1?20.
+
 ### 2026-12-02 - MMR change in the results banner
 - Moved the viewer's signed MMR change next to the match outcome above the New match action. The banner distinguishes missing from invalid ratings, and the comparison retains both players' before and after MMR, tier details, and the opponent's signed change.
 - Verified the banner at 375 × 667 and 1280 × 800 in Chromium, including reduced-motion behavior. All 2,081 tests across 117 files passed. TypeScript and lint for the changed files passed.

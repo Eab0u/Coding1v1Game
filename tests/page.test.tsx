@@ -171,8 +171,14 @@ it.each([false, true])("explains catalog eligibility and reservation readiness f
 it("names the daily signature scroll region and associates keyboard guidance", async () => {
   const signature = "def solve(values: list[int]):\n    pass";
   mocks.load.mockResolvedValue({ daily: { title: "Signal", difficulty: "easy", statement: "Solve it", function_signature: signature }, recent: [], streak: 0 });
-  render(await Home());
+  const { container } = render(await Home());
   const region = screen.getByRole("region", { name: "Daily challenge function signature" });
+  const disclosure = container.querySelector(".daily-statement")!;
+  expect(region).not.toBeVisible();
+  disclosure.setAttribute("open", "");
+  expect(region).toBeVisible();
+  expect(disclosure).toContainElement(region);
+  expect(disclosure.querySelector("div")?.nextElementSibling).toHaveTextContent("Function signature");
   expect(region).toHaveAttribute("tabindex", "0");
   expect(region).toHaveAccessibleDescription(/focus the code and use the arrow keys/);
   expect(region.textContent).toBe(signature);
@@ -180,7 +186,7 @@ it("names the daily signature scroll region and associates keyboard guidance", a
 it("omits signature controls when no daily challenge is available", async () => {
   render(await Home());
   expect(screen.queryByRole("region", { name: "Daily challenge function signature" })).not.toBeInTheDocument();
-  expect(screen.queryByText(/Keyboard: focus the code/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/focus the code and use the arrow keys/)).not.toBeInTheDocument();
 });
 
 it.each([false, true])("explains ordered best-attempt scoring for signedIn=%s", async signedIn => {

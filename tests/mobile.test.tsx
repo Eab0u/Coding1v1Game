@@ -1360,6 +1360,12 @@ it.each([320, 375, 1280])('scrolls daily signatures with the keyboard at %spx', 
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Home())}`);
     const signature = page.getByRole('region', { name: 'Daily challenge function signature' });
+    const summary = page.locator('.daily-statement > summary');
+    expect(await signature.count()).toBe(0);
+    await summary.focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    expect(await signature.evaluate(el => el === document.activeElement)).toBe(true);
     expect(await page.locator('#daily-signature-hint').isVisible()).toBe(true);
     expect(await signature.getAttribute('aria-describedby')).toBe('daily-signature-hint');
     expect(await signature.evaluate(el => getComputedStyle(el).whiteSpace)).toBe('pre');
@@ -1368,8 +1374,8 @@ it.each([320, 375, 1280])('scrolls daily signatures with the keyboard at %spx', 
     expect(await signature.evaluate(el => getComputedStyle(el).outlineStyle)).toBe('solid');
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => signature.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-    await page.keyboard.press('Tab');
-    expect(await page.locator('.daily-statement > summary').evaluate(el => el === document.activeElement)).toBe(true);
+    await page.keyboard.press('Shift+Tab');
+    expect(await summary.evaluate(el => el === document.activeElement)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   } finally { await page.close(); }
 });
@@ -1995,8 +2001,6 @@ it.each([320, 375, 1280])('jumps to the daily preview by keyboard at %spx', asyn
     expect((await jump.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     await page.keyboard.press('Enter');
     expect(await page.locator('#home-daily-challenge-title').evaluate(el => document.activeElement === el)).toBe(true);
-    await page.keyboard.press('Tab');
-    expect(await page.getByRole('region', {name:'Daily challenge function signature'}).evaluate(el => document.activeElement === el)).toBe(true);
     await page.keyboard.press('Tab');
     expect(await page.locator('.daily-statement > summary').evaluate(el => document.activeElement === el)).toBe(true);
     await page.keyboard.press('Enter');
