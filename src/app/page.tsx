@@ -29,17 +29,6 @@ export default async function Home() {
         <a href="/account">{user ? `Account: ${user.username}` : "Sign in / Create account"}</a>
       </header>
       <main id="main" tabIndex={-1}>
-        {!unavailable && <aside className="dashboard-refresh" aria-labelledby="dashboard-refresh-title">
-          <div><h2 id="dashboard-refresh-title">Your dashboard at a glance</h2><p id="dashboard-refresh-note">Ratings, streaks, recent duels and the daily preview reflect when this page loaded. Refresh after a completed duel or a new UTC day to see the latest available data.</p></div>
-          {/* A document request reloads both the session and dashboard data. */}
-          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
-          <a className="button button--secondary" href="/" aria-describedby="dashboard-refresh-note">Refresh dashboard</a>
-        </aside>}
-        {!unavailable && ((user && data.recent.length > 0) || data.daily) && <nav className="dashboard-shortcuts" aria-label="Dashboard sections">
-          <span className="dashboard-shortcuts-label">On this page</span>
-          {user && data.recent.length > 0 && <a className="button button--secondary home-history-shortcut" href="#home-recent-duels-title">Jump to recent duels</a>}
-          {data.daily && <a className="button button--secondary home-daily-shortcut" href="#home-daily-challenge-title">Jump to daily challenge</a>}
-        </nav>}
         <section className="hero" aria-labelledby="welcome">
           <div>
             <p className="eyebrow">ONE PROBLEM. TWO PLAYERS.</p>
@@ -68,6 +57,17 @@ export default async function Home() {
             <p className="preview-caption">One function. Hidden tests. A place on the ladder.</p>
           </Card>
         </section>
+        {!unavailable && <aside className="dashboard-refresh" aria-labelledby="dashboard-refresh-title">
+          <div><h2 id="dashboard-refresh-title">Your dashboard at a glance</h2><p id="dashboard-refresh-note">Ratings, streaks, recent duels and the daily preview reflect when this page loaded. Refresh after a completed duel or a new UTC day to see the latest available data.</p></div>
+          {/* A document request reloads both the session and dashboard data. */}
+          {/* eslint-disable-next-line @next/next/no-html-link-for-pages */}
+          <a className="button button--secondary" href="/" aria-describedby="dashboard-refresh-note">Refresh dashboard</a>
+        </aside>}
+        {!unavailable && ((user && data.recent.length > 0) || data.daily) && <nav className="dashboard-shortcuts" aria-label="Dashboard sections">
+          <span className="dashboard-shortcuts-label">On this page</span>
+          {user && data.recent.length > 0 && <a className="button button--secondary home-history-shortcut" href="#home-recent-duels-title">Jump to recent duels</a>}
+          {data.daily && <a className="button button--secondary home-daily-shortcut" href="#home-daily-challenge-title">Jump to daily challenge</a>}
+        </nav>}
         {unavailable ? <Card className="ladder-recovery">
           <div role="alert"><h2>Player dashboard unavailable</h2><p>We could not load your dashboard. Try again to refresh your rating, recent duels and daily challenge.</p></div>
           {/* A full document request rechecks the session and dashboard instead of reusing the client router cache. */}

@@ -1505,22 +1505,61 @@ it.each([320, 375, 1280])('keeps profile refresh visible and keyboard accessible
   } finally { await page.close(); }
 });
 
-it.each([320, 375, 1280])('keeps dashboard refresh visible and keyboard accessible at %spx', async width => {
-  const page = await browser.newPage({ viewport: { width, height: 600 } });
+it.each([
+  { width: 375, height: 667, signedIn: false },
+  { width: 375, height: 667, signedIn: true },
+  { width: 1280, height: 800, signedIn: false },
+  { width: 1280, height: 800, signedIn: true },
+])('shows the full Play action before dashboard utilities ($width by $height, signed in: $signedIn)', async ({ width, height, signedIn }) => {
+  const page = await browser.newPage({ viewport: { width, height } });
+  const previousSignedIn = state.signedIn;
   try {
+    state.signedIn = signedIn;
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Home())}`);
-    const refresh = page.getByRole('link', {name:'Refresh dashboard'});
-    expect(await refresh.getAttribute('href')).toBe('/');
-    expect(await page.locator('#dashboard-refresh-note').isVisible()).toBe(true);
-    await page.getByRole('link', {name:`Account: ${username}`,exact:true}).focus();
-    await page.keyboard.press('Tab');
-    expect(await refresh.evaluate(el => el === document.activeElement)).toBe(true);
-    const bounds = (await refresh.boundingBox())!;
+    const action = signedIn
+      ? page.getByRole('button', { name: 'Play a duel' })
+      : page.getByRole('link', { name: 'Sign in to play', exact: true });
+    const refresh = page.getByRole('link', { name: 'Refresh dashboard' });
+    const shortcuts = page.getByRole('navigation', { name: 'Dashboard sections' });
+
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    const bounds = (await action.boundingBox())!;
     expect(bounds.height).toBeGreaterThanOrEqual(44);
+    expect(bounds.y).toBeGreaterThanOrEqual(0);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
     expect(bounds.x).toBeGreaterThanOrEqual(0);
     expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+    expect((await refresh.boundingBox())!.y).toBeGreaterThan(bounds.y + bounds.height);
+    expect((await shortcuts.boundingBox())!.y).toBeGreaterThan(bounds.y + bounds.height);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  } finally { await page.close(); }
+
+    const account = signedIn ? `Account: ${username}` : 'Sign in / Create account';
+    await page.getByRole('link', { name: account, exact: true }).focus();
+    await page.keyboard.press('Tab');
+    expect(await action.evaluate(el => document.activeElement === el)).toBe(true);
+    if (signedIn) {
+      await page.keyboard.press('Tab');
+      expect(await page.getByRole('button', { name: 'Sound off' }).evaluate(el => document.activeElement === el)).toBe(true);
+    }
+    await page.keyboard.press('Tab');
+    expect(await page.locator('.first-duel-guide summary').evaluate(el => document.activeElement === el)).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await refresh.evaluate(el => document.activeElement === el)).toBe(true);
+    expect(await refresh.getAttribute('href')).toBe('/');
+    expect(await page.locator('#dashboard-refresh-note').isVisible()).toBe(true);
+    await page.keyboard.press('Tab');
+    const history = shortcuts.getByRole('link', { name: 'Jump to recent duels' });
+    if (signedIn) {
+      expect(await history.evaluate(el => document.activeElement === el)).toBe(true);
+      await page.keyboard.press('Tab');
+    } else {
+      expect(await history.count()).toBe(0);
+    }
+    expect(await shortcuts.getByRole('link', { name: 'Jump to daily challenge' }).evaluate(el => document.activeElement === el)).toBe(true);
+  } finally {
+    state.signedIn = previousSignedIn;
+    await page.close();
+  }
 });
 
 it.each([320, 375, 1280])('keeps account rating and tier contained at %spx', async width => {

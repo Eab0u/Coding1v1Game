@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–45 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-01 - Home Play in the first viewport
+- Moved the hero ahead of the dashboard refresh card and section shortcuts in page order. The refresh guidance and direct links sit immediately above the dashboard cards.
+- Chromium verified the entire idle Play action before scrolling at 375x667 and 1280x800 for guests and signed-in players with a daily challenge and populated signed-in history. Tests cover keyboard order from the header through Play, refresh and the available shortcuts.
+- All 1,933 tests across 101 files passed. Lint and typecheck passed.
+- Next: restore isolated Judge0 access to validate the first 20 problems. Catalog validation remains blocked on sandbox access.
+
 ### 2026-12-01 - Periodic correctness and UI review
 - Reviewed the last 20 commits, recent arena editor disclosures and submission controls, the home dashboard, results comparison, and loading and error recovery. Checked responsive styles, focus order, status feedback, and reduced-motion handling.
 - Switched both error boundaries to the installed Next.js retry callback. The former reset callback only cleared the local error, so a failed server render could immediately display the same error again. Updated recovery tests to exercise the callback supplied by Next.js.
