@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Personal-best MMR on public profiles
+- Retried both catalog batches. The configured Judge0 deployment was unavailable, so each stopped at its first draft with zero validation results. Both catalog milestones remain open.
+- Public profiles now show a compact Personal best stat beside current MMR. It uses the highest post-duel rating across all completed rated duels, including duels outside the 50-duel chart. The stat appears after the first rated result.
+- Updated database, component and Chromium tests for historical peaks, excluded matches, rating display and first-viewport layout at 375 × 667 and 1280 × 800. All 2,102 tests in 117 files passed, along with typecheck and targeted lint.
+- Next up is restoring isolated Judge0 access and validating the launch catalog.
+
 ### 2026-12-02 - Guest home duel preview
 - Both catalog validation batches stopped at their first draft with zero results because the configured Judge0 deployment was unavailable. Docker reports cgroup v2 and has no running containers. Both catalog milestones remain open.
 - Replaced the guest home preview's decorative player marks with an example shared Python starter and separate player solution panels. The preview explains that both submissions are judged against the same hidden tests.

@@ -15,7 +15,7 @@ it('loads public profiles, full records and bounded chronological ratings from c
       INSERT INTO problems (slug,title,statement,function_signature,difficulty,constraints,reference_solution,brute_force_solution,test_generator,hidden_tests,cpu_limit_ms,memory_limit_kb)
       VALUES ('test','Test','test','def solve():','easy','test','SECRET','SECRET','SECRET','[]',1000,65536);`);
     const empty = await loadProfile(store, 'aDA');
-    expect(empty).toMatchObject({username:'Ada', record:{wins:0,losses:0,draws:0}, history:[], ratings:[]});
+    expect(empty).toMatchObject({username:'Ada', peakRating:null, record:{wins:0,losses:0,draws:0}, history:[], ratings:[]});
     for (let i = 0; i < 55; i++) {
       const match = await db.query<{id:string}>(`INSERT INTO matches (problem_id,player_one_id,player_two_id,status,completed_at,winner_id)
         SELECT p.id,a.id,b.id,'completed',now()-($1 * interval '1 minute'),CASE WHEN $1::integer % 3=0 THEN a.id WHEN $1::integer % 3=1 THEN b.id ELSE NULL END
@@ -24,7 +24,16 @@ it('loads public profiles, full records and bounded chronological ratings from c
     }
     await db.exec(`INSERT INTO matches (problem_id,player_one_id,player_two_id,status,completed_at) SELECT p.id,a.id,b.id,'cancelled',now() FROM problems p,users a,users b WHERE a.username='Ada' AND b.username='Bob';
       INSERT INTO matches (problem_id,player_one_id,player_two_id,status,completed_at) SELECT p.id,a.id,b.id,'completed',now()+interval '1 day' FROM problems p,users a,users b WHERE a.username='Ada' AND b.username='Bob';`);
+    await db.exec(`UPDATE rating_history SET rating_after=1123.75 WHERE match_id=(
+      SELECT id FROM matches WHERE status='completed' ORDER BY completed_at LIMIT 1
+    );
+    INSERT INTO rating_history (user_id,match_id,rating_before,rating_after)
+    SELECT player_one_id,id,800,2000 FROM matches WHERE status='cancelled' OR completed_at>now();
+    INSERT INTO rating_history (user_id,match_id,rating_before,rating_after)
+    SELECT player_two_id,id,800,3000 FROM matches WHERE status='completed' AND completed_at<=now()
+    ORDER BY completed_at LIMIT 1;`);
     const data = await loadProfile(store, 'Ada');
+    expect(data?.peakRating).toBe(1123.75);
     expect(data?.record).toEqual({wins:19,losses:18,draws:18});
     expect(data?.history).toHaveLength(20);
     expect(data?.history[0]).toMatchObject({opponent:'Bob',result:'WIN',delta:1});

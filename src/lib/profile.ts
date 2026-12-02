@@ -20,11 +20,13 @@ export async function loadProfile(db: Pick<Pool, "query">, username: string) {
   const user = users.rows[0];
   if (!user) return null;
   const [record, history, ratings] = await Promise.all([
-    db.query<{ wins: number; losses: number; draws: number }>(`SELECT
-      count(*) FILTER (WHERE winner_id=$1)::integer AS wins,
-      count(*) FILTER (WHERE winner_id IS NOT NULL AND winner_id<>$1)::integer AS losses,
-      count(*) FILTER (WHERE winner_id IS NULL)::integer AS draws
-      FROM matches WHERE (player_one_id=$1 OR player_two_id=$1) AND status='completed' AND completed_at<=now()`, [user.id]),
+    db.query<{ wins: number; losses: number; draws: number; peak_rating: number | null }>(`SELECT
+      count(*) FILTER (WHERE m.winner_id=$1)::integer AS wins,
+      count(*) FILTER (WHERE m.winner_id IS NOT NULL AND m.winner_id<>$1)::integer AS losses,
+      count(*) FILTER (WHERE m.winner_id IS NULL)::integer AS draws,
+      max(h.rating_after) AS peak_rating
+      FROM matches m LEFT JOIN rating_history h ON h.match_id=m.id AND h.user_id=$1
+      WHERE (m.player_one_id=$1 OR m.player_two_id=$1) AND m.status='completed' AND m.completed_at<=now()`, [user.id]),
     db.query<{ id: string; title: string; opponent: string; result: string; completed_at: Date; delta: number | null }>(`SELECT m.id, p.title, u.username AS opponent, m.completed_at,
       CASE WHEN m.winner_id=$1 THEN 'WIN' WHEN m.winner_id IS NULL THEN 'DRAW' ELSE 'LOSS' END AS result,
       h.rating_after-h.rating_before AS delta
@@ -38,5 +40,6 @@ export async function loadProfile(db: Pick<Pool, "query">, username: string) {
       WHERE h.user_id=$1 AND (m.player_one_id=$1 OR m.player_two_id=$1) AND m.status='completed' AND m.completed_at<=now()
       ORDER BY m.completed_at DESC, m.id DESC LIMIT 50`, [user.id]),
   ]);
-  return { username: user.username, rating: user.rating, record: record.rows[0], history: history.rows, ratings: ratings.rows.reverse() };
+  const { peak_rating, ...matchRecord } = record.rows[0];
+  return { username: user.username, rating: user.rating, peakRating: peak_rating, record: matchRecord, history: history.rows, ratings: ratings.rows.reverse() };
 }

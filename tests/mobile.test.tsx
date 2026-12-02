@@ -18,7 +18,7 @@ vi.mock('../src/lib/leaderboard', () => ({ loadLeaderboard: async () => {
     username: `Player${index + 2}`, rating: 1233 - index, score: 122 - index, rank: index + 2,
   }))];
 } }));
-vi.mock('../src/lib/profile', async importOriginal => ({ ...await importOriginal<typeof import('../src/lib/profile')>(), loadProfile: async () => { if (state.profileUnavailable) throw new Error('private'); if (state.profileEmpty) return {username, rating:800, record:{wins:0,losses:0,draws:0},ratings:[],history:[]}; return ({ username: 'abcdefghijklmnopqrstuvwx', rating: 800, record: { wins: 99999, losses: 99999, draws: 99999 }, ratings: [{ rating_before: 800, rating_after: 1234, completed_at: new Date('2026-11-01Z') }], history: [{ id: '1', opponent: 'abcdefghijklmnopqrstuvwx', title: 'D'.repeat(120), result: 'WIN', delta: 12, completed_at: new Date('2026-11-01Z') }] }); } }));
+vi.mock('../src/lib/profile', async importOriginal => ({ ...await importOriginal<typeof import('../src/lib/profile')>(), loadProfile: async () => { if (state.profileUnavailable) throw new Error('private'); if (state.profileEmpty) return {username, rating:800, peakRating:null, record:{wins:0,losses:0,draws:0},ratings:[],history:[]}; return ({ username: 'abcdefghijklmnopqrstuvwx', rating: 800, peakRating: 1632, record: { wins: 99999, losses: 99999, draws: 99999 }, ratings: [{ rating_before: 800, rating_after: 1234, completed_at: new Date('2026-11-01Z') }], history: [{ id: '1', opponent: 'abcdefghijklmnopqrstuvwx', title: 'D'.repeat(120), result: 'WIN', delta: 12, completed_at: new Date('2026-11-01Z') }] }); } }));
 import { Arena } from '../src/components/arena';
 import { Results } from '../src/components/results';
 vi.mock('../src/lib/friends', () => ({ loadFriends: async () => { if (state.friendsUnavailable) throw new Error('private'); if (state.friendsEmpty) return []; return [{ username: 'abcdefghijklmnopqrstuvwx', rating: 999.75, status: 'pending', incoming: true }, { username: 'another_long_player_name', rating: 999.75, status: 'accepted', incoming: false }, { username: 'outgoing_long_player_name', rating: 999.75, status: 'pending', incoming: false }]; } }));
@@ -1417,9 +1417,21 @@ it.each([
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Profile({ params: Promise.resolve({ username }) }))}`);
     const overview = page.locator('.profile-overview');
     const record = overview.getByRole('region', { name: 'All-time match record' });
+    const best = overview.locator('.profile-peak');
+    if (empty) {
+      expect(await best.count()).toBe(0);
+    } else {
+      expect(await best.innerText()).toContain('Personal best');
+      expect(await best.innerText()).toContain('1632 MMR');
+      const currentBounds = (await overview.locator('.profile-rating').boundingBox())!;
+      const bestBounds = (await best.boundingBox())!;
+      expect(bestBounds.x).toBeGreaterThanOrEqual(currentBounds.x + currentBounds.width);
+      expect(bestBounds.y + bestBounds.height).toBeLessThanOrEqual(height);
+      expect(bestBounds.x + bestBounds.width).toBeLessThanOrEqual(width);
+    }
     for (const element of [
       overview.getByRole('heading', { level: 1 }),
-      overview.getByText('800 MMR', { exact: true }),
+      overview.locator('.profile-rating strong').filter({ hasText: '800 MMR' }),
       overview.getByText('Bronze', { exact: true }),
       record.getByText(empty ? '0 completed duels' : '299997 completed duels', { exact: true }),
       record.getByText(empty ? 'Win rate appears after the first completed duel.' : '33.3% win rate', { exact: true }),

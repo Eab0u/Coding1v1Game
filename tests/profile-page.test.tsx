@@ -11,14 +11,18 @@ it('shows a new player record and honest graph and history empty states', async 
   render(await Profile({params}));
   expect(screen.getByRole('heading',{name:'Ada'})).toBeVisible();
   expect(screen.getByText('Bronze', {selector:'.badge'})).toBeVisible();
+  expect(screen.queryByText('Personal best')).not.toBeInTheDocument();
   expect(screen.getByText(/Players start at 800 MMR/)).toBeVisible();
   expect(screen.queryByRole('img')).not.toBeInTheDocument();
   expect(screen.getByRole('link',{name:'Find a duel'})).toHaveAttribute('href','/');
   expect(screen.queryByRole('list', {name:'Recent duel history'})).not.toBeInTheDocument();
 });
 it('renders a constant rating graph, accessible data, opponent links and unrated matches', async () => {
-  mocks.load.mockResolvedValue({username:'Ada',rating:1200,record:{wins:1,losses:0,draws:1},ratings:[{rating_before:1200,rating_after:1200,completed_at:new Date('2026-01-01Z')}],history:[{id:'1',title:'Test',opponent:'Bob',result:'DRAW',delta:null,completed_at:new Date('2026-01-01Z')}]});
+  mocks.load.mockResolvedValue({username:'Ada',rating:1200,peakRating:1612.75,record:{wins:1,losses:0,draws:1},ratings:[{rating_before:1200,rating_after:1200,completed_at:new Date('2026-01-01Z')}],history:[{id:'1',title:'Test',opponent:'Bob',result:'DRAW',delta:null,completed_at:new Date('2026-01-01Z')}]});
   render(await Profile({params}));
+  expect(screen.getByText('Personal best')).toBeVisible();
+  expect(screen.getByText('1613 MMR')).toBeVisible();
+  expect(screen.getByText('Gold', {selector:'.badge'})).toBeVisible();
   expect(screen.getByRole('img')).toHaveAccessibleName(/from 1200 to 1200/);
   expect(screen.getByRole('img').innerHTML).not.toMatch(/NaN|Infinity/);
   expect(screen.getByText('Rating history data')).toBeVisible();

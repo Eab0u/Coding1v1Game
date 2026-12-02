@@ -36,7 +36,13 @@ export default async function Profile({ params }: { params: Promise<{ username: 
       </Card> : data && <>
         <Card className="profile-overview">
           <h1>{data.username}</h1>
-          <div className="profile-rating"><strong>{Math.round(data.rating)} <small>MMR</small></strong><Badge tone="accent">{ratingTier(data.rating)}</Badge></div>
+          <div className="profile-rating-summary">
+            <div className="profile-rating"><strong><span className="sr-only">Current rating </span>{Math.round(data.rating)} <small>MMR</small></strong><Badge tone="accent">{ratingTier(data.rating)}</Badge></div>
+            {data.peakRating != null && <dl className="profile-peak">
+              <dt>Personal best</dt>
+              <dd>{Math.round(data.peakRating)} MMR<span className="sr-only">, highest rating after a completed rated duel</span></dd>
+            </dl>}
+          </div>
           <section className="profile-record-section" aria-labelledby="record-title" aria-describedby="record-rules">
             <h2 id="record-title">All-time match record</h2>
             <p className="profile-record-summary"><strong>{completed} completed {completed === 1 ? "duel" : "duels"}</strong><span>{winRate ? `${winRate} win rate` : "Win rate appears after the first completed duel."}</span></p>
