@@ -620,6 +620,11 @@ summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
 .friend-empty p:first-child { margin-top: 0; }
 .friend-empty p:last-child { margin-bottom: 0; }
 .friend-empty .button { max-width: 100%; white-space: normal; text-align: center; }
+.friends-page { padding-block: var(--space-8); }
+.friends-page h1 { margin-bottom: var(--space-4); }
+.friend-invite { border-top: 4px solid var(--color-accent); margin-bottom: var(--space-6); }
+.friend-invite .account-form { max-width: 32rem; }
+.friend-invite button { justify-self: start; }
 .friend-invite h2 { scroll-margin-top: 1.5rem; }
 .friend-invite h2:target { outline: 2px solid var(--color-accent); outline-offset: 6px; border-radius: var(--radius-sm); }
 

@@ -922,6 +922,39 @@ it('keeps the arena readable with keyboard-scrollable code on narrow screens', a
 }, 30000);
 
 
+it.each([
+  [375, 667, true],
+  [375, 667, false],
+  [1280, 800, true],
+  [1280, 800, false],
+])('shows the friend invitation action at %sx%s with empty list %s', async (width, height, empty) => {
+  const wasEmpty = state.friendsEmpty;
+  const wasSignedIn = state.signedIn;
+  state.signedIn = true;
+  state.friendsEmpty = empty;
+  const page = await browser.newPage({ viewport: { width, height } });
+  try {
+    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Friends({ searchParams: Promise.resolve({}) }))}`);
+    const submit = page.getByRole('button', { name: 'Send friend request' });
+    const bounds = (await submit.boundingBox())!;
+    expect(bounds.y).toBeGreaterThanOrEqual(0);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
+    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+    await page.getByRole('link', { name: 'Skip to friends' }).focus();
+    await page.keyboard.press('Enter');
+    await page.keyboard.press('Tab');
+    expect(await page.getByLabel('Player username').evaluate(el => el === document.activeElement)).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await submit.evaluate(el => el === document.activeElement)).toBe(true);
+  } finally {
+    state.friendsEmpty = wasEmpty;
+    state.signedIn = wasSignedIn;
+    await page.close();
+  }
+});
+
 it('keeps friend invitation feedback and keyboard submission usable at 320px', async () => {
   const wasSignedIn = state.signedIn;
   state.signedIn = true;
@@ -1248,6 +1281,10 @@ it.each([320, 375, 1280])('keeps friend action recovery feedback readable at %sp
     await page.getByRole('link', { name: 'Skip to friends' }).focus();
     await page.keyboard.press('Enter');
     await page.keyboard.press('Tab');
+    expect(await page.getByLabel('Player username').evaluate(el => el === document.activeElement)).toBe(true);
+    await page.keyboard.press('Tab');
+    expect(await page.getByRole('button', {name:'Send friend request'}).evaluate(el => el === document.activeElement)).toBe(true);
+    await page.keyboard.press('Tab');
     const refresh = page.getByRole('link', {name:'Refresh friends'});
     expect(await refresh.evaluate(el => el === document.activeElement)).toBe(true);
     expect(await refresh.getAttribute('href')).toBe('/friends');
@@ -1260,7 +1297,7 @@ it.each([320, 375, 1280])('keeps friend action recovery feedback readable at %sp
       expect(await page.getByRole('navigation', {name:'Friend sections'}).getByRole('link', {name:`${title} 1`}).evaluate(el => el === document.activeElement)).toBe(true);
     }
     await page.keyboard.press('Tab');
-    expect(await page.getByLabel('Player username').evaluate(el => el === document.activeElement)).toBe(true);
+    expect(await page.getByRole('region', {name:'Incoming requests 1'}).getByRole('link').first().evaluate(el => el === document.activeElement)).toBe(true);
   } finally { await page.close(); }
 });
 

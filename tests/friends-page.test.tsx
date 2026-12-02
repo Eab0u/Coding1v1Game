@@ -43,7 +43,7 @@ it("offers a fresh native page read with snapshot guidance only for available pr
   view.rerender(await Friends({searchParams:Promise.resolve({})}));
   expect(screen.queryByRole("link", {name:"Refresh friends"})).not.toBeInTheDocument();
 });
-it("explains invitation consent, reversible requests and mutual removal before management controls", async () => {
+it("explains invitation consent, reversible requests and mutual removal after the invite form", async () => {
   const view = render(await Friends({searchParams:Promise.resolve({})}));
   const guide = screen.getByRole("heading", {name:"How your circle works"}).parentElement!;
   expect(guide).toHaveClass("friend-guide");
@@ -54,7 +54,7 @@ it("explains invitation consent, reversible requests and mutual removal before m
   expect(guide).toHaveTextContent("Remove friend removes the relationship for both players.");
   expect(guide).toHaveTextContent("To reconnect, send a new invitation and wait for acceptance.");
   expect(guide).toHaveTextContent("Pending invitations do not count.");
-  expect(guide.compareDocumentPosition(screen.getByLabelText("Player username")) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(screen.getByRole("button", {name:"Send friend request"}).compareDocumentPosition(guide) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
   mocks.current.mockResolvedValue(null);
   view.rerender(await Friends({searchParams:Promise.resolve({})}));
   expect(screen.queryByRole("heading", {name:"How your circle works"})).not.toBeInTheDocument();

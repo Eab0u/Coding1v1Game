@@ -26,7 +26,7 @@ export default async function Friends({ searchParams }: { searchParams: Promise<
     : message === "Friends unavailable. Please try again later." ? { title: "Action could not be confirmed", detail: "Review your current friends and invitations below before trying again." }
     : null;
   return <div className="shell"><a className="skip-link" href="#main-content">Skip to friends</a><header className="site-header"><Link className="brand" href="/">CodeDuel<span className="accent">.</span></Link><Link href="/leaderboard?scope=friends">Friends standings</Link></header>
-    <main className="account" id="main-content" tabIndex={-1}><p className="eyebrow">BETTER WITH RIVALS</p><h1>Your circle.</h1><p className="intro">Add friends, follow their climb, and find your next rival.</p>
+    <main className="account friends-page" id="main-content" tabIndex={-1}><h1>Friends</h1>
       {feedback && user && !unavailable && <Card className="friend-feedback"><div role="status"><h2>{feedback.title}</h2><p>{feedback.detail}</p></div></Card>}
       {unavailable ? <Card className="ladder-recovery">
         <div role="alert"><h2>Friends unavailable</h2><p>We could not load your circle. Try again to refresh your friends and invitations.</p></div>
@@ -37,6 +37,7 @@ export default async function Friends({ searchParams }: { searchParams: Promise<
         <p>Sign in or create a player account to invite friends, respond to requests and compare your ratings in friends standings. Friendships begin when the other player accepts.</p>
         <div className="ladder-empty-actions"><Link className="button button--primary" href="/account">Sign in to manage friends</Link><Link className="button button--secondary" href="/leaderboard">Explore public standings</Link></div>
       </Card> : <>
+        <Card className="friend-invite"><h2 id="friend-invite" tabIndex={-1}>Invite a player</h2><form className="account-form" method="post" action="/api/friends"><input type="hidden" name="action" value="request"/><UsernameField mode="friend" /><Button type="submit">Send friend request</Button></form></Card>
         <Card className="friend-refresh">
           <div><h2>Check for updates</h2><p id="friend-refresh-note">Invitations, friendships and player ratings reflect when this page loaded. Refresh to see new replies and current ratings.</p></div>
           <a className="button button--secondary" href="/friends" aria-describedby="friend-refresh-note">Refresh friends</a>
@@ -56,7 +57,6 @@ export default async function Friends({ searchParams }: { searchParams: Promise<
           </dl>
           <p>Friends standings compare accepted friends and your own rating. Pending invitations do not count.</p><p id="friend-rating-note">Player cards show current MMR rounded to a whole number. Tiers use the full rating before rounding.</p>
         </Card>
-        <Card className="friend-invite"><h2 id="friend-invite" tabIndex={-1}>Invite a player</h2><form className="account-form" method="post" action="/api/friends"><input type="hidden" name="action" value="request"/><UsernameField mode="friend" /><Button type="submit">Send friend request</Button></form></Card>
         <div className="friend-groups">{groups.map(group => <section key={group.id} id={`friend-section-${group.id}`} tabIndex={-1} className="friend-section" aria-labelledby={`friends-${group.id}`}>
           <h2 className="friend-group-title" id={`friends-${group.id}`}>{group.title} <Badge tone={group.id === "incoming" && group.entries.length ? "accent" : "neutral"}>{group.entries.length}</Badge></h2>
           {group.id === "accepted" && group.entries.length > 0 && <div className="friend-standings">
