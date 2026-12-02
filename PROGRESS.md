@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20 to enable pairing. Then validate drafts 21–37 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-01 - Periodic quality and UI/UX review
+- Reviewed the design goals, last 20 commits and recent catalog work. Inspected public example rendering, the arena editor and submission layout, shared button styles, and loading and recovery states.
+- Fixed missing hover and pressed feedback on button-styled navigation links. The shared selector used :enabled, which excludes anchors. Chromium regression tests exercise both recovery actions at 320px and 1280px with reduced motion and check for horizontal overflow.
+- Added one backlog item to bring the draft and Submit action closer together. Routine editor settings and export instructions occupy multiple paragraphs on every active duel. The item specifies discoverable help and visible error and confirmation states in both editor modes.
+- All 1,903 tests passed across 92 files. Lint and typecheck passed. Browser checks used rendered pages with fixtures. Live matchmaking and isolated catalog judging were outside this review.
+
 ### 2026-12-01 - Relay Delay Debt draft
 
 - Retried Relay Balance Window validation. The configured Judge0 returned an infrastructure error, and Docker's Linux engine was unavailable. Advanced the 21–60 milestone by authoring and checking off problem 37.

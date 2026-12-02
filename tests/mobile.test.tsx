@@ -78,6 +78,23 @@ let browser: Browser;
 beforeAll(async () => { browser = await chromium.launch(); });
 afterAll(async () => { await browser?.close(); });
 
+it.each([320, 1280])('shows hover and press feedback on recovery links at %spx', async width => {
+  const page = await browser.newPage({ viewport: { width, height: 700 }, reducedMotion: 'reduce' });
+  try {
+    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(<NotFound />)}`);
+    for (const [name, color] of [['Back to arena', 'rgb(152, 202, 101)'], ['Explore standings', 'rgb(61, 57, 53)']]) {
+      const link = page.getByRole('link', { name });
+      await link.hover();
+      expect(await link.evaluate(el => getComputedStyle(el).backgroundColor)).toBe(color);
+      await page.mouse.down();
+      expect(await link.evaluate(el => getComputedStyle(el).transform)).toBe('matrix(1, 0, 0, 1, 0, 2)');
+      await page.mouse.move(0, 0);
+      await page.mouse.up();
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally { await page.close(); }
+});
+
 it.each([320, 1280].flatMap(width => [false, true].map(root => ({ width, root }))))('colors offline and restored recovery guidance at $width px (root=$root)', async ({ width, root }) => {
   const page = await browser.newPage({ viewport: { width, height: 600 } });
   try {
