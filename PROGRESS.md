@@ -40,6 +40,13 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Launch catalog validation command
+- Added `npm run problems -- validate --launch` to validate drafts 1?20 in authoring order. The CLI and catalog tests share the launch list. The command uses the existing validation batch path and opens no database pool.
+- Added tests for the 20-draft selection, draft membership and uniqueness, and rejection of mixed arguments or publication with the launch flag.
+- All 2,084 tests across 117 files passed. TypeScript and lint for the changed code passed.
+- Ran the launch batch and retried Relay Stable Captures. A direct probe of the configured Judge0 endpoint returned ECONNREFUSED. The launch batch stopped at Relay Balance Window with zero results. Both catalog milestones remain open.
+- Next, restore a reachable isolated Judge0 deployment and rerun the launch batch.
+
 ### 2026-12-02 - Daily challenge reading order
 - Retried Relay Balance Window and Relay Stable Captures. The configured isolated Judge0 sandbox could not complete either validation, so both catalog milestones remain open.
 - Made Read challenge statement the first action in the compact daily preview. The disclosure presents the statement before the Python signature, constraints and public examples. Practice availability remains visible with the preview closed.

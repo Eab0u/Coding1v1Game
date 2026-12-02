@@ -452,6 +452,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
 - [x] Leaderboard
 - [x] Problem pipeline: generate, validate, publish
 - [ ] Problems 1 to 20 passing validation
+  - [x] Add a single validation command for the 20 launch drafts in authoring order, with CLI and catalog coverage.
 - [x] Sound effects and animations
 - [x] Anti-cheat basics: rate limits, disable paste in editor optionally, problem rotation
 - [ ] Problems 21 to 60

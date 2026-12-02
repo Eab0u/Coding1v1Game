@@ -18,13 +18,13 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-async function run(mode: string, ...extraPaths: string[]) {
+async function run(mode: string, ...paths: string[]) {
   vi.resetModules();
   vi.stubEnv("JUDGE0_URL", "https://sandbox.invalid");
   vi.stubEnv("JUDGE0_PYTHON_LANGUAGE_ID", "71");
   vi.stubEnv("JUDGE0_AUTH_TOKEN", "secret-must-not-be-printed");
   vi.stubEnv("DATABASE_URL", "postgres://private-database");
-  process.argv = ["node", "scripts/problems.ts", mode, "problems/drafts/relay-basin-storage.json", ...extraPaths];
+  process.argv = ["node", "scripts/problems.ts", mode, ...(paths[0] === "--launch" ? paths : ["problems/drafts/relay-basin-storage.json", ...paths])];
   await import("../scripts/problems");
 }
 
@@ -63,6 +63,30 @@ it("prints successful validation results without failure guidance", async () => 
 });
 
 const secondDraft = "problems/drafts/relay-balance-window.json";
+
+it("validates exactly the 20 launch drafts in authoring order", async () => {
+  mocks.validate.mockResolvedValue({ validated: true });
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+
+  await run("validate", "--launch");
+
+  const results = JSON.parse(log.mock.calls[0][0]);
+  expect(results).toHaveLength(20);
+  expect(mocks.validate).toHaveBeenCalledTimes(20);
+  expect(results[0].path).toBe(secondDraft);
+  expect(results[19].path).toBe("problems/drafts/relay-basin-storage.json");
+  expect(results.map(({ path }: { path: string }) => path)).not.toContain("problems/drafts/relay-stable-captures.json");
+  expect(mocks.pool).not.toHaveBeenCalled();
+});
+
+it.each([["publish", "--launch"], ["validate", "--launch", secondDraft]])(
+  "rejects invalid launch batch arguments for %s",
+  async (mode, ...args) => {
+    await expect(run(mode, ...args)).rejects.toThrow("Usage:");
+    expect(mocks.validate).not.toHaveBeenCalled();
+    expect(mocks.pool).not.toHaveBeenCalled();
+  },
+);
 
 it("stops launch catalog validation when the judge transport refuses the connection", async () => {
   const fetch = vi.fn().mockRejectedValue(new TypeError("fetch failed", {

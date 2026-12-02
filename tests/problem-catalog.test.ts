@@ -1,20 +1,11 @@
 // @vitest-environment node
 import { readdir, readFile } from "node:fs/promises";
 import { expect, it } from "vitest";
+import { launchCatalog } from "../scripts/launch-problems";
 import { generateSmallCases, parseProblemDraft } from "../src/lib/problem-pipeline";
 
 const raw = await readFile(new URL("../problems/drafts/relay-balance-window.json", import.meta.url), "utf8");
 const draft = parseProblemDraft(JSON.parse(raw));
-
-const launchCatalog = [
-  "relay-balance-window", "spaced-beacon-pairs", "signal-rise-debt",
-  "channel-budget-windows", "delayed-drop-pairs", "relay-cooldown-score",
-  "buffered-signal-gain", "beacon-horizon-wait", "relay-cycle-intervals",
-  "relay-balanced-cuts", "relay-prefix-diversity", "relay-floor-repair",
-  "relay-parity-streak", "relay-order-conflicts", "relay-load-capacity",
-  "relay-missing-slot", "relay-unique-span", "relay-target-bursts",
-  "relay-channel-chain", "relay-basin-storage",
-];
 
 const draftsDirectory = new URL("../problems/drafts/", import.meta.url);
 const catalog = (await readdir(draftsDirectory))
@@ -23,7 +14,9 @@ const catalog = (await readdir(draftsDirectory))
   .sort();
 
 it("includes all launch drafts and at least 60 catalog drafts", () => {
-  expect(catalog).toEqual(expect.arrayContaining(launchCatalog));
+  expect(launchCatalog).toHaveLength(20);
+  expect(new Set(launchCatalog).size).toBe(20);
+  expect(catalog).toEqual(expect.arrayContaining([...launchCatalog]));
   expect(catalog.length).toBeGreaterThanOrEqual(60);
 });
 

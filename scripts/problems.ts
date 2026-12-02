@@ -2,10 +2,13 @@ import { readFile, stat } from "node:fs/promises";
 import { Pool } from "pg";
 import { createJudge, JudgeUnavailableError } from "../src/lib/judge";
 import { parseProblemDraft, validateAndPublish } from "../src/lib/problem-pipeline";
+import { launchCatalog } from "./launch-problems";
 
-const [mode, ...paths] = process.argv.slice(2);
-if (!paths.length || (mode !== "validate" && (mode !== "publish" || paths.length !== 1))) {
-  throw new Error("Usage: npm run problems -- validate <draft.json> [draft.json ...] | publish <draft.json>");
+const [mode, ...args] = process.argv.slice(2);
+const launchBatch = mode === "validate" && args.length === 1 && args[0] === "--launch";
+const paths = launchBatch ? launchCatalog.map(slug => `problems/drafts/${slug}.json`) : args;
+if ((!launchBatch && args.includes("--launch")) || !paths.length || (mode !== "validate" && (mode !== "publish" || paths.length !== 1))) {
+  throw new Error("Usage: npm run problems -- validate <draft.json> [draft.json ...] | validate --launch | publish <draft.json>");
 }
 const url = process.env.JUDGE0_URL;
 const languageId = process.env.JUDGE0_PYTHON_LANGUAGE_ID;
