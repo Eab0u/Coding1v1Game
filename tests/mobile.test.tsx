@@ -5,8 +5,9 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
 const username = 'abcdefghijklmnopqrstuvwx';
+const leaderboardSession = vi.hoisted(() => ({ active: false }));
 const state = vi.hoisted(() => ({ signedIn: true, accountUnavailable: false, leaderboardUnavailable: false, leaderboardEmpty: false, leaderboardFull: false, profileUnavailable: false, profileEmpty: false, friendsUnavailable: false, friendsEmpty: false, homeUnavailable: false, homeOutcomes: false, homeHistoryEmpty: false, dailyEmpty: false }));
-vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
+vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => leaderboardSession.active ? { value: 'session' } : undefined }) }));
 vi.mock('../src/lib/auth-server', () => ({ database: () => ({}), auth: { current: async () => { if (state.accountUnavailable) throw new Error('private'); return state.signedIn ? ({ id: '1', username: 'abcdefghijklmnopqrstuvwx', rating: 800 }) : null; } } }));
 vi.mock('../src/lib/home', () => ({ loadHome: async () => { if (state.homeUnavailable) throw new Error('private'); return ({ streak: 0, daily: state.dailyEmpty ? null : { title: 'A'.repeat(120), topics: ['arrays', 'dynamic programming', 'T'.repeat(200)], examples: [{ args: ['X'.repeat(300)], expected: 1, explanation: 'Read the signal.' }], statement: 'B'.repeat(200), constraints: '1 <= n <= 100000\n' + 'C'.repeat(200), function_signature: `def solve_${'long_name_'.repeat(20)}(values: list[int]) -> list[int]:`, difficulty: 'easy' }, recent: state.homeHistoryEmpty ? [] : [...(state.homeOutcomes ? [{ id: 'loss', title: 'Lost duel', opponent: 'another_long_player_name', winner_id: '2' }, { id: 'draw', title: 'Drawn duel', opponent: 'another_long_player_name', winner_id: null }] : []), { id: '1', delta: 12.6, completed_at: new Date('2026-11-06T23:05:00Z'), title: 'C'.repeat(120), opponent: 'abcdefghijklmnopqrstuvwx', winner_id: '1' }] }); } }));
 vi.mock('../src/lib/leaderboard', () => ({ loadLeaderboard: async () => {
@@ -14,9 +15,14 @@ vi.mock('../src/lib/leaderboard', () => ({ loadLeaderboard: async () => {
   if (state.leaderboardEmpty) return [];
   const leader = { username: 'abcdefghijklmnopqrstuvwx', rating: 1234, score: 123, rank: 1 };
   if (!state.leaderboardFull) return [leader];
-  return [leader, ...Array.from({ length: 99 }, (_, index) => ({
+  const entries = [leader, ...Array.from({ length: 99 }, (_, index) => ({
     username: `Player${index + 2}`, rating: 1233 - index, score: 122 - index, rank: index + 2,
   }))];
+  if (leaderboardSession.active) {
+    entries[0].username = 'Rival';
+    entries[49].username = username;
+  }
+  return entries;
 } }));
 vi.mock('../src/lib/profile', async importOriginal => ({ ...await importOriginal<typeof import('../src/lib/profile')>(), loadProfile: async () => { if (state.profileUnavailable) throw new Error('private'); if (state.profileEmpty) return {username, rating:800, peakRating:null, record:{wins:0,losses:0,draws:0},ratings:[],history:[]}; return ({ username: 'abcdefghijklmnopqrstuvwx', rating: 800, peakRating: 1632, record: { wins: 99999, losses: 99999, draws: 99999 }, ratings: [{ rating_before: 800, rating_after: 1234, completed_at: new Date('2026-11-01Z') }], history: [{ id: '1', opponent: 'abcdefghijklmnopqrstuvwx', title: 'D'.repeat(120), result: 'WIN', delta: 12, completed_at: new Date('2026-11-01Z') }] }); } }));
 import { Arena } from '../src/components/arena';
@@ -184,9 +190,37 @@ it.each(ladderViewports.flatMap(viewport => ["global", "weekly"].flatMap(period 
       expect((await filter.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     }
     await page.keyboard.press('Tab');
+    if (scope === 'friends') {
+      expect(await page.getByRole('link', { name: 'Your rank #1' }).evaluate(el => document.activeElement === el)).toBe(true);
+      await page.keyboard.press('Tab');
+    }
     expect(await player.evaluate(el => document.activeElement === el)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally { state.leaderboardFull = false; await page.close(); }
+});
+
+it.each([375, 1280])('jumps to the signed-in player below the fold at %spx', async width => {
+  const page = await browser.newPage({ viewport: { width, height: 667 } });
+  leaderboardSession.active = true;
+  state.leaderboardFull = true;
+  try {
+    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Leaderboard({ searchParams: Promise.resolve({ period: 'weekly' }) }))}`);
+    const jump = page.getByRole('link', { name: 'Your rank #50' });
+    expect((await jump.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    await jump.focus();
+    await page.keyboard.press('Enter');
+    const row = page.getByRole('row', { name: /#50/ });
+    expect(await row.evaluate(el => el === document.activeElement)).toBe(true);
+    expect(await row.getByText('You', { exact: true }).isVisible()).toBe(true);
+    const bounds = (await row.boundingBox())!;
+    expect(bounds.y).toBeGreaterThanOrEqual(0);
+    expect(bounds.y + bounds.height).toBeLessThanOrEqual(667);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  } finally {
+    leaderboardSession.active = false;
+    state.leaderboardFull = false;
+    await page.close();
+  }
 });
 
 it.each([320, 375, 1280])('keeps root-layout recovery usable without app styles at %spx', async width => {

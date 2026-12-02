@@ -1,11 +1,36 @@
 import { render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ load: vi.fn(), current: vi.fn() }));
+const mocks = vi.hoisted(() => ({ load: vi.fn(), current: vi.fn(), cookie: vi.fn() }));
 vi.mock("../src/lib/auth-server", () => ({ database: () => ({}), auth: { current: mocks.current } }));
-vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "session" }) }) }));
+vi.mock("next/headers", () => ({ cookies: async () => ({ get: mocks.cookie }) }));
 vi.mock("../src/lib/leaderboard", () => ({ loadLeaderboard: mocks.load }));
 import Leaderboard from "../src/app/leaderboard/page";
-beforeEach(() => { mocks.load.mockResolvedValue([]); mocks.current.mockResolvedValue({ id: "player" }); });
+beforeEach(() => {
+  mocks.load.mockResolvedValue([]);
+  mocks.current.mockResolvedValue({ id: "player", username: "Viewer" });
+  mocks.cookie.mockReturnValue({ value: "session" });
+});
+
+it.each([{}, { period: "weekly", scope: "friends" }])("links to the viewer's shared rank in %j", async filters => {
+  mocks.current.mockResolvedValue({ id: "player", username: "Ada" });
+  mocks.load.mockResolvedValue(["Rival", "Ada"].map(username => ({ username, rating: 800, score: 10, rank: 2 })));
+  render(await Leaderboard({ searchParams: Promise.resolve(filters) }));
+  const jump = screen.getByRole("link", { name: "Your rank #2" });
+  const row = screen.getByRole("row", { name: /Ada You/ });
+  expect(jump).toHaveAttribute("href", `#${row.id}`);
+  expect(row).toHaveAttribute("tabindex", "-1");
+  expect(screen.getByRole("link", { name: "Ada" })).toHaveAttribute("href", "/profile/Ada");
+  expect(screen.getByRole("row", { name: /Rival/ })).not.toHaveAttribute("id");
+});
+
+it.each(["outside the results", "expired session", "session lookup failure"])("keeps public standings usable with %s", async reason => {
+  mocks.load.mockResolvedValue([{ username: "Rival", rating: 800, score: 10, rank: 1 }]);
+  if (reason === "expired session") mocks.current.mockResolvedValue(null);
+  if (reason === "session lookup failure") mocks.current.mockRejectedValue(new Error("unavailable"));
+  render(await Leaderboard({ searchParams: Promise.resolve({}) }));
+  expect(screen.getByRole("rowheader", { name: "Rival" })).toBeVisible();
+  expect(screen.queryByRole("link", { name: /Your rank/ })).not.toBeInTheDocument();
+});
 it.each([{}, { period: "weekly", scope: "friends" }])("styles shared podium places by rank in %j", async filters => {
   mocks.load.mockResolvedValue([1, 1, 3, 4].map((rank, index) => ({
     username: `Player${index}`, rating: 800, score: 0, rank,
@@ -111,6 +136,7 @@ it("preserves weekly selection when guests leave friends standings", async () =>
 });
 
 it.each(["global", "weekly"])("guides visitors through empty public %s standings without private account reads", async period => {
+  mocks.cookie.mockReturnValue(undefined);
   render(await Leaderboard({ searchParams: Promise.resolve({ period }) }));
   const panel = screen.getByRole("region", { name: period === "weekly" ? "A new week. An open ladder." : "The first rivals are on their way." });
   expect(panel).toBeVisible();

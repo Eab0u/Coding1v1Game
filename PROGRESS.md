@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Find your leaderboard rank
+- Retried launch and expansion validation. The configured isolated Judge0 endpoint was unreachable and both batches stopped at their first draft with no validation results. Both milestones remain open.
+- Added a “Your rank” shortcut and highlighted “You” row for signed-in players included in the displayed standings. The shortcut uses the existing rank, including ties. Public standings remain available if session lookup fails.
+- Added component coverage and phone and desktop Chromium checks. The first run exposed joined username and badge text in the accessible row name. Added explicit spacing and reran the suite. All 2,120 tests across 117 files passed, along with lint and typecheck.
+- Next, restore isolated Judge0 access and validate the launch catalog.
+
 ### 2026-12-02 - Public example layout
 - Retried both catalog batches. The isolated Judge0 endpoint was unreachable, so each batch stopped at its first draft with zero validation results. Both catalog milestones remain open.
 - Aligned the input and expected output in wide arena and daily challenge example cards, with a stacked layout on phones and independent keyboard scrolling for long values. The layout follows the available card width, including the wide arena panel at 768 pixels.

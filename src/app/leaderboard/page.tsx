@@ -38,13 +38,17 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
   const retryHref = `/leaderboard?period=${period}${scope ? "&scope=friends" : ""}`;
   let entries: LeaderboardEntry[] = [];
   let unavailable = false;
+  let viewer: Awaited<ReturnType<typeof auth.current>> = null;
   try {
-    if (scope) {
-      const user = await auth.current((await cookies()).get(SESSION_COOKIE)?.value);
-      if (user) entries = await loadLeaderboard(database(), period, user.id, snapshot);
-      else needsLogin = true;
-    } else entries = await loadLeaderboard(database(), period, undefined, snapshot);
+    const session = (await cookies()).get(SESSION_COOKIE)?.value;
+    if (scope || session) viewer = await auth.current(session).catch(error => {
+      if (scope) throw error;
+      return null;
+    });
+    if (scope && !viewer) needsLogin = true;
+    else entries = await loadLeaderboard(database(), period, scope ? viewer?.id : undefined, snapshot);
   } catch { unavailable = true; }
+  const ownEntry = viewer && entries.find(entry => entry.username === viewer.username);
   return <div className="shell">
     <a className="skip-link" href="#main">Skip to content</a>
     <header className="site-header"><Link className="brand" href="/">CodeDuel<span className="accent">.</span></Link><a href="/account">Your account</a></header>
@@ -74,13 +78,16 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
         </div> : entries.length ?
           <><section className="standings-summary" aria-labelledby="standings-summary-title">
             <div><p className="eyebrow">{scope ? "YOUR CIRCLE" : "EVERYONE"}</p><h2 id="standings-summary-title">{period === "weekly" ? "Weekly climb" : "Global rating"}</h2></div>
-            <p className="standings-count">{entries.length} {entries.length === 1 ? "player shown" : "players shown"}</p>
+            <div className="standings-summary-actions">
+              <p className="standings-count">{entries.length} {entries.length === 1 ? "player shown" : "players shown"}</p>
+              {ownEntry && <a className="standings-jump" href="#your-standing">Your rank #{ownEntry.rank}</a>}
+            </div>
           </section><table className="ladder-table" role="table" aria-describedby="ranking-rules">
             <caption className="sr-only">{period === "weekly" ? "Weekly climb" : "Global rating"} standings</caption>
             <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Rank</th><th scope="col" role="columnheader">Player</th><th scope="col" role="columnheader">Rating</th>{period === "weekly" && <th scope="col" role="columnheader">Weekly gain</th>}</tr></thead>
-            <tbody role="rowgroup">{entries.map(entry => <tr role="row" key={entry.username}>
+            <tbody role="rowgroup">{entries.map(entry => <tr role="row" key={entry.username} id={entry === ownEntry ? "your-standing" : undefined} tabIndex={entry === ownEntry ? -1 : undefined}>
               <td role="cell" className="standings-place"><span className="ladder-rank" data-medal={entry.rank <= 3 ? entry.rank : undefined}>#{entry.rank}</span></td>
-              <th scope="row" role="rowheader"><Link className="standings-player" href={`/profile/${encodeURIComponent(entry.username)}`}>{entry.username}</Link></th>
+              <th scope="row" role="rowheader"><Link className="standings-player" href={`/profile/${encodeURIComponent(entry.username)}`}>{entry.username}</Link>{entry === ownEntry && <> <span className="standings-you">You</span></>}</th>
               <td role="cell" className="standings-current">
                 <span className="standings-mobile-label" aria-hidden="true">Current rating</span>
                 <div className="standings-rating"><span>{Math.round(entry.rating)} MMR</span><Badge tone="accent">{ratingTier(entry.rating)}</Badge></div>
