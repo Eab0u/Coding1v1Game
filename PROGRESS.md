@@ -4,7 +4,7 @@ The agent reads this file at the start of every run and updates it at the end.
 Newest entries go at the top of the Log section.
 
 ## Current status
-The private catalog now has 60 authored drafts. Relay Capture Charge is the newest and awaits isolated Judge0 validation.
+The private catalog now has 61 authored drafts. Relay Alternating Uplink is the first Hard draft and awaits isolated Judge0 validation. The launch and expansion batch ranges still cover drafts 1–60.
 
 Match lifecycle orchestration is implemented. Apply migrations through 005_match_lifecycle.sql and run `npm run lifecycle` alongside the app and matchmaking with isolated Judge0 credentials. Both participants click Ready within 60 seconds; the server activates difficulty-scaled clocks, admits bounded submissions, judges durable jobs and atomically persists final scores, ratings and history. Best judged submissions count at the deadline. Infrastructure failures retry and delay settlement rather than scoring losses. Pending reservations expire without ratings. No catalog problems have been published; validated problems and live infrastructure smoke checks remain required before public ranked play.
 
@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+
+### 2026-12-02 - First Hard problem draft
+- Retried launch and expansion validation. Both batches stopped at their first draft because the configured Judge0 endpoint was unreachable.
+- Added Relay Alternating Uplink as draft 61 to cover the Hard rating band. It uses two Fenwick trees for the reference solution and quadratic endpoint dynamic programming for the baseline. The examples, 2,000 seeded logs and two 100,000-reading benchmarks have data-only fixture coverage.
+- All 2,124 tests across 118 files passed. Lint and typecheck passed.
+- Attempted individual validation. Judge0 was unreachable, so reference execution, benchmark timeouts and publication remain pending. Next, restore isolated Judge0 access and validate the launch catalog.
 
 ### 2026-12-02 - Home scoring guide
 - Retried launch and expansion catalog validation. The configured Judge0 endpoint was unreachable. Each batch stopped at its first draft with zero results, so both milestones remain open.

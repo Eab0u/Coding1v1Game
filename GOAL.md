@@ -468,6 +468,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
 - [x] Profile page with rating graph
 - [x] Leaderboard
 - [x] Problem pipeline: generate, validate, publish
+- [x] Author the first Hard draft, Relay Alternating Uplink, with Python solutions, seeded cases, full-size benchmarks and fixture tests. Judge0 validation and publication remain pending.
 - [ ] Problems 1 to 20 passing validation
   - [x] Add a single validation command for the 20 launch drafts in authoring order, with CLI and catalog coverage.
   - [x] Report all draft-specific failures per validation batch, while preserving partial results if the isolated judge becomes unavailable. Cover both catalog batches and preserve single-draft validation behavior.

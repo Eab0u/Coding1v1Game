@@ -23,6 +23,23 @@ Run `npm run problems -- validate --launch` for drafts 1–20 or `npm run proble
 
 ## Original problem drafts
 
+### Relay Alternating Uplink (draft 61)
+
+The first Hard draft counts longest strictly increasing subsequences that
+alternate parity, with distinct slot choices counted modulo 1,000,000,007.
+The reference compresses reading values and keeps one Fenwick tree per parity.
+Each query reads smaller ranks of the opposite parity and merges the counts
+of tied longest chains. This takes O(n log n) time and O(n) space. The
+quadratic baseline considers every earlier slot for each endpoint.
+
+Two 100,000-reading benchmarks cover equal readings and increasing pairs
+with alternating parity. Equal readings give 100,000 singleton choices.
+The paired log gives two independent choices per value, so its answer is
+2^50,000 modulo 1,000,000,007. The draft is outside the fixed launch and
+expansion batches. Validate it individually with
+`npm run problems -- validate problems/drafts/relay-alternating-uplink.json`.
+The 2-second CPU and 128-MiB limits await isolated Judge0 validation.
+
 ### Relay Capture Charge
 
 Find the largest sum of a contiguous capture whose length is between the given
