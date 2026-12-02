@@ -66,12 +66,14 @@ export default async function Home() {
   return (
     <div className="shell">
       <a className="skip-link" href="#main">Skip to content</a>
-      <header className="site-header">
+      <header className="site-header home-header">
         <span className="brand">CodeDuel<span className="accent">.</span></span>
-        <a href="/leaderboard">Leaderboard</a>
-        {user && <a href={`/profile/${user.username}`}>Your profile</a>}
-        {user && <Link href="/friends">Friends</Link>}
-        <a href="/account">{user ? `Account: ${user.username}` : "Sign in / Create account"}</a>
+        <nav className="home-nav" aria-label="Site">
+          <a href="/leaderboard">Leaderboard</a>
+          {user && <a href={`/profile/${user.username}`}>Your profile</a>}
+          {user && <Link href="/friends">Friends</Link>}
+          <a className="home-nav-account" href="/account">{user ? `Account: ${user.username}` : "Sign in / Create account"}</a>
+        </nav>
       </header>
       <main id="main" tabIndex={-1}>
         {unavailable ? <Card className="ladder-recovery home-recovery">

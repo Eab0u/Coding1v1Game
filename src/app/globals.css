@@ -236,6 +236,22 @@ code { font-family: var(--font-mono); }
 .shell { overflow-wrap: anywhere; }
 .site-header { flex-wrap: wrap; }
 .site-header > a { display: inline-flex; align-items: center; min-height: 44px; }
+.home-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-1) var(--space-2); min-width: 0; }
+.home-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  max-width: 100%;
+  padding: 0 var(--space-2);
+  border: 1px solid transparent;
+  border-radius: var(--radius-sm);
+  color: var(--color-text);
+  font-size: 0.875rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+.home-nav .home-nav-account { background: var(--color-surface); border-color: var(--color-border); }
+.home-nav a:hover, .home-nav a:focus-visible { background: var(--color-hover); text-decoration: underline; }
 .recent-duel-result, .recent-duel-opponent { display: flex; align-items: center; min-height: 44px; width: fit-content; max-width: 100%; overflow-wrap: anywhere; text-decoration: underline; text-underline-offset: 4px; }
 .recent-duel-result { color: var(--color-text); font-weight: 700; }
 .recent-duel-versus { display: flex; align-items: center; gap: var(--space-1); color: var(--color-muted); }
@@ -250,6 +266,8 @@ summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
   .shell { padding: 20px 16px; }
   .site-header { gap: 8px 16px; padding-bottom: 16px; }
   .site-header .brand { flex-basis: 100%; }
+  .home-header { gap: var(--space-1); }
+  .home-nav { column-gap: var(--space-1); }
   .hero { padding-block: 36px; gap: 24px; }
   .card { padding: 16px; }
   .ladder-card { padding: 0; }

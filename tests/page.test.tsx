@@ -6,6 +6,15 @@ vi.mock("../src/lib/home", () => ({ loadHome: mocks.load }));
 vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => undefined }) }));
 import Home from "../src/app/page";
 beforeEach(() => { mocks.current.mockResolvedValue(null); mocks.load.mockResolvedValue({ daily: null, recent: [], streak: 0 }); });
+it.each([false, true])("groups site destinations for signedIn=%s", async signedIn => {
+  mocks.current.mockResolvedValue(signedIn ? { id: "one", username: "Ada", rating: 800 } : null);
+  render(await Home());
+  const links = within(screen.getByRole("navigation", { name: "Site" })).getAllByRole("link");
+  expect(links.map(link => link.getAttribute("href"))).toEqual(
+    signedIn ? ["/leaderboard", "/profile/Ada", "/friends", "/account"] : ["/leaderboard", "/account"],
+  );
+  expect(links.at(-1)).toHaveAccessibleName(signedIn ? "Account: Ada" : "Sign in / Create account");
+});
 it.each([false, true])("offers a native dashboard refresh with snapshot guidance signedIn=%s", async signedIn => {
   mocks.current.mockResolvedValue(signedIn ? { id: "one", username: "Ada", rating: 800 } : null);
   const view = render(await Home());

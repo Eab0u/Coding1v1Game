@@ -1653,7 +1653,25 @@ it.each([
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 
     const account = signedIn ? `Account: ${username}` : 'Sign in / Create account';
-    await page.getByRole('link', { name: account, exact: true }).focus();
+    const nav = page.getByRole('navigation', { name: 'Site', exact: true });
+    const links = await nav.getByRole('link').all();
+    const accountLink = nav.getByRole('link', { name: account, exact: true });
+    const brandBounds = (await page.locator('.home-header .brand').boundingBox())!;
+    const navBounds = (await nav.boundingBox())!;
+    if (width < 480) {
+      expect(navBounds.y).toBeGreaterThanOrEqual(brandBounds.y + brandBounds.height);
+    } else {
+      expect(navBounds.x).toBeGreaterThan(brandBounds.x + brandBounds.width);
+      const centerOffset = navBounds.y + navBounds.height / 2 - (brandBounds.y + brandBounds.height / 2);
+      expect(Math.abs(centerOffset)).toBeLessThan(1);
+    }
+    expect(await accountLink.evaluate(el => getComputedStyle(el).borderTopColor)).toBe('rgb(87, 81, 73)');
+    await links[0].focus();
+    for (const [index, link] of links.entries()) {
+      if (index > 0) await page.keyboard.press('Tab');
+      expect(await link.evaluate(el => document.activeElement === el)).toBe(true);
+      expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+    }
     await page.keyboard.press('Tab');
     expect(await action.evaluate(el => document.activeElement === el)).toBe(true);
     if (signedIn) {
