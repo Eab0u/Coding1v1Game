@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Batch sandbox validation
+- Selected problems 1–20 as the launch blocker. Retried Relay Balance Window and Relay Stable Captures from the second milestone. The configured Judge0 endpoint refused connections, and Docker had no Judge0 containers or images. Both catalog milestones remain unchecked.
+- Added sequential validation for multiple explicit draft paths in one CLI invocation. The CLI identifies the draft on sandbox failure, returns the successful results collected so far and exits with status 1. Publication still accepts one draft. Added CLI regression tests for batch order, failure recovery output and the publication boundary.
+- Verification: all 2,010 tests passed across 116 files on the full rerun. An existing Chromium keyboard-scroll test failed on the first run and passed both in isolation and on the rerun. Typecheck and lint for the changed files passed.
+- Next, connect a reachable isolated Judge0 deployment and run the launch drafts in a single validation batch. Correctness and CPU benchmark results are still pending.
+
 ### 2026-12-02 - Launch catalog validation preflight
 - Selected problems 1–20 because validated problems are required for ranked pairing. Retried Relay Balance Window and checked Relay Stable Captures from the next milestone. The configured local Judge0 endpoint refused connections even after Docker Desktop started. Both milestones remain open.
 - Added preflight coverage for all 20 launch drafts. The tests use the CLI parser, verify the file-size limit and matching slug, check that the solution sources differ, and generate 2,000 small inputs per draft. The baseline suite passed all 1,987 tests, and the updated catalog suite passed all 23 tests. Typecheck and lint for the changed test passed.

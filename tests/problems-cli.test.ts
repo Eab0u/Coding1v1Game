@@ -17,13 +17,13 @@ afterEach(() => {
   vi.clearAllMocks();
 });
 
-async function run(mode: string) {
+async function run(mode: string, ...extraPaths: string[]) {
   vi.resetModules();
   vi.stubEnv("JUDGE0_URL", "https://sandbox.invalid");
   vi.stubEnv("JUDGE0_PYTHON_LANGUAGE_ID", "71");
   vi.stubEnv("JUDGE0_AUTH_TOKEN", "secret-must-not-be-printed");
   vi.stubEnv("DATABASE_URL", "postgres://private-database");
-  process.argv = ["node", "scripts/problems.ts", mode, "problems/drafts/relay-basin-storage.json"];
+  process.argv = ["node", "scripts/problems.ts", mode, "problems/drafts/relay-basin-storage.json", ...extraPaths];
   await import("../scripts/problems");
 }
 
@@ -59,4 +59,42 @@ it("prints successful validation results without failure guidance", async () => 
   await run("validate");
   expect(JSON.parse(log.mock.calls[0][0])).toEqual({ validated: true });
   expect(error).not.toHaveBeenCalled();
+});
+
+const secondDraft = "problems/drafts/relay-balance-window.json";
+
+it("validates multiple drafts in order without opening a database connection", async () => {
+  mocks.validate.mockResolvedValue({ validated: true });
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  await run("validate", secondDraft);
+  expect(mocks.validate.mock.calls.map(([draft]) => draft.slug)).toEqual([
+    "relay-basin-storage", "relay-balance-window",
+  ]);
+  expect(JSON.parse(log.mock.calls[0][0])).toEqual([
+    { path: "problems/drafts/relay-basin-storage.json", result: { validated: true } },
+    { path: secondDraft, result: { validated: true } },
+  ]);
+  expect(mocks.pool).not.toHaveBeenCalled();
+});
+
+it("reports partial batch results and stops after sandbox failure", async () => {
+  mocks.validate.mockResolvedValueOnce({ validated: true }).mockImplementationOnce(async () => {
+    const { JudgeUnavailableError } = await import("../src/lib/judge");
+    throw new JudgeUnavailableError();
+  });
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  await run("validate", secondDraft, "unused.json");
+  expect(process.exitCode).toBe(1);
+  expect(mocks.validate).toHaveBeenCalledTimes(2);
+  expect(error.mock.calls[0][0]).toContain(secondDraft);
+  expect(JSON.parse(log.mock.calls[0][0])).toEqual([
+    { path: "problems/drafts/relay-basin-storage.json", result: { validated: true } },
+  ]);
+});
+
+it("rejects multiple publication paths before opening a database connection", async () => {
+  await expect(run("publish", secondDraft)).rejects.toThrow("Usage:");
+  expect(mocks.pool).not.toHaveBeenCalled();
+  expect(mocks.validate).not.toHaveBeenCalled();
 });
