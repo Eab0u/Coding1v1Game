@@ -21,6 +21,20 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Activation Waves
+
+Count first-time relay activations round by round. The relays activated so
+far always form a prefix. Every newly reached relay beyond that prefix is
+covered by the signal that extends farthest, so each new wave is a contiguous
+range. The reference scans each wave once in O(n) time and uses O(1) space
+apart from the returned counts. The breadth-first baseline enumerates every
+outgoing signal from each reached relay and takes O(n²) time in dense cases.
+
+Two 100,000-relay benchmarks cover overlapping signals that reach the last
+relay in two rounds and a dense reachable prefix whose signals all stop at
+the same boundary. Fixture tests compare the frontier scan with direct
+signal propagation on 2,000 seeded inputs. Isolated Judge0 validation is pending.
+
 ### Relay Sync Windows
 
 Count blocks of signed clock corrections whose lengths are within inclusive

@@ -444,6 +444,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
   - [x] Author problem 29, Relay Channel Return, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 30, Relay Shield Panels, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 31, Relay Sync Windows, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 32, Relay Activation Waves, with Python solutions, seeded cases, full-size benchmarks and fixture tests
 - [x] Mobile layout polish
 - [x] Friend relationships and friends-only leaderboard filter
 
