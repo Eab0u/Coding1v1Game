@@ -36,15 +36,37 @@ function Squash-SessionCommits($baseSha, $label) {
     Write-Host "Squashed $count commits into one commit on main ($label)."
 }
 
+# True only if every commit between $baseSha and HEAD is one of this script's own
+# "auto: iteration N" / "auto: review iteration N" commits, never a human one.
+function Test-OnlyAutoCommits($baseSha) {
+    $head = (git rev-parse HEAD).Trim()
+    if ($head -eq $baseSha) {
+        return $true
+    }
+    $subjects = git log --format=%s "$baseSha..HEAD"
+    foreach ($subject in $subjects) {
+        if ($subject -notmatch '^auto: (review )?iteration \d+$') {
+            return $false
+        }
+    }
+    return $true
+}
+
 New-Item -ItemType Directory -Force -Path logs | Out-Null
 if (-not (Test-Path PROGRESS.md)) { New-Item PROGRESS.md -ItemType File | Out-Null }
 
 # Recover from an unclean shutdown: a previous run left small auto-commits unsquashed.
+# Only squash if every commit since that marker is one of ours - if a human committed
+# something in between (e.g. while the loop was stopped), leave history alone.
 if (Test-Path $sessionBaseFile) {
     $recoveredBase = Get-Content $sessionBaseFile -Raw
     $recoveredBase = $recoveredBase.Trim()
     if ($recoveredBase -and $(git cat-file -e "$recoveredBase^{commit}" 2>$null; $LASTEXITCODE -eq 0)) {
-        Squash-SessionCommits $recoveredBase "recovered session"
+        if (Test-OnlyAutoCommits $recoveredBase) {
+            Squash-SessionCommits $recoveredBase "recovered session"
+        } else {
+            Write-Host "Skipping recovery squash: a non-auto commit exists since the last session marker, leaving history as-is."
+        }
     }
     Remove-Item $sessionBaseFile -Force
 }
