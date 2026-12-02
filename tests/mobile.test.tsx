@@ -423,6 +423,8 @@ it.each([320, 375, 1280])('supports results skip navigation and player touch tar
     await page.keyboard.press('Enter');
     expect(await page.getByRole('main').evaluate(el => el === document.activeElement)).toBe(true);
     await page.keyboard.press('Tab');
+    expect(await page.getByRole('link', { name: 'New match' }).evaluate(el => el === document.activeElement)).toBe(true);
+    await page.keyboard.press('Tab');
     expect(await page.getByRole('link', { name: 'Compare players' }).evaluate(el => el === document.activeElement)).toBe(true);
     await page.keyboard.press('Tab');
     const timestamp = page.locator('.result-banner time');
@@ -1836,13 +1838,24 @@ it.each([320, 375, 1280])('jumps between public examples with native keyboard fo
   } finally { await page.close(); }
 });
 
-it.each([320,375,1280])('jumps to results comparison with native keyboard focus at %spx',async width=>{
+it.each([320, 375, 1280])('shows New match first and preserves the keyboard comparison shortcut at %spx',async width=>{
  const page=await browser.newPage({viewport:{width,height:600}});
  try {
   const player={username:'Ada',before:800,after:808,passed:8,total:8,cpu:12,submitted:1000};
-  await page.setContent(`<style>${readFileSync('src/app/globals.css','utf8')}</style>${renderToStaticMarkup(<Results result={{title:'Sample',outcome:'WIN',players:[player,{...player,username:'Bob'}]}}/>)}`);
+  await page.setContent(`<style>${readFileSync('src/app/globals.css','utf8')}</style>${renderToStaticMarkup(<Results result={{title:'Relay Capture Charge',completedAt:'2026-12-02T23:45:00Z',outcome:'WIN',players:[player,{...player,username:'Bob'}]}}/>)}`);
+  const banner = page.getByRole('region', { name: 'Match outcome' });
+  const newMatch = banner.getByRole('link', { name: 'New match' });
+  expect(await page.getByRole('link', { name: 'New match' }).count()).toBe(1);
+  expect(await newMatch.getAttribute('href')).toBe('/');
+  expect(await newMatch.evaluate(el => el.classList.contains('button--primary'))).toBe(true);
+  const newMatchBounds = (await newMatch.boundingBox())!;
+  expect(newMatchBounds.height).toBeGreaterThanOrEqual(44);
+  expect(newMatchBounds.y).toBeGreaterThanOrEqual(0);
+  expect(newMatchBounds.y + newMatchBounds.height).toBeLessThanOrEqual(600);
   const link=page.getByRole('link',{name:'Compare players'});
-  await link.focus();
+  await newMatch.focus();
+  await page.keyboard.press('Tab');
+  expect(await link.evaluate(el => el === document.activeElement)).toBe(true);
   const bounds=(await link.boundingBox())!;
   expect(bounds.height).toBeGreaterThanOrEqual(44);
   expect(bounds.x).toBeGreaterThanOrEqual(0);

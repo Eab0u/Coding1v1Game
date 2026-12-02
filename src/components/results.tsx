@@ -41,7 +41,15 @@ export function Results({result,matchId}:{result:DuelResult;matchId?:string}) {
     notify(cue);
   },[matchId,cue,notify]);
   return <div className="shell results"><a className="skip-link" href="#main-content">Skip to results</a><header className="site-header"><Link className="brand" href="/">Code<span className="accent">Duel</span></Link><span>Duel results</span><DuelFeedback feedback={feedback}/></header>
-    <main id="main-content" tabIndex={-1}><section className={`card result-banner result-banner--${result.outcome.toLowerCase()}`} aria-label="Match outcome"><p className="eyebrow">{result.title}</p><h1>{result.outcome}</h1><p>{result.outcome==="WIN"?"Well played. Keep the momentum going.":result.outcome==="LOSS"?"Every duel is a chance to improve.":"An evenly matched duel."}</p><DuelDate value={result.completedAt}/>{result.players.length>0 && <a className="button button--secondary result-comparison-shortcut" href="#player-comparison">Compare players</a>}</section>
+    <main id="main-content" tabIndex={-1}><section className={`card result-banner result-banner--${result.outcome.toLowerCase()}`} aria-label="Match outcome">
+      <p className="eyebrow">{result.title}</p>
+      <h1>{result.outcome}</h1>
+      <DuelDate value={result.completedAt}/>
+      <div className="result-banner-actions">
+        <Link href="/" className="button button--primary">New match</Link>
+        {result.players.length>0 && <a className="button button--secondary" href="#player-comparison">Compare players</a>}
+      </div>
+    </section>
     <section className="card result-explanation" aria-labelledby="scoring-explanation"><h2 id="scoring-explanation">How this duel was decided</h2><p>{explainResult(result)}</p></section>
     <section className="card result-metrics-guide" aria-labelledby="metrics-guide-title"><details className="result-metrics-details"><summary id="metrics-guide-title">Reading the comparison</summary><p>Each player’s best judged submission counts, even if a later attempt was weaker.</p><dl><div><dt>Benchmark CPU</dt><dd>Milliseconds of CPU time on the largest tests, using the median of three runs. Lower is better when hidden test counts tie.</dd></div><div><dt>Submission time</dt><dd>Seconds from the start of the duel to that best submission. Earlier wins only when correctness and CPU time tie.</dd></div></dl><p>Displayed times are rounded; scoring uses saved precision. Missing historical metrics are shown as not recorded. Invalid saved times are shown as unavailable; the recorded match outcome still applies.</p></details></section>
     {result.players.length>0 && <h2 id="player-comparison" tabIndex={-1}>Player comparison</h2>}<div className="result-players">{result.players.map((p,i)=><section className="card result-player" key={p.username} aria-label={i===0?"Your result":"Opponent result"}><p className="eyebrow">{i===0?"YOU":"OPPONENT"}</p><h2 id={`result-player-${i}`}><Link href={`/profile/${encodeURIComponent(p.username)}`}>{p.username}</Link></h2>
@@ -56,6 +64,6 @@ export function Results({result,matchId}:{result:DuelResult;matchId?:string}) {
       <dl><dt>Hidden tests passed</dt><dd>{p.passed===null && p.total===null?"Not recorded":hasSubmissionScore(p)?`${p.passed} / ${p.total}`:"Unavailable"}</dd><dt>{hasSubmissionScore(p) && p.passed===0 && p.submitted===null?"Fallback benchmark CPU":"Median benchmark CPU"}</dt><dd>{p.cpu===null?"Not recorded":validTime(p.cpu)?`${p.cpu.toFixed(2)} ms`:"Unavailable"}</dd><dt>Submitted after start</dt><dd>{p.submitted===null?(p.passed===null && p.total===null?"Not recorded":hasSubmissionScore(p) && p.passed===0?"No submission":"Unavailable"):validTime(p.submitted)?`${(p.submitted/1000).toFixed(2)} s`:"Unavailable"}</dd></dl>
     </section>)}</div><p>Correctness first, then median CPU time across three benchmark runs, then earlier submission.</p>
     {matchId && <section className="card result-review" aria-labelledby="review-duel-title"><div><h2 id="review-duel-title">Learn from this duel</h2><p>Revisit the problem statement and examples in the completed arena. Submissions are closed; reopening does not restore your submitted code.</p></div><Link className="button button--secondary" href={`/match/${encodeURIComponent(matchId)}`}>Review problem</Link></section>}
-    <div className="result-actions"><Link href="/" className="button button--primary">New match</Link><button className="button button--secondary" onClick={()=>{feedback.unlock();notify(cue);}}>Replay result</button></div><p>Replay animates your result. Turn sound on to hear it.</p>{matchId && <Rematch id={matchId}/>}
+    <div className="result-actions"><button className="button button--secondary" onClick={()=>{feedback.unlock();notify(cue);}}>Replay result</button></div><p>Replay animates your result. Turn sound on to hear it.</p>{matchId && <Rematch id={matchId}/>}
     </main></div>;
 }

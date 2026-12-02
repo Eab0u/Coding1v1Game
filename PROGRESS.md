@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Results banner actions
+- Retried Relay Balance Window validation. The configured Judge0 endpoint returned an infrastructure error and the local Docker Linux engine was unavailable. Both catalog validation milestones remain open.
+- Moved New match into the outcome banner as the primary action, kept Compare players next in keyboard order, and removed generic outcome copy to make room on phones. Replay result and rematch remain available farther down.
+- Updated Chromium coverage at 320, 375, and 1280 pixels for first-viewport visibility, touch target size, skip navigation, and keyboard focus on the comparison heading. All 1,978 tests across 116 files passed with two Vitest workers. Lint and typecheck passed.
+- Next: restore access to isolated Judge0 and resume validation with problems 1–20.
+
 ### 2026-12-02 - Relay Capture Charge draft
 - Retried validation for Relay Balance Window. The configured Judge0 endpoint returned an infrastructure error and the local Docker engine was unavailable, so completed the problem 60 authoring item.
 - Added a medium prefix-sum and monotonic-deque problem with a Python reference and a running-sum enumeration baseline. Added fixture tests for 2,000 seeded logs and two 100,000-reading benchmarks.
