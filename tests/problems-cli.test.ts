@@ -119,12 +119,12 @@ it("stops launch catalog validation when the judge transport refuses the connect
   });
   const error = vi.spyOn(console, "error").mockImplementation(() => {});
   const log = vi.spyOn(console, "log").mockImplementation(() => {});
-  await run("validate", secondDraft);
+  await run("validate", "--launch");
   expect(fetch).toHaveBeenCalled();
   expect(process.exitCode).toBe(1);
   expect(mocks.validate).toHaveBeenCalledTimes(1);
   expect(mocks.pool).not.toHaveBeenCalled();
-  expect(error).toHaveBeenCalledWith(expect.stringContaining("relay-basin-storage.json"));
+  expect(error).toHaveBeenCalledWith(expect.stringContaining(secondDraft));
   expect(JSON.parse(log.mock.calls[0][0])).toEqual([]);
 });
 

@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Launch catalog outage coverage
+- Prioritized live validation of the first 20 problems. The launch and expansion commands each stopped at the first draft with zero validation results. The configured local Judge0 endpoint refused connections. Docker had no Judge0 container and reported cgroup v2, while the documented deployment requires cgroup v1.
+- Corrected the connection-refusal regression test to invoke `validate --launch` and verify that it reports Relay Balance Window, exits with status 1, returns an empty result list and opens no database connection.
+- The full suite passed 2,088 tests across 117 files. All 17 CLI tests passed in a focused run after the edit.
+- Both catalog items remain open. No draft Python ran and no problems were published. Resume launch validation once a compatible isolated Judge0 deployment is reachable.
+
 ### 2026-12-02 - Catalog validation requires a reachable sandbox
 - Prioritized the first 20 drafts because ranked pairing requires published problems. Tried the expansion batch after the launch batch stopped. Both returned zero validation results, and a direct probe of the configured Judge0 endpoint returned ECONNREFUSED.
 - Docker has no Judge0 container and reports cgroup v2. The documented deployment requires cgroup v1. Both milestones remain unchecked.
