@@ -4,7 +4,7 @@ The agent reads this file at the start of every run and updates it at the end.
 Newest entries go at the top of the Log section.
 
 ## Current status
-The private catalog now has 48 drafts. Relay Drop Audit is the newest and awaits isolated Judge0 validation.
+The private catalog now has 49 drafts. Relay Ramp Repair is the newest and awaits isolated Judge0 validation.
 
 Match lifecycle orchestration is implemented. Apply migrations through 005_match_lifecycle.sql and run `npm run lifecycle` alongside the app and matchmaking with isolated Judge0 credentials. Both participants click Ready within 60 seconds; the server activates difficulty-scaled clocks, admits bounded submissions, judges durable jobs and atomically persists final scores, ratings and history. Best judged submissions count at the deadline. Infrastructure failures retry and delay settlement rather than scoring losses. Pending reservations expire without ratings. No catalog problems have been published; validated problems and live infrastructure smoke checks remain required before public ranked play.
 
@@ -31,14 +31,20 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 - SQL migrations are transactional and tracked in Postgres. PGlite executes schema tests without an external database.
 
 ## Blockers
-- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Drop Audit returned infrastructure errors from the configured sandbox.
+- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Ramp Repair returned infrastructure errors from the configured sandbox.
 - Docker daemon is not running in this environment, so Docker Postgres startup and the network migration runner were not exercised. The SQL itself passes embedded Postgres tests.
 - npm audit reports 8 moderate development dependency findings through typescript-eslint/minimatch; no production dependency findings. Revisit when upstream tooling updates; no forced major downgrade applied.
 
 ## Next up
-Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–48 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
+Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–49 as part of the 21–60 milestone. Continue authoring at problem 50 while validation is blocked. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Relay Ramp Repair draft
+- Retried validation of Relay Balance Window. Judge0 returned an infrastructure error, and the local Docker Linux engine was unavailable. Checked off authoring problem 49 under the 21–60 milestone.
+- Added a medium problem about finding the longest strictly increasing contiguous run after at most one deletion. The Python reference tracks ending runs in linear time and constant auxiliary space. The quadratic baseline scans for each possible deletion.
+- Added fixture tests for examples, signed bounds, strictness, the one-deletion limit, 2,000 seeded comparisons and three 100,000-reading benchmarks. Corrected an expected count caught by the tests. All 1,945 tests across 105 files passed. Typecheck and ESLint for the new test passed.
+- Judge0 also returned an infrastructure error for the new draft. Python agreement and benchmark CPU timeouts remain pending. No problems were published.
+
 ### 2026-12-02 - Relay Drop Audit draft
 - Retried validation of the first catalog draft. Judge0 returned an infrastructure error and Docker's Linux engine was unavailable. Checked off authoring problem 48 under the 21–60 milestone.
 - Added a hard problem about counting drops that meet a threshold within a fixed index distance. The Python reference maintains a sliding window with a Fenwick tree over compressed values. The baseline scans every eligible earlier position.

@@ -21,6 +21,19 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Ramp Repair
+
+Find the longest strictly increasing contiguous run after discarding at most
+one reading. The reference tracks the best run ending at each position with
+and without a deletion. It can bridge a discarded reading only when the
+retained neighbors are strictly increasing. It takes O(n) time and O(1)
+auxiliary space. The quadratic baseline tries each possible deletion and
+scans the remaining readings.
+
+Fixture tests compare the recurrence with exhaustive deletion on 2,000 seeded
+logs and check three 100,000-reading benchmarks. Isolated Judge0 validation
+is pending.
+
 ### Relay Drop Audit
 
 Count pairs whose drop meets an inclusive threshold and whose positions are
