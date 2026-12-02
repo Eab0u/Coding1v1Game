@@ -993,6 +993,26 @@ it('keeps rating scales, timeline and history data usable at phone and desktop w
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
       }
       const summary = page.getByText('Rating history data', {exact:true});
+      const markers = await page.locator('.rating-chart').evaluate(chart => {
+        const plot = chart.getBoundingClientRect();
+        const points = chart.querySelector('polyline')!.points;
+        return Array.from(chart.querySelectorAll('.rating-point')).map((marker, index) => {
+          const bounds = marker.getBoundingClientRect();
+          const point = points.getItem(index === 0 ? 0 : points.numberOfItems - 1);
+          return {
+            width: bounds.width,
+            height: bounds.height,
+            xOffset: bounds.x + bounds.width / 2 - (plot.x + point.x / 600 * plot.width),
+            yOffset: bounds.y + bounds.height / 2 - (plot.y + point.y / 180 * plot.height),
+          };
+        });
+      });
+      expect(markers).toHaveLength(2);
+      for (const marker of markers) {
+        expect(marker.width).toBe(marker.height);
+        expect(Math.abs(marker.xOffset)).toBeLessThan(0.1);
+        expect(Math.abs(marker.yOffset)).toBeLessThan(0.1);
+      }
       expect((await summary.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       await summary.focus();
       await page.keyboard.press('Enter');

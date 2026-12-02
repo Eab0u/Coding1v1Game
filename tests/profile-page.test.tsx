@@ -88,7 +88,9 @@ it.each([
   mocks.load.mockResolvedValue({username:'Ada',rating:after,record:{wins:0,losses:0,draws:0},history:[],ratings:[{rating_before:before,rating_after:after,completed_at:new Date('2026-01-02T01:00:00Z')}]});
   const {container} = render(await Profile({params}));
   expect(container.querySelector('.rating-change strong')).toHaveTextContent(change);
-  expect(container.querySelector('.rating-axis')).toHaveTextContent(`${high} MMR${low} MMR`);
+  expect(container.querySelector('.rating-axis')).toHaveTextContent(`${high} MMR${(high + low) / 2} MMR${low} MMR`);
+  const trend = change.startsWith('+') ? 'gain' : change.startsWith('-') ? 'loss' : 'flat';
+  expect(container.querySelector('.profile-climb')).toHaveAttribute('data-trend', trend);
   expect(screen.getByRole('img')).toHaveAccessibleName(new RegExp(`vertical scale ${low} to ${high} MMR`));
   expect(screen.getByRole('img').innerHTML).not.toMatch(/NaN|Infinity/);
   expect(screen.getByText('Before first duel in this window')).toBeVisible();
