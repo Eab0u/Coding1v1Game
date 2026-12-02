@@ -21,6 +21,18 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Single Peak
+
+Count contiguous captures whose maximum occurs exactly once. For each possible
+peak, two monotonic stack passes find the nearest equal or greater reading on
+each side. Multiply the available start and end choices to count that peak's
+captures. The reference uses O(n) time and space. The baseline examines every
+capture in O(n²) time and O(1) auxiliary space.
+
+Fixture tests compare the boundary count with direct enumeration on 2,000 seeded
+logs and check flat and strictly rising 100,000-reading benchmarks. Isolated
+Judge0 validation is pending.
+
 ### Relay Pair Spread
 
 Sum the absolute offset difference over all unordered pairs. After sorting,
