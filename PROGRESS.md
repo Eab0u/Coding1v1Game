@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Periodic correctness and UI/UX review
+- Reviewed the last 20 commits against the design goals, focusing on the results banner, player comparison, rematch flow and leaderboard. Checked shared spacing and color tokens, reduced-motion rules, loading and error recovery, and Chromium layout coverage for phones and desktop.
+- Fixed fractional MMR changes on results. Moving from 800.49 to 800.51 previously showed +1 there and 0 in profile history. Results now round the saved difference once. Regression cases cover gains and losses both across and within a displayed MMR boundary.
+- Added a backlog item for incoming rematch visibility. The 60-second response controls sit below both player cards and replay. The item specifies a prompt near the outcome with phone, desktop, keyboard and expiry checks.
+- Vitest reported 1,980 passing tests across 116 files, including Chromium layout checks. Lint and typecheck passed. The global-error hydration test emitted React act-environment warnings.
+
 ### 2026-12-02 - Results banner actions
 - Retried Relay Balance Window validation. The configured Judge0 endpoint returned an infrastructure error and the local Docker Linux engine was unavailable. Both catalog validation milestones remain open.
 - Moved New match into the outcome banner as the primary action, kept Compare players next in keyboard order, and removed generic outcome copy to make room on phones. Replay result and rematch remain available farther down.
