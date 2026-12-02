@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Signed-out account entry
+- Retried both catalog batches. Isolated Judge0 validation stopped at Relay Balance Window and Relay Stable Captures with zero results. Both catalog milestones remain open.
+- Compacted the signed-out account page and put both form shortcuts in one row. The sign-in shortcut and card use the green accent, and both shortcuts still move keyboard focus to their form headings.
+- Added Chromium coverage for both shortcuts and the sign-in username field in the first viewport at 320 × 667, 375 × 667 and 1280 × 800. All 2,097 tests across 117 files passed. Lint and typecheck passed.
+- Next up is launch catalog validation once the isolated Judge0 deployment is reachable.
+
 ### 2026-12-02 - Empty public leaderboard actions
 - Retried launch and expansion validation. The configured isolated Judge0 deployment was unreachable, and both batches stopped at their first draft with zero validation results. Both catalog milestones remain open.
 - Compacted the empty public Global rating and Weekly climb cards so Find a duel and Sign in or create an account fit in the first viewport. Kept Find a duel primary and retained each ladder's entry rules.

@@ -22,8 +22,8 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
   const result = await accountState((await cookies()).get(SESSION_COOKIE)?.value);
   const { user, unavailable } = result;
   return <div className="shell"><a className="skip-link" href="#account-main">Skip to account</a><header className="site-header"><Link href="/" className="brand">Code<span className="accent">Duel</span></Link><span>Player account</span></header>
-    <main id="account-main" tabIndex={-1} className={user ? "account account--signed-in" : "account"}>
-      {!user && <p className="eyebrow">YOUR NEXT RIVAL IS WAITING</p>}
+    <main id="account-main" tabIndex={-1} className={user ? "account account--signed-in" : unavailable ? "account" : "account account--entry"}>
+      {unavailable && <p className="eyebrow">YOUR NEXT RIVAL IS WAITING</p>}
       <h1>{user ? `Welcome, ${user.username}` : "Enter the arena."}</h1>
       {!unavailable && feedback && <div className="account-error" role="alert"><h2>Account action needs attention</h2><p>{feedback.message}</p><p>{feedback.guidance}</p></div>}
       {unavailable ? <Card className="ladder-recovery">

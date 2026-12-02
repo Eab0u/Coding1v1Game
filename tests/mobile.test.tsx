@@ -1171,6 +1171,26 @@ it.each([320, 375, 1280])('guides friends guests with keyboard navigation at %sp
   } finally { state.signedIn = true; await page.close(); }
 });
 
+it.each([[320, 667], [375, 667], [1280, 800]])('shows both account entry choices and the sign-in field before scrolling at %s × %s', async (width, height) => {
+  state.signedIn = false;
+  const page = await browser.newPage({ viewport: { width, height } });
+  try {
+    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Account({ searchParams: Promise.resolve({}) }))}`);
+    const options = page.getByRole('navigation', { name: 'Account options' });
+    const login = await options.getByRole('link', { name: 'Go to sign in' }).boundingBox();
+    const signup = await options.getByRole('link', { name: 'Go to create account' }).boundingBox();
+    const username = await page.getByRole('form', { name: 'Welcome back' }).getByRole('textbox', { name: 'Username', exact: true }).boundingBox();
+    expect(login?.y).toBe(signup?.y);
+    expect(login!.x + login!.width).toBeLessThan(signup!.x);
+    for (const box of [login!, signup!, username!]) {
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(height);
+    }
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+  } finally { state.signedIn = true; await page.close(); }
+});
+
 it.each([320, 375, 1280])('supports direct account entry and error recovery at %spx', async width => {
   state.signedIn = false;
   const page = await browser.newPage({ viewport: { width, height: 900 } });
