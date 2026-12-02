@@ -461,6 +461,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
   - [x] Author problem 44, Relay Noise Threshold, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 45, Relay Broadcast Latency, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 46, Relay Median Coverage, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 47, Relay Network Split, with Python solutions, seeded cases, full-size benchmarks and fixture tests
 - [x] Mobile layout polish
 - [x] Friend relationships and friends-only leaderboard filter
 
