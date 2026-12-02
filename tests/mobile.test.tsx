@@ -670,11 +670,23 @@ it.each([320, 375, 1280])('opens daily challenge statements with the keyboard at
     expect(await statement.evaluate(el => getComputedStyle(el).whiteSpace)).toBe('pre-wrap');
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     const input = page.getByRole('region', { name: 'Example 1 input', exact: true });
+    const output = page.getByRole('region', { name: 'Example 1 expected output', exact: true });
     expect(await input.isVisible()).toBe(true);
+    const inputBounds = (await input.boundingBox())!;
+    const outputBounds = (await output.boundingBox())!;
+    if (width === 1280) {
+      expect(inputBounds.y).toBe(outputBounds.y);
+      expect(inputBounds.x + inputBounds.width).toBeLessThan(outputBounds.x);
+    } else {
+      expect(inputBounds.x).toBe(outputBounds.x);
+      expect(inputBounds.y + inputBounds.height).toBeLessThan(outputBounds.y);
+    }
     expect(await input.evaluate(el => getComputedStyle(el).overflowX)).toBe('auto');
     await input.focus();
     await page.keyboard.press('ArrowRight');
     await expect.poll(() => input.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    await page.keyboard.press('Tab');
+    expect(await output.evaluate(el => el === document.activeElement)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await summary.focus();
     await page.keyboard.press('Space');
@@ -1060,6 +1072,15 @@ it('keeps the arena readable with keyboard-scrollable code on narrow screens', a
         expect(guideBounds.x).toBeGreaterThanOrEqual(0);
         expect(guideBounds.x + guideBounds.width).toBeLessThanOrEqual(width);
         expect(await guide.evaluate(el => getComputedStyle(el).borderLeftWidth)).toBe('4px');
+        const inputBounds = (await page.getByRole('region', { name: 'Example 1 input', exact: true }).boundingBox())!;
+        const outputBounds = (await page.getByRole('region', { name: 'Example 1 expected output', exact: true }).boundingBox())!;
+        if (width >= 768) {
+          expect(inputBounds.y).toBe(outputBounds.y);
+          expect(inputBounds.x + inputBounds.width).toBeLessThan(outputBounds.x);
+        } else {
+          expect(inputBounds.x).toBe(outputBounds.x);
+          expect(inputBounds.y + inputBounds.height).toBeLessThan(outputBounds.y);
+        }
         for (const label of ['Function signature', 'Example 1 input', 'Example 1 expected output']) {
           const region = page.getByRole('region', { name: label, exact: true });
           await region.focus();

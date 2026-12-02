@@ -39,10 +39,16 @@ export function ProblemExamples({ examples }: { examples: unknown }) {
     <p id={scrollHintId} className="example-scroll-hint">{scrollGuidance}</p>
     {examples.map((example, index) => <section className="problem-example" key={index} aria-label={`Example ${index + 1}`}>
       <h4 id={`${scrollHintId}-example-${index + 1}`} tabIndex={-1}>Example {index + 1}</h4>
-      <p className="eyebrow">Input arguments (in signature order)</p>
-      <pre tabIndex={0} role="region" aria-label={`Example ${index + 1} input`} aria-describedby={scrollHintId}>{JSON.stringify(example.args, null, 2)}</pre>
-      <p className="eyebrow">Expected output</p>
-      <pre tabIndex={0} role="region" aria-label={`Example ${index + 1} expected output`} aria-describedby={scrollHintId}>{JSON.stringify(example.expected, null, 2)}</pre>
+      <div className="problem-example-values">
+        <div>
+          <p className="eyebrow">Input arguments (in signature order)</p>
+          <pre tabIndex={0} role="region" aria-label={`Example ${index + 1} input`} aria-describedby={scrollHintId}>{JSON.stringify(example.args, null, 2)}</pre>
+        </div>
+        <div>
+          <p className="eyebrow">Expected output</p>
+          <pre tabIndex={0} role="region" aria-label={`Example ${index + 1} expected output`} aria-describedby={scrollHintId}>{JSON.stringify(example.expected, null, 2)}</pre>
+        </div>
+      </div>
       <p className="arena-text">{example.explanation}</p>
     </section>)}
   </div>;

@@ -80,6 +80,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
 
 ## Backlog (check off as done)
 
+- [x] Align public example inputs and expected outputs side by side in wide arena and daily challenge cards. Stack them in reading order on phones and preserve independent keyboard scrolling for long values.
 - [x] Group the leaderboard period and player filters in labeled controls. Keep both selections easy to scan on phones and desktop, preserve filter links and keyboard order, and keep the first ranked player or empty-state actions within the first viewport.
 - [x] Use one snapshot time for weekly standings and their UTC date label. The database filters matches using its clock, while the page computes the displayed week after the query returns. A request spanning Monday midnight can label the previous week's scores with the new week. Cover populated and empty results in both player scopes with a test that crosses the boundary between query and render.
 - [x] Bring the public profile rating chart ahead of refresh and tier guidance. Keep the recent-duels shortcut first and verify chart layout and keyboard order on phones and desktop.

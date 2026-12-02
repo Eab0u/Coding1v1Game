@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Public example layout
+- Retried both catalog batches. The isolated Judge0 endpoint was unreachable, so each batch stopped at its first draft with zero validation results. Both catalog milestones remain open.
+- Aligned the input and expected output in wide arena and daily challenge example cards, with a stacked layout on phones and independent keyboard scrolling for long values. The layout follows the available card width, including the wide arena panel at 768 pixels.
+- Extended Chromium coverage for alignment, stacking and keyboard access. All 2,113 tests across 117 files passed. Lint and typecheck passed.
+- Next, restore isolated Judge0 access and validate the launch catalog.
+
 ### 2026-12-02 - Leaderboard filter layout
 - Retried launch and expansion validation. Both stopped at their first draft with zero results because the configured isolated Judge0 endpoint was unreachable. Both catalog milestones remain open.
 - Grouped the leaderboard filters under visible Period and Players labels. The groups sit side by side on desktop and stack on phones, with green and underlined selections and 44px link targets.
