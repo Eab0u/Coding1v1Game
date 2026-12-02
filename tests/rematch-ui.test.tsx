@@ -105,6 +105,19 @@ it.each([true,false])('announces invitation urgency through stable guidance with
   expect(summary).not.toHaveTextContent('ten seconds or less');
  } finally {vi.useRealTimers();}
 });
+it('keeps keyboard focus in the rematch panel when polling replaces the focused invite button',async()=>{
+ vi.useFakeTimers();
+ try {
+  const pending={status:'pending',outgoing:false,matchId:null,serverNow:'2026-11-07T12:00:00Z',expiresAt:'2026-11-07T12:01:00Z'};
+  vi.stubGlobal('fetch',vi.fn().mockResolvedValueOnce(response('none')).mockResolvedValue({ok:true,json:async()=>pending}));
+  render(<Rematch id="old"/>);
+  await act(async()=>{});
+  screen.getByRole('button',{name:'Rematch'}).focus();
+  await act(async()=>{await vi.advanceTimersByTimeAsync(2000);});
+  expect(screen.getByRole('status')).toHaveFocus();
+  expect(screen.getByRole('button',{name:'Accept rematch'})).toBeEnabled();
+ } finally {vi.useRealTimers();}
+});
 it.each([true,false])('shows invitation direction only while actionable (outgoing=%s)',async(outgoing)=>{
  vi.useFakeTimers();
  try {
@@ -118,8 +131,11 @@ it.each([true,false])('shows invitation direction only while actionable (outgoin
   const cue=screen.getByText(outgoing?'Invitation sent':'Your move');
   expect(cue).toHaveClass('rematch-cue');
   expect(cue.classList.contains('rematch-cue--incoming')).toBe(!outgoing);
+  const incomingHeading=screen.queryByRole('heading',{name:'Rematch invitation'});
+  if (!outgoing) expect(incomingHeading).toBeInTheDocument();
   await act(async()=>{await vi.advanceTimersByTimeAsync(1000);});
   expect(cue).not.toBeInTheDocument();
+  expect(screen.queryByRole('heading',{name:'Rematch invitation'})).not.toBeInTheDocument();
   fetcher.mockResolvedValue({ok:true,json:async()=>({...snapshot,serverNow:'2026-11-07T12:00:00Z',expiresAt:'2026-11-07T12:01:00Z'})});
   await act(async()=>{await vi.advanceTimersByTimeAsync(1000);});
   expect(screen.getByText(outgoing?'Invitation sent':'Your move')).toBeInTheDocument();

@@ -1,5 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { chromium, type Browser } from '@playwright/test';
+import { act, render, within } from '@testing-library/react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
@@ -1868,6 +1869,67 @@ it.each([320, 375, 1280])('shows New match first and preserves the keyboard comp
  } finally {await page.close();}
 });
 
+
+it.each([{width: 375, height: 667}, {width: 1280, height: 800}])(
+  'shows a polled rematch invitation and both responses at $width × $height', async viewport => {
+    const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+    vi.useFakeTimers();
+    const snapshot = { outgoing: false, matchId: null, serverNow: '2026-12-02T23:46:00Z' };
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ ...snapshot, status: 'none', expiresAt: null }) })
+      .mockResolvedValueOnce({ ok: true, json: async () => ({ ...snapshot, status: 'pending', expiresAt: '2026-12-02T23:47:00Z' }) })
+      .mockResolvedValue({ ok: true, json: async () => ({ ...snapshot, status: 'cancelled', expiresAt: null }) });
+    vi.stubGlobal('fetch', fetcher);
+    const player = { username: 'Ada', before: 800, after: 808, passed: 8, total: 8, cpu: 12, submitted: 1000 };
+    const view = render(<Results matchId="saved-duel" result={{ title: 'Relay Capture Charge', completedAt: '2026-12-02T23:45:00Z', outcome: 'WIN', players: [player, { ...player, username: 'Bob' }] }}/>);
+    try {
+      await act(async () => {});
+      const results = within(view.container);
+      const newMatch = results.getByRole('link', { name: 'New match' });
+      expect(newMatch).toHaveClass('button--primary');
+      expect(results.queryByRole('heading', { name: 'Rematch invitation' })).toBeNull();
+      newMatch.focus();
+
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+      expect(newMatch).toHaveFocus();
+      const panel = results.getByRole('region', { name: 'Rematch invitation' });
+      expect(within(panel).getByRole('status')).toHaveTextContent('Your opponent invited you');
+      expect(within(panel).getByRole('timer')).toHaveTextContent('60s remaining');
+      const incomingMarkup = view.container.innerHTML;
+
+      await act(async () => { await vi.advanceTimersByTimeAsync(2000); });
+      expect(newMatch).toHaveFocus();
+      expect(within(panel).getByRole('status')).toHaveTextContent('The invitation was cancelled');
+      expect(within(panel).queryByRole('heading', { name: 'Rematch invitation' })).toBeNull();
+      expect(within(panel).queryByRole('button', { name: 'Accept rematch' })).toBeNull();
+      expect(within(panel).queryByRole('button', { name: 'Decline' })).toBeNull();
+      vi.useRealTimers();
+
+      await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${incomingMarkup}`);
+      const accept = page.getByRole('button', { name: 'Accept rematch' });
+      const decline = page.getByRole('button', { name: 'Decline' });
+      const incoming = page.getByRole('region', { name: 'Rematch invitation' });
+      for (const element of [incoming.getByRole('heading'), incoming.getByRole('status'), incoming.getByRole('timer'), accept, decline]) {
+        const bounds = (await element.boundingBox())!;
+        expect(bounds.y).toBeGreaterThanOrEqual(0);
+        expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height);
+        expect(bounds.x).toBeGreaterThanOrEqual(0);
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
+      }
+      await page.getByRole('link', { name: 'New match' }).focus();
+      for (const element of [page.getByRole('link', { name: 'Compare players' }), accept, decline]) {
+        await page.keyboard.press('Tab');
+        expect(await element.evaluate(el => el === document.activeElement)).toBe(true);
+      }
+      expect(await page.evaluate(() => scrollY)).toBe(0);
+    } finally {
+      view.unmount();
+      vi.useRealTimers();
+      vi.unstubAllGlobals();
+      await page.close();
+    }
+  },
+);
 
 it.each([320, 1280])('distinguishes arena zero, partial and full scores at %spx', async width => {
   const { ArenaProgress } = await import('../src/components/arena-progress');

@@ -334,7 +334,14 @@ summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
 .result-player dd { margin: 0; font-weight: 700; }
 .result-actions { display: flex; flex-wrap: wrap; gap: 1rem; }
 @keyframes rating-arrive { from { opacity: 0; transform: translateY(12px) scale(.8); } to { opacity: 1; transform: none; } }
-@media (max-width: 600px) { .result-players { grid-template-columns: 1fr; } .result-actions > *, .result-banner-actions > .button { width: 100%; } }
+@media (max-width: 600px) {
+  .result-players { grid-template-columns: 1fr; }
+  .result-actions > * { width: 100%; }
+  .results .duel-feedback { margin-top: 0; }
+  .result-banner .eyebrow { margin-bottom: 8px; }
+  .result-banner-actions { gap: 8px; }
+  .result-banner-actions > .button { padding-inline: 8px; }
+}
 @media (prefers-reduced-motion: reduce) { .rating-change { animation: none; } }
 
 /* Keep the match identity and clock readable while code scrolls locally. */
@@ -473,9 +480,15 @@ summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
 .friend-rating strong span { font-size: .875rem; color: var(--color-muted); }
 .friend-empty { color: var(--color-muted); padding: 1rem; border: 1px dashed var(--color-border); border-radius: var(--radius-md); }
 
-.rematch-panel { margin-top: 24px; min-width: 0; overflow-wrap: anywhere; }
+.rematch-panel { min-width: 0; overflow-wrap: anywhere; }
+.rematch-panel--incoming { border-color: var(--color-accent); }
 .rematch-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-bottom: 16px; }
 .rematch-heading h2 { margin: 0; }
+.rematch-panel--incoming .rematch-heading { margin-bottom: 8px; }
+.rematch-panel--incoming h2 { font-size: 1.25rem; }
+.rematch-panel--incoming .rematch-heading + p { margin: 0; }
+.rematch-panel .result-actions { gap: 8px; }
+.rematch-panel .result-actions > .button { width: auto; padding-inline: 16px; }
 .rematch-cue { padding: 6px 12px; border: 1px solid var(--color-muted); border-radius: 999px; color: var(--color-muted); font-size: .875rem; font-weight: 700; }
 .rematch-cue--incoming { border-color: var(--color-accent); color: var(--color-accent); background: var(--color-surface); }
 .rematch-panel--settled { border-left: 4px solid var(--color-accent); }
@@ -484,6 +497,8 @@ summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
 .rematch-panel .button { white-space: normal; text-align: center; }
 .rematch-deadline { margin: 16px 0; padding: 12px 16px; border-radius: 12px; background: var(--color-surface); border-left: 4px solid var(--color-accent); }
 .rematch-deadline [role="timer"] { margin: 0; font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.rematch-panel--incoming .rematch-deadline { margin: 8px 0; padding: 6px 12px; }
+.rematch-panel--incoming .rematch-deadline [role="timer"] { font-size: 1rem; }
 .rematch-deadline--elapsed { border-left-color: var(--color-muted); }
 .rematch-deadline--soon { border-left-color: #e9b96e; }
 .rematch-deadline-warning { margin: 8px 0 0; color: #e9b96e; font-weight: 700; line-height: 1.6; }

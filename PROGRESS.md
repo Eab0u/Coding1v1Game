@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Incoming rematch visibility
+- Moved the rematch panel directly below the outcome and compacted the phone layout. The incoming prompt, countdown, Accept and Decline fit in the first viewport at 375 × 667 and 1280 × 800. New match remains the primary action in the idle outcome banner.
+- Polling preserves focus on existing controls. If a new invitation replaces the focused Rematch button, focus moves to the invitation summary and the next Tab reaches Accept. Expiry replaces the incoming prompt with deadline guidance, and server settlement removes the response controls.
+- Vitest passed all 1,983 tests across 116 files. The new coverage uses mocked polling and Chromium layout and keyboard checks on the rendered results. Lint and typecheck passed.
+- Next, restore isolated Judge0 access and resume validation with problems 1–20. Live rematch smoke testing remains pending.
+
 ### 2026-12-02 - Periodic correctness and UI/UX review
 - Reviewed the last 20 commits against the design goals, focusing on the results banner, player comparison, rematch flow and leaderboard. Checked shared spacing and color tokens, reduced-motion rules, loading and error recovery, and Chromium layout coverage for phones and desktop.
 - Fixed fractional MMR changes on results. Moving from 800.49 to 800.51 previously showed +1 there and 0 in profile history. Results now round the saved difference once. Regression cases cover gains and losses both across and within a displayed MMR boundary.
