@@ -13,6 +13,7 @@ export async function loadLeaderboard(db: Pick<Pool, "query">, period: Leaderboa
       FROM rating_history h JOIN matches m ON m.id=h.match_id
       WHERE m.status='completed' AND m.completed_at >= date_trunc('week', now() AT TIME ZONE 'UTC') AT TIME ZONE 'UTC'
         AND m.completed_at <= now()
+        AND h.user_id IN (m.player_one_id, m.player_two_id)
       GROUP BY h.user_id
     )
     SELECT u.username, u.rating, g.score,

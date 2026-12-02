@@ -36,6 +36,8 @@ it("ranks public ratings with shared ranks, stable ties and a top-100 bound", as
       await db.query(`INSERT INTO rating_history (user_id,match_id,rating_before,rating_after)
         SELECT id,$1,800,800+$2 FROM users WHERE username='Ada'`, [match.rows[0].id,gain]);
     }
+    await db.exec(`INSERT INTO rating_history (user_id,match_id,rating_before,rating_after)
+      SELECT u.id,m.id,800,950 FROM users u, matches m WHERE u.username='Zed' AND m.status='completed'`);
     expect(await loadLeaderboard(db as unknown as Pool, "weekly")).toEqual([{username:"Ada",rating:1000.4,score:7,rank:1}]);
     await db.exec(await readFile(new URL("../db/migrations/003_friends.sql", import.meta.url), "utf8"));
     const bob = (await db.query<{id:string}>("SELECT id FROM users WHERE username='Bob'")).rows[0].id;

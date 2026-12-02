@@ -40,6 +40,13 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Periodic correctness and UI review
+- Reviewed the recent home, profile, leaderboard and recovery changes against the design goals, including action order, responsive layout, chart legibility, loading feedback and reduced-motion styling.
+- Aligned the profile rating scale labels with their gridlines. Chromium now measures all three label positions at 320, 375 and 1280 pixels.
+- Restricted weekly rating gains to duel participants and added a database regression with a nonparticipant's rating-history row.
+- Added a follow-up in GOAL.md for a Monday rollover between the standings query and the date-label render.
+- All 2,102 tests across 117 files passed, along with lint and typecheck. Browser checks used rendered fixtures.
+
 ### 2026-12-02 - Public profile rating chart placement
 - Retried launch and expansion validation. The configured isolated Judge0 service was unavailable, and both batches stopped on their first draft with zero results. Both catalog milestones remain open.
 - Moved the public profile rating chart ahead of refresh and tier guidance. The recent-duels shortcut remains first, and the chart's history-window explanation follows the plot and remains available to screen readers.

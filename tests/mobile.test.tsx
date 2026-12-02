@@ -1131,6 +1131,13 @@ it('keeps rating scales, timeline and history data usable at phone and desktop w
         expect(bounds.x).toBeGreaterThanOrEqual(0);
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
       }
+      const labels = page.locator('.rating-axis span');
+      const gridlines = page.locator('.rating-grid');
+      for (let index = 0; index < 3; index++) {
+        const label = (await labels.nth(index).boundingBox())!;
+        const line = (await gridlines.nth(index).boundingBox())!;
+        expect(Math.abs(label.y + label.height / 2 - line.y)).toBeLessThan(1);
+      }
       const trend = page.locator('.profile-rating-change');
       expect(await trend.evaluate(el => getComputedStyle(el).display)).toBe('flex');
       expect(await trend.evaluate(el => getComputedStyle(el).animationName)).toBe('none');

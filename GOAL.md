@@ -79,6 +79,8 @@ Never decide the project is finished. When the backlog is empty, look for more t
 Before adding a new backlog item, check that it isn't a narrow variation of something already checked off (the backlog below already has deep coverage of keyboard/accessibility/edge-case behavior in the editor, forms, and live-match UI — don't keep mining that vein for diminishing returns). Prefer, in order: (1) finishing core functionality that's still incomplete (the problem catalog below 60), (2) the UI/UX quality bar above (making existing screens look and feel better), (3) genuinely new features, before (4) another narrow edge-case ticket in an area the backlog shows is already saturated.
 
 ## Backlog (check off as done)
+
+- [ ] Use one snapshot time for weekly standings and their UTC date label. The database filters matches using its clock, while the page computes the displayed week after the query returns. A request spanning Monday midnight can label the previous week's scores with the new week. Cover populated and empty results in both player scopes with a test that crosses the boundary between query and render.
 - [x] Bring the public profile rating chart ahead of refresh and tier guidance. Keep the recent-duels shortcut first and verify chart layout and keyboard order on phones and desktop.
 - [x] Show all-time personal-best MMR alongside current rating on public profiles. Fit both stats into the first phone and desktop viewport and show the best only after a completed rated duel.
 - [x] Make the guest home duel preview show an example shared Python starter and two separate solutions. Keep sign-in to play prominent and verify the layout on phones and desktop.
