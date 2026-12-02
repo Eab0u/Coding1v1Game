@@ -9,6 +9,11 @@ vi.mock("next/dynamic", () => ({ default: () => function MockEditor({ value, onC
 import { SolutionEditor } from "../src/components/solution-editor";
 beforeEach(() => localStorage.clear());
 afterEach(() => { editor.fails = false; vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(); });
+function openEditorSettings() {
+  for (const summary of screen.getAllByText("Editor settings and tools")) {
+    if (!(summary.parentElement as HTMLDetailsElement).open) fireEvent.click(summary);
+  }
+}
 function Harness({ readOnly = false }: { readOnly?: boolean }) {
   const [value, setValue] = useState("def solve():\n    pass");
   return <SolutionEditor value={value} onChange={setValue} readOnly={readOnly} starter={"def solve():\n    pass"}/>;
@@ -130,6 +135,7 @@ it("prevents overlapping copies and explains completed copies of earlier drafts"
 it.each([false, true])("requires confirmation to reset in plain mode %s and supports cancellation", plain => {
   render(<Harness/>);
   if (plain) fireEvent.click(screen.getByRole("button", { name: "Use plain text editor" }));
+  openEditorSettings();
   const reset = screen.getByRole("button", { name: "Reset to starter code" });
   expect(reset).toHaveAttribute("aria-disabled", "true");
   fireEvent.change(screen.getByLabelText("Python solution"), { target: { value: "my draft" } });
@@ -157,6 +163,7 @@ it.each([false, true])("moves reset confirmation focus safely and restores it on
   render(<Harness/>);
   if (plain) fireEvent.click(screen.getByRole("button", { name: "Use plain text editor" }));
   fireEvent.change(screen.getByLabelText("Python solution"), { target: { value: "valuable draft" } });
+  openEditorSettings();
   const reset = screen.getByRole("button", { name: "Reset to starter code" });
   reset.focus();
   fireEvent.click(reset);
@@ -509,6 +516,7 @@ it.each([false, true])("expires download errors after external draft replacement
 
 it.each([false, true])("describes reset consequences on the focused action and preserves the description across preferences (plain=%s)", plain => {
   render(<SolutionEditor value="edited" onChange={vi.fn()} readOnly={false} starter="pass"/>);
+  openEditorSettings();
   if (plain) fireEvent.click(screen.getByRole("button", { name: "Use plain text editor" }));
   fireEvent.click(screen.getByRole("button", { name: "Reset to starter code" }));
   const group = screen.getByRole("group", { name: "Confirm solution reset" });
@@ -807,6 +815,7 @@ it.each([false, true])("explains unavailable starter reset and preserves focus t
   const change = vi.fn();
   const view = render(<SolutionEditor value="starter" starter="starter" readOnly={false} onChange={change}/>);
   if (plain) fireEvent.click(screen.getByRole("button", { name: "Use plain text editor" }));
+  openEditorSettings();
   const reset = screen.getByRole("button", { name: "Reset to starter code" });
   reset.focus();
   expect(reset).not.toBeDisabled();
@@ -853,6 +862,7 @@ it.each([false, true])("cancels reset with Escape anywhere in its owning editor 
   const first = within(groups[0]);
   const second = within(groups[1]);
   if (plain) fireEvent.click(first.getByRole("button", { name: "Use plain text editor" }));
+  openEditorSettings();
   const reset = first.getByRole("button", { name: "Reset to starter code" });
   fireEvent.click(reset);
   fireEvent.click(second.getByRole("button", { name: "Reset to starter code" }));
@@ -885,6 +895,7 @@ it.each([false, true])("exposes stable owned reset confirmation state across can
   const props = { value: "draft", starter: "pass", readOnly: false, onChange: change };
   const view = render(<SolutionEditor {...props}/>);
   if (plain) fireEvent.click(screen.getByRole("button", { name: "Use plain text editor" }));
+  openEditorSettings();
   const reset = screen.getByRole("button", { name: "Reset to starter code" });
   expect(reset).toHaveAttribute("aria-expanded", "false");
   expect(reset).not.toHaveAttribute("aria-controls");
@@ -1158,6 +1169,7 @@ it.each([false, true])("explains text-size boundaries and recovery with isolated
 it.each([false, true])("shows the preferred editor mode while preserving switch focus and code (readOnly %s)", readOnly => {
   const change = vi.fn();
   render(<SolutionEditor value="private draft" onChange={change} readOnly={readOnly}/>);
+  openEditorSettings();
   const toggle = screen.getByRole("button", { name: "Use plain text editor" });
   toggle.focus();
   for (const plain of [true, false, true, false]) {
@@ -1211,6 +1223,7 @@ it.each([false, true])("keeps isolated visible download help through mode and re
   const change = vi.fn();
   const content = (readOnly: boolean) => <><SolutionEditor value="private draft" onChange={change} readOnly={readOnly}/><SolutionEditor value="other draft" onChange={vi.fn()} readOnly/></>;
   const view = render(content(false));
+  openEditorSettings();
   const buttons = screen.getAllByRole("button", { name: "Download solution (.py)" });
   const ids = buttons.map(button => button.getAttribute("aria-describedby")!);
   expect(ids[0]).not.toBe(ids[1]);
@@ -1241,6 +1254,7 @@ it.each([false, true])("keeps copy help isolated and restores it after draft cha
   vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockRejectedValueOnce(new Error("Denied")).mockResolvedValue(undefined) } });
   const content = (readOnly: boolean, value = "private draft") => <><SolutionEditor value={value} onChange={vi.fn()} readOnly={readOnly}/><SolutionEditor value="other draft" onChange={vi.fn()} readOnly/></>;
   const view = render(content(false));
+  openEditorSettings();
   const buttons = screen.getAllByRole("button", { name: "Copy solution" });
   const ids = buttons.map(button => button.getAttribute("aria-describedby")!);
   expect(ids[0]).not.toBe(ids[1]);
@@ -1321,6 +1335,7 @@ it("combines mode help with storage recovery guidance until saving succeeds", ()
   const change = vi.fn();
   const content = (readOnly: boolean) => <SolutionEditor value="final draft" starter="starter" onChange={change} readOnly={readOnly}/>;
   const view = render(content(false));
+  openEditorSettings();
   const reset = screen.getByRole("button", { name: "Reset to starter code" });
   for (const action of ["Keep my solution", "Replace with starter code"]) {
     fireEvent.click(reset);
@@ -1354,6 +1369,7 @@ it("does not steal focus from another editor when reset confirmation closes", ()
   copy.focus();
   view.rerender(content(true));
   expect(copy).toHaveFocus();
+  openEditorSettings();
   const reset = first.getByRole("button", { name: "Reset to starter code" });
   reset.focus();
   view.rerender(content(false));
@@ -1361,4 +1377,21 @@ it("does not steal focus from another editor when reset confirmation closes", ()
   expect(reset).toHaveFocus();
   expect(reset.getAttribute("aria-describedby")).not.toBe(second.getByRole("button", { name: "Reset to starter code" }).getAttribute("aria-describedby"));
   expect(change).not.toHaveBeenCalled();
+});
+
+it("keeps the reset confirmation and clipboard failure visible when settings close", async () => {
+  vi.stubGlobal("navigator", { clipboard: { writeText: vi.fn().mockRejectedValue(new Error("Denied")) } });
+  render(<SolutionEditor value="my draft" starter="starter" onChange={vi.fn()} readOnly={false}/>);
+  const settings = screen.getByText("Editor settings and tools");
+  fireEvent.click(settings);
+  fireEvent.click(screen.getByRole("button", { name: "Reset to starter code" }));
+  fireEvent.click(screen.getByRole("button", { name: "Copy solution" }));
+  fireEvent.click(settings);
+
+  expect(settings.parentElement).not.toHaveAttribute("open");
+  expect(screen.getByRole("group", { name: "Confirm solution reset" })).toBeVisible();
+  expect(await screen.findByRole("alert")).toBeVisible();
+  fireEvent.keyDown(screen.getByRole("button", { name: "Keep my solution" }), { key: "Escape" });
+  expect(settings).toHaveFocus();
+  expect(screen.getByLabelText("Python solution")).toHaveValue("my draft");
 });

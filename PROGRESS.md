@@ -39,6 +39,12 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20 to enable pairing. Then validate drafts 21–37 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-01 - Compact arena editor
+- Placed Submit directly after the code field and kept validation, submission status, storage warnings, export feedback and reset confirmation visible.
+- Grouped display preferences, editor mode, export and starter reset controls under Editor settings and tools. Added keyboard disclosures for mode-specific help and draft and submission shortcuts.
+- Chromium checks passed at 320px and 1280px in both layouts, covering the Tab path to Submit, keyboard disclosure activation, control guidance and horizontal overflow. The advanced layout used a Monaco stand-in. Component coverage verifies that feedback stays visible and Escape restores focus when settings are closed.
+- All 1,908 tests across 93 files passed. Lint and typecheck passed. Isolated Judge0 access remains the blocker for validating the initial catalog.
+
 ### 2026-12-01 - Periodic quality and UI/UX review
 - Reviewed the design goals, last 20 commits and recent catalog work. Inspected public example rendering, the arena editor and submission layout, shared button styles, and loading and recovery states.
 - Fixed missing hover and pressed feedback on button-styled navigation links. The shared selector used :enabled, which excludes anchors. Chromium regression tests exercise both recovery actions at 320px and 1280px with reduced motion and check for horizontal overflow.

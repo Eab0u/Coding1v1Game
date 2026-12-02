@@ -15,8 +15,8 @@ class EditorBoundary extends Component<{ children: ReactNode; fallback: ReactNod
   render() { return this.state.failed ? this.props.fallback : this.props.children; }
 }
 
-export function SolutionEditor({ value, onChange, readOnly, starter }: {
-  value: string; onChange: (value: string) => void; readOnly: boolean; starter?: string;
+export function SolutionEditor({ value, onChange, readOnly, starter, submission }: {
+  value: string; onChange: (value: string) => void; readOnly: boolean; starter?: string; submission?: ReactNode;
 }) {
   const { preferences: { plain, wordWrap, fontSize }, setPreferences, unavailable, retrySaving } = useEditorPreferences();
   const setPlain = (update: (value: boolean) => boolean) => setPreferences(current => ({ ...current, plain: update(current.plain) }));
@@ -69,10 +69,15 @@ export function SolutionEditor({ value, onChange, readOnly, starter }: {
   const hasCopyResult = copyResult?.revision === draftVersion.revision;
   const hasDownloadResult = downloadResult?.revision === draftVersion.revision;
   const resetButton = useRef<HTMLButtonElement>(null);
+  const settingsSummary = useRef<HTMLElement>(null);
+  const settings = useRef<HTMLDetailsElement>(null);
+  function restoreResetFocus() {
+    (settings.current?.open ? resetButton.current : settingsSummary.current)?.focus();
+  }
   const editorGroup = useRef<HTMLDivElement>(null);
   function cancelReset() {
     setResetRequest(null);
-    resetButton.current?.focus();
+    restoreResetFocus();
   }
   const canReset = !readOnly && starter !== undefined && value !== starter;
   const confirmReset = resetRequest !== null && canReset && resetRequest.value === value && resetRequest.starter === starter;
@@ -80,7 +85,7 @@ export function SolutionEditor({ value, onChange, readOnly, starter }: {
   useLayoutEffect(() => {
     if (!confirmReset && resetPanelFocused.current) {
       resetPanelFocused.current = false;
-      resetButton.current?.focus();
+      restoreResetFocus();
     }
   }, [confirmReset]);
   // Invalidate the request permanently, even if the previous draft later returns.
@@ -125,7 +130,7 @@ export function SolutionEditor({ value, onChange, readOnly, starter }: {
       }
     }
   }
-  const textEditor = <PlainPythonEditor value={value} onChange={onChange} readOnly={readOnly} fontSize={fontSize} wordWrap={wordWrap}/>;
+  const textEditor = <PlainPythonEditor value={value} onChange={onChange} readOnly={readOnly} fontSize={fontSize} wordWrap={wordWrap} compact={submission !== undefined}/>;
   return <div ref={editorGroup} className="solution-editor" role="group" aria-label="Solution editor" tabIndex={-1} onKeyDownCapture={event => {
     if (!confirmReset || event.key !== "Escape" || event.nativeEvent.isComposing || event.nativeEvent.keyCode === 229) return;
     event.preventDefault();
@@ -137,28 +142,32 @@ export function SolutionEditor({ value, onChange, readOnly, starter }: {
       const focused = document.activeElement === event.currentTarget;
       if (retrySaving() && focused) editorGroup.current?.focus();
     }}>Retry saving preferences</button></div>}
-    <div className="solution-editor-actions" role="group" aria-label="Solution text size">
-      <button type="button" className="button button--secondary" aria-describedby={textSizeDescription} aria-label="Decrease solution text size" aria-disabled={fontSize <= 12} onClick={() => { if (fontSize > 12) setFontSize(size => Math.max(12, size - 1)); }}>A-</button>
-      <span aria-live="polite" aria-atomic="true">{fontSize}px</span>
-      <button type="button" className="button button--secondary" aria-describedby={textSizeDescription} aria-label="Increase solution text size" aria-disabled={fontSize >= 24} onClick={() => { if (fontSize < 24) setFontSize(size => Math.min(24, size + 1)); }}>A+</button>
-      <button type="button" className="button button--secondary" aria-describedby={textSizeDescription} aria-disabled={fontSize === 15} onClick={() => { if (fontSize !== 15) setFontSize(15); }}>Reset text size</button>
-    </div>
-    <p id={textSizeGuidanceId} className="solution-text-size-guide">Text size: 12 to 24px. {fontSize === 12 ? "Minimum size reached. Increase text size for larger code." : fontSize === 24 ? "Maximum size reached. Decrease text size for smaller code." : "Adjust the code size to read comfortably."} {fontSize === 15 ? "Default 15px size is already selected. Reset becomes available after changing the text size." : "Reset text size restores the default 15px size."} Text size changes only the display; your code stays unchanged, including after the match ends.</p>
-    <div className="solution-editor-actions"><button type="button" className="button button--secondary solution-wrap-toggle" aria-label="Wrap long lines" aria-describedby={[wrapGuidanceId, preferenceDescription].filter(Boolean).join(" ")} aria-pressed={wordWrap} onClick={() => setWordWrap(current => !current)}>Wrap long lines <span className="solution-wrap-state" aria-hidden="true">{wordWrap ? "On" : "Off"}</span></button></div>
-    <p id={wrapGuidanceId} className="solution-wrap-guide">{wordWrap ? "Long lines wrap to fit the editor." : "Long lines stay on one visual line. Scroll horizontally to read them, or turn wrapping on."} Wrapping changes only the display; your code and indentation stay unchanged.</p>
     {plain ? textEditor : <EditorBoundary key={editorAttempt} fallback={<><p id={recoveryGuidanceId} className="solution-editor-recovery" role="status" aria-atomic="true">Advanced editor unavailable. Continue in plain text; your code is preserved. Retry loads the advanced editor again using your current solution and preferences.</p>{textEditor}<div className="solution-editor-actions"><button type="button" className="button button--secondary" aria-describedby={recoveryGuidanceId} onClick={() => { editorGroup.current?.focus(); setEditorAttempt(attempt => attempt + 1); }}>Retry advanced editor</button></div></>}>
-      <PythonEditor value={value} onChange={onChange} readOnly={readOnly} fontSize={fontSize} wordWrap={wordWrap}/>
+      <PythonEditor value={value} onChange={onChange} readOnly={readOnly} fontSize={fontSize} wordWrap={wordWrap} compact={submission !== undefined}/>
     </EditorBoundary>}
-    <div className="solution-editor-actions"><button type="button" className="button button--secondary solution-mode-toggle" aria-label={plain ? "Use advanced editor" : "Use plain text editor"} aria-describedby={[modeGuidanceId, preferenceDescription].filter(Boolean).join(" ")} aria-pressed={plain} onClick={() => setPlain(current => !current)}>
-      {plain ? "Use advanced editor" : "Use plain text editor"} <span className="solution-mode-state" aria-hidden="true">{plain ? "Plain preferred" : "Advanced preferred"}</span>
-    </button>
-    <button type="button" className="button button--secondary" aria-describedby={hasDownloadResult ? downloadGuidanceId : downloadHelpId} onClick={downloadSolution}>Download solution (.py)</button>
-    <button type="button" className="button button--secondary" aria-disabled={copyPending} aria-busy={copyPending} aria-describedby={copyPending ? copyGuidanceId : hasCopyResult ? copyResultId : copyHelpId} onClick={copySolution}>{copyPending ? "Copying solution…" : "Copy solution"}</button>
-    {starter !== undefined && <button ref={resetButton} aria-expanded={confirmReset} aria-controls={confirmReset ? resetConfirmationId : undefined} type="button" className="button button--secondary" aria-disabled={!canReset} aria-describedby={!canReset ? resetAvailabilityId : undefined} onClick={() => { if (canReset) setResetRequest({ value, starter }); }}>Reset to starter code</button>}</div>
-    <p id={modeGuidanceId} className="solution-mode-guide">Advanced mode offers Python syntax highlighting and code suggestions. Plain text offers a simpler editor with visible indentation controls. Switching keeps your current draft, text size and wrapping settings without submitting code. You can switch after the match ends to read or copy your solution.</p>
-    <p id={downloadHelpId} className="solution-download-guide">Download saves your current draft as solution.py without submitting it. Check your browser downloads if no save prompt appears. You can also download after the match ends.</p>
-    <p id={copyHelpId} className="solution-copy-guide">Copy captures your current draft without submitting it and replaces the text on your clipboard. Your browser may ask for clipboard permission. If copying is unavailable, download your solution or select and copy the code manually. You can also copy after the match ends.</p>
-    {starter !== undefined && !canReset && <p id={resetAvailabilityId} className="solution-reset-notice">{readOnly ? "Your solution is read-only. Starter replacement is unavailable; you can still copy or download your code." : "Your solution already matches the starter code. Reset becomes available after you edit it."}</p>}
+    {submission}
+    <details ref={settings} className="editor-keyboard-guide solution-editor-settings">
+      <summary ref={settingsSummary}>Editor settings and tools</summary>
+      <div className="solution-editor-actions" role="group" aria-label="Solution text size">
+        <button type="button" className="button button--secondary" aria-describedby={textSizeDescription} aria-label="Decrease solution text size" aria-disabled={fontSize <= 12} onClick={() => { if (fontSize > 12) setFontSize(size => Math.max(12, size - 1)); }}>A-</button>
+        <span aria-live="polite" aria-atomic="true">{fontSize}px</span>
+        <button type="button" className="button button--secondary" aria-describedby={textSizeDescription} aria-label="Increase solution text size" aria-disabled={fontSize >= 24} onClick={() => { if (fontSize < 24) setFontSize(size => Math.min(24, size + 1)); }}>A+</button>
+        <button type="button" className="button button--secondary" aria-describedby={textSizeDescription} aria-disabled={fontSize === 15} onClick={() => { if (fontSize !== 15) setFontSize(15); }}>Reset text size</button>
+      </div>
+      <p id={textSizeGuidanceId} className="solution-text-size-guide">Text size: 12 to 24px. {fontSize === 12 ? "Minimum size reached. Increase text size for larger code." : fontSize === 24 ? "Maximum size reached. Decrease text size for smaller code." : "Adjust the code size to read comfortably."} {fontSize === 15 ? "Default 15px size is already selected. Reset becomes available after changing the text size." : "Reset text size restores the default 15px size."} Text size changes only the display; your code stays unchanged, including after the match ends.</p>
+      <div className="solution-editor-actions"><button type="button" className="button button--secondary solution-wrap-toggle" aria-label="Wrap long lines" aria-describedby={[wrapGuidanceId, preferenceDescription].filter(Boolean).join(" ")} aria-pressed={wordWrap} onClick={() => setWordWrap(current => !current)}>Wrap long lines <span className="solution-wrap-state" aria-hidden="true">{wordWrap ? "On" : "Off"}</span></button></div>
+      <p id={wrapGuidanceId} className="solution-wrap-guide">{wordWrap ? "Long lines wrap to fit the editor." : "Long lines stay on one visual line. Scroll horizontally to read them, or turn wrapping on."} Wrapping changes only the display; your code and indentation stay unchanged.</p>
+      <div className="solution-editor-actions"><button type="button" className="button button--secondary solution-mode-toggle" aria-label={plain ? "Use advanced editor" : "Use plain text editor"} aria-describedby={[modeGuidanceId, preferenceDescription].filter(Boolean).join(" ")} aria-pressed={plain} onClick={() => setPlain(current => !current)}>
+        {plain ? "Use advanced editor" : "Use plain text editor"} <span className="solution-mode-state" aria-hidden="true">{plain ? "Plain preferred" : "Advanced preferred"}</span>
+      </button>
+      <button type="button" className="button button--secondary" aria-describedby={hasDownloadResult ? downloadGuidanceId : downloadHelpId} onClick={downloadSolution}>Download solution (.py)</button>
+      <button type="button" className="button button--secondary" aria-disabled={copyPending} aria-busy={copyPending} aria-describedby={copyPending ? copyGuidanceId : hasCopyResult ? copyResultId : copyHelpId} onClick={copySolution}>{copyPending ? "Copying solution…" : "Copy solution"}</button>
+      {starter !== undefined && <button ref={resetButton} aria-expanded={confirmReset} aria-controls={confirmReset ? resetConfirmationId : undefined} type="button" className="button button--secondary" aria-disabled={!canReset} aria-describedby={!canReset ? resetAvailabilityId : undefined} onClick={() => { if (canReset) setResetRequest({ value, starter }); }}>Reset to starter code</button>}</div>
+      <p id={modeGuidanceId} className="solution-mode-guide">Advanced mode offers Python syntax highlighting and code suggestions. Plain text offers a simpler editor with visible indentation controls. Switching keeps your current draft, text size and wrapping settings without submitting code. You can switch after the match ends to read or copy your solution.</p>
+      <p id={downloadHelpId} className="solution-download-guide">Download saves your current draft as solution.py without submitting it. Check your browser downloads if no save prompt appears. You can also download after the match ends.</p>
+      <p id={copyHelpId} className="solution-copy-guide">Copy captures your current draft without submitting it and replaces the text on your clipboard. Your browser may ask for clipboard permission. If copying is unavailable, download your solution or select and copy the code manually. You can also copy after the match ends.</p>
+      {starter !== undefined && !canReset && <p id={resetAvailabilityId} className="solution-reset-notice">{readOnly ? "Your solution is read-only. Starter replacement is unavailable; you can still copy or download your code." : "Your solution already matches the starter code. Reset becomes available after you edit it."}</p>}
+    </details>
     {confirmReset && canReset && <div onFocusCapture={() => { resetPanelFocused.current = true; }} onBlurCapture={event => { resetPanelFocused.current = event.currentTarget.contains(event.relatedTarget); }} id={resetConfirmationId} className="card solution-reset-confirmation" role="group" aria-label="Confirm solution reset" aria-describedby={resetGuidanceId}>
       <h3>Replace your solution?</h3>
       <p id={resetGuidanceId}>Replace your current solution with the starter code? Editing your solution dismisses this confirmation. Press Escape anywhere in this editor to keep your solution. Download your solution first if you want to keep it.</p>
