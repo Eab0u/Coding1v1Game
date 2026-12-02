@@ -127,6 +127,14 @@ code { font-family: var(--font-mono); }
 .home-guest-account p { margin: 0; }
 .home-guest-account .button { min-height: 44px; text-align: center; }
 .dashboard-grid small, .dashboard-grid p { color: var(--color-muted); }
+.daily-empty {
+  padding: clamp(var(--space-3), 4vw, var(--space-6));
+  border: 1px dashed var(--color-border);
+  border-radius: var(--radius-sm);
+  background: var(--color-bg);
+}
+.daily-empty h2 { font-size: 1.25rem; margin: 0 0 var(--space-2); }
+.daily-empty p { margin: 0; max-width: 38ch; }
 .dashboard-grid code { overflow-wrap: anywhere; }
 .recent-duels { display: grid; gap: var(--space-2); list-style: none; padding: 0; margin: 0; }
 .recent-duels li {

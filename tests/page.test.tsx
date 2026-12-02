@@ -42,9 +42,25 @@ it("offers guests a sign-in path and truthful empty states", async () => {
   expect(dashboard.getByText(/track your rating and win streak, and revisit completed matches/)).toBeVisible();
   expect(dashboard.getByRole("link", { name: "Sign in or create an account" })).toHaveAttribute("href", "/account");
   expect(dashboard.queryByRole("heading", { name: "Recent duels" })).not.toBeInTheDocument();
-  expect(screen.getByText(/validated catalog/)).toBeVisible();
   expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#main");
   expect(screen.queryByRole("link", { name: "Friends" })).not.toBeInTheDocument();
+});
+it.each([false, true])("shows the empty daily challenge for signedIn=%s until a problem is available", async signedIn => {
+  if (signedIn) mocks.current.mockResolvedValue({ id: "one", username: "Ada", rating: 800 });
+  const view = render(await Home());
+  const empty = screen.getByRole("region", { name: "No daily challenge yet" });
+  expect(within(empty).getByText(/first validated problems are published/)).toBeVisible();
+  expect(within(empty).queryByRole("link")).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Jump to daily challenge" })).not.toBeInTheDocument();
+
+  mocks.load.mockResolvedValue({
+    streak: 0, recent: [],
+    daily: { title: "Signal", statement: "Find a signal", difficulty: "easy", function_signature: "def signal(a):" },
+  });
+  view.rerender(await Home());
+  expect(screen.queryByRole("region", { name: "No daily challenge yet" })).not.toBeInTheDocument();
+  expect(screen.getByRole("heading", { name: "Signal" })).toBeVisible();
+  expect(screen.getByRole("link", { name: "Jump to daily challenge" })).toHaveAttribute("href", "#home-daily-challenge-title");
 });
 it("shows real account stats, daily challenge and completed results", async () => {
   mocks.current.mockResolvedValue({ id: "one", username: "Ada", rating: 912.3 });
@@ -91,7 +107,7 @@ it("hides invented empty stats after a dashboard failure and recovers on a fresh
   expect(screen.getByRole("link", { name: "Friends" })).toHaveAttribute("href", "/friends");
   expect(screen.queryByText(/0 consecutive wins/)).not.toBeInTheDocument();
   expect(screen.queryByText(/Your first duel/)).not.toBeInTheDocument();
-  expect(screen.queryByText(/fresh challenge is on its way/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("region", { name: "No daily challenge yet" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Play a duel" })).not.toBeInTheDocument();
   expect(screen.queryByText(/private database/)).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "View leaderboard" })).toHaveAttribute("href", "/leaderboard");

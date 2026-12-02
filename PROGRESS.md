@@ -39,6 +39,13 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–60. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Daily challenge empty state
+- Retried sandbox validation for Relay Balance Window and Relay Stable Captures. Both commands failed to reach Judge0, and Docker listed only the stopped Postgres container. Both catalog milestones remain open.
+- Replaced the daily challenge placeholder with a compact inset panel explaining that daily challenges begin when the first validated problems are published.
+- Added rendering tests for guests and signed-in players covering the transition from the empty panel to a published preview. Chromium verified the empty panel at 320 and 1280 pixels for both audiences.
+- All 2,065 tests across 116 files passed. TypeScript and lint for the changed TypeScript files passed.
+- Next, restore isolated Judge0 access and validate problems 1-20.
+
 ### 2026-12-02 - Home header
 - Retried Relay Balance Window and Relay Stable Captures. The configured Judge0 endpoint refused TCP connections, and Docker had no Judge0 container. Both catalog validation milestones remain open.
 - Grouped home destinations in a named navigation landmark beside the brand on desktop and below it on phones. The account link has a distinct surface and border. The header retains the existing destinations for guests and signed-in players.
