@@ -21,6 +21,19 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Interval Minima
+
+Sum the lowest readings of all nonempty contiguous intervals. The reference
+groups suffixes by their current minimum, using an increasing stack and a
+running sum. Each group is pushed and popped at most once, giving O(n) time
+and O(n) space. The quadratic baseline visits every interval and maintains
+its minimum as the right endpoint moves.
+
+Two 100,000-reading benchmarks exercise duplicate negative minima and
+maximum stack depth with strictly increasing readings. Fixture tests compare
+the stack against direct enumeration on 2,000 seeded inputs. Isolated Judge0
+validation is pending.
+
 ### Relay Descending Triples
 
 Count strictly decreasing selections of three readings in chronological
