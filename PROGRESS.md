@@ -40,6 +40,11 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Empty recent duels dashboard
+- Retried launch and expansion validation. Both batches stopped at their first draft with zero validation results. Docker had no running Judge0 container. Both milestones remain open, and launch validation is next once the isolated sandbox is reachable.
+- Gave the signed-in Recent duels card a first-duel prompt and a Back to Play shortcut. The shortcut focuses the Ranked duels heading, with Play next in keyboard order. The profile history link stays available, and preview guidance appears when there are completed duels to show.
+- Added component coverage for empty and populated history and Chromium checks for keyboard navigation, touch target size and layout at 320, 375 and 1280 px. All 2,094 tests across 117 files passed. Lint and typecheck passed.
+
 ### 2026-12-02 - Periodic UI and correctness review
 - Reviewed the recent leaderboard badges and 404 layout, the standings query and empty states, and the loading and error screens against the design guidance. Shared places retain numeric labels, and the loading indicator respects reduced motion.
 - Both error boundaries placed three guidance panels ahead of the primary retry button. Moved the controls above those panels while keeping connection feedback first and each action associated with its guidance.

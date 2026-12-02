@@ -717,6 +717,15 @@ summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
 }
 
 .home-history-note { color: var(--text-muted, #bcb8b3); line-height: 1.6; }
+.home-history-empty {
+  background: var(--color-bg);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  padding: var(--space-4);
+}
+.home-history-empty h3 { margin-bottom: var(--space-2); }
+.home-history-empty p { color: var(--color-muted); margin-bottom: var(--space-3); }
+.home-history-empty a { text-decoration: none; }
 .home-history-link { margin-top: 16px; width: 100%; min-height: 44px; }
 
 .duel-date { display: block; margin-top: 4px; color: var(--color-muted); font-size: .8rem; line-height: 1.6; overflow-wrap: anywhere; }

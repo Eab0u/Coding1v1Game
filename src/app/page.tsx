@@ -37,8 +37,8 @@ export default async function Home() {
   const recentDuels = user && (
     <Card className="home-history">
       <h2 id="home-recent-duels-title" tabIndex={-1}>Recent duels</h2>
-      <p className="home-history-note">Your latest five completed duels. MMR changes are rounded; a displayed zero can include a small gain or loss. Your profile shows up to 20, plus your record and rating journey.</p>
-      {data.recent.length ? (
+      {data.recent.length ? (<>
+        <p className="home-history-note">Your latest five completed duels. MMR changes are rounded; a displayed zero can include a small gain or loss. Your profile shows up to 20, plus your record and rating journey.</p>
         <ul className="recent-duels" role="list">
           {data.recent.map(match => {
             const outcome = match.winner_id === user.id ? "WIN" : match.winner_id ? "LOSS" : "DRAW";
@@ -59,7 +59,13 @@ export default async function Home() {
             );
           })}
         </ul>
-      ) : <p>Your first duel starts your story. Completed matches will appear here.</p>}
+      </>) : (
+        <div className="home-history-empty">
+          <h3>No completed duels yet</h3>
+          <p>After your first completed ranked duel, you’ll find its result and rating change here.</p>
+          <a className="button button--secondary" href="#welcome">Back to Play</a>
+        </div>
+      )}
       <Link className="button button--secondary home-history-link" href={`/profile/${encodeURIComponent(user.username)}`}>View your duel history</Link>
     </Card>
   );
@@ -85,7 +91,7 @@ export default async function Home() {
         </Card> : <section className={user ? "hero hero--signed-in" : "hero"} aria-labelledby="welcome">
           <div>
             {!user && <p className="eyebrow">ONE PROBLEM. TWO PLAYERS.</p>}
-            <h1 id="welcome">{user ? "Ranked duels" : <>Your next rival<br />thinks in code.</>}</h1>
+            <h1 id="welcome" tabIndex={user ? -1 : undefined}>{user ? "Ranked duels" : <>Your next rival<br />thinks in code.</>}</h1>
             {!user && <p className="intro">Ranked Python duels. Solve the same algorithm problem, race the clock, and climb the ladder.</p>}
             <Play signedIn={!!user} />
             {!user && firstDuelGuide}

@@ -89,6 +89,21 @@ it("links each recent outcome to its own results and safely encodes destinations
   expect(screen.getByRole("link", { name: "B ob" })).toHaveAttribute("href", "/profile/B%20ob");
   expect(screen.getByRole("link", { name: "View results for Signals against Carol" })).toHaveAttribute("href", "/match/draw/results");
 });
+it("guides a signed-in player from empty history back to Play", async () => {
+  mocks.current.mockResolvedValue({ id: "one", username: "Ada", rating: 800 });
+  const view = render(await Home());
+  expect(screen.getByRole("heading", { name: "No completed duels yet" })).toBeVisible();
+  const play = screen.getByRole("link", { name: "Back to Play" });
+  expect(play).toHaveAttribute("href", "#welcome");
+  expect(screen.getByRole("heading", { name: "Ranked duels" })).toHaveAttribute("tabindex", "-1");
+  expect(screen.getByRole("link", { name: "View your duel history" })).toHaveAttribute("href", "/profile/Ada");
+  expect(screen.queryByText(/Your latest five completed duels/)).not.toBeInTheDocument();
+
+  mocks.load.mockResolvedValue({ daily: null, recent: [{ id: "duel", title: "Relay", opponent: "Bob" }], streak: 0 });
+  view.rerender(await Home());
+  expect(screen.queryByRole("link", { name: "Back to Play" })).not.toBeInTheDocument();
+  expect(screen.getByText(/Your latest five completed duels/)).toBeVisible();
+});
 it("contains database errors without exposing secrets", async () => {
   mocks.current.mockRejectedValue(new Error("secret"));
   render(await Home());
@@ -107,7 +122,7 @@ it("hides invented empty stats after a dashboard failure and recovers on a fresh
   expect(screen.getByRole("alert")).toHaveTextContent("Player dashboard unavailable");
   expect(screen.getByRole("link", { name: "Friends" })).toHaveAttribute("href", "/friends");
   expect(screen.queryByText(/0 consecutive wins/)).not.toBeInTheDocument();
-  expect(screen.queryByText(/Your first duel/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("heading", { name: "No completed duels yet" })).not.toBeInTheDocument();
   expect(screen.queryByRole("region", { name: "No daily challenge yet" })).not.toBeInTheDocument();
   expect(screen.queryByRole("button", { name: "Play a duel" })).not.toBeInTheDocument();
   expect(screen.queryByText(/private database/)).not.toBeInTheDocument();
@@ -235,11 +250,16 @@ it.each([false, true])("offers signed-in history navigation with recent matches=
   mocks.load.mockResolvedValue({ daily: null, streak: 0, recent: populated ? [{ id: "m", title: "Pairs", opponent: "Bob", winner_id: "one" }] : [] });
   render(await Home());
   expect(screen.getByRole("link", { name: "View your duel history" })).toHaveAttribute("href", "/profile/A%20da");
-  expect(screen.getByText(/Your latest five completed duels/)).toHaveTextContent("Your profile shows up to 20");
+  if (populated) {
+    expect(screen.getByText(/Your latest five completed duels/)).toHaveTextContent("Your profile shows up to 20");
+  } else {
+    expect(screen.getByRole("heading", { name: "No completed duels yet" })).toBeVisible();
+  }
 });
 it("omits personal history navigation for guests and unavailable dashboards", async () => {
   const view = render(await Home());
   expect(screen.queryByRole("link", { name: "View your duel history" })).not.toBeInTheDocument();
+  expect(screen.queryByRole("link", { name: "Back to Play" })).not.toBeInTheDocument();
   mocks.current.mockResolvedValue({ id: "one", username: "Ada", rating: 800 });
   mocks.load.mockRejectedValue(new Error("unavailable"));
   view.rerender(await Home());

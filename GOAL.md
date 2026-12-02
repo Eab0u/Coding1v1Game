@@ -79,6 +79,7 @@ Never decide the project is finished. When the backlog is empty, look for more t
 Before adding a new backlog item, check that it isn't a narrow variation of something already checked off (the backlog below already has deep coverage of keyboard/accessibility/edge-case behavior in the editor, forms, and live-match UI — don't keep mining that vein for diminishing returns). Prefer, in order: (1) finishing core functionality that's still incomplete (the problem catalog below 60), (2) the UI/UX quality bar above (making existing screens look and feel better), (3) genuinely new features, before (4) another narrow edge-case ticket in an area the backlog shows is already saturated.
 
 ## Backlog (check off as done)
+- [x] Polish the signed-in dashboard’s empty Recent duels card with a first-duel prompt and a shortcut back to Play. Keep profile history available and verify phone and desktop layout and keyboard navigation.
 - [x] Bring both 404 recovery links into the first viewport on phones and desktop. Keep the primary arena link ahead of standings in keyboard order and preserve live-match and connection guidance.
 - [x] Make the top three leaderboard places easier to scan with distinct rank badges. Preserve shared ranks, numeric labels and profile keyboard order on phone and desktop.
 - [x] Make the daily challenge statement the first action in a compact preview. Put the function signature, constraints and public examples in reading order within the disclosure. Verify keyboard access and layout on phones and desktop.
