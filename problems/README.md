@@ -21,6 +21,22 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Shared Channels
+
+`drafts/relay-shared-channels.json` asks for the maximum bitwise AND of two
+relays at distinct positions. The reference considers channels from the highest
+bit down. A candidate is feasible when at least two masks contain all its bits.
+Every higher bit outweighs the sum of all lower bits, so the reference keeps each
+feasible bit. This uses O(20n) time and O(1) extra space.
+
+The quadratic baseline compares every pair. The two 100,000-relay benchmarks
+use a rare highest-channel pair and repeated single-channel masks. Fixture
+tests check their answers and compare the greedy scan with pair enumeration on
+2,000 seeded logs. The Python implementations and proposed 1-second CPU and
+64-MiB limits still need isolated Judge0 validation.
+
+Validate with: npm run problems -- validate problems/drafts/relay-shared-channels.json
+
 ### Relay Single Peak
 
 Count contiguous captures whose maximum occurs exactly once. For each possible

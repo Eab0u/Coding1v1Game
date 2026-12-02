@@ -474,6 +474,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
   - [x] Author problem 56, Relay Charge Batches, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 57, Relay Pair Spread, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 58, Relay Single Peak, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 59, Relay Shared Channels, with Python solutions, seeded cases, full-size benchmarks and fixture tests
 - [x] Mobile layout polish
 - [x] Friend relationships and friends-only leaderboard filter
 
