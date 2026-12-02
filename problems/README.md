@@ -21,6 +21,19 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Mask Captures
+
+Count contiguous captures whose combined flags exactly match a target mask.
+The reference groups suffixes by their bitwise OR and tracks how many
+suffixes share each mask. Extending a suffix can only add bits, so there
+are at most 21 distinct masks per endpoint and the reference uses O(20n)
+time and O(20) auxiliary space. The baseline scans each start separately.
+
+Two 100,000-reading benchmarks cover zero masks and alternating flags.
+Both have counts beyond the signed 32-bit limit. Fixture tests compare
+the grouped suffix counts with exhaustive enumeration on 2,000 seeded
+inputs. Isolated Judge0 validation is pending.
+
 ### Relay Interval Minima
 
 Sum the lowest readings of all nonempty contiguous intervals. The reference
