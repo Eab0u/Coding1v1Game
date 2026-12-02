@@ -33,7 +33,13 @@ export default function GlobalError({ retry }: { error: Error & { digest?: strin
       button:hover { background: #98ca65; }
       .recovery-reload { background: #312e2b; color: #f5f3ef; }
       .recovery-reload:hover { background: #403b35; }
-      @media (max-width: 480px) { nav > * { width: 100%; } }
+      @media (max-width: 480px) {
+        .recovery-shell { padding-block: 20px; }
+        .recovery-brand { margin-bottom: 16px; }
+        nav { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+        nav a, button { padding-inline: 8px; }
+        nav button { grid-column: 1 / -1; }
+      }
     `}</style>
     <a className="recovery-skip" href="#global-recovery">Skip to page recovery</a>
     <div className="recovery-shell">
@@ -42,13 +48,13 @@ export default function GlobalError({ retry }: { error: Error & { digest?: strin
         <p className="recovery-label">PAGE INTERRUPTED</p>
         <h1>Get back in the game.</h1>
         <p role="alert">We could not load the site view. Try loading it again.</p>
-        <RecoveryConnectionStatus />
         <nav aria-label="Page recovery">
           <button type="button" aria-describedby={guidanceId} onClick={retry}>Try this page again</button>
           <button className="recovery-reload" type="button" onClick={() => window.location.reload()} aria-describedby={reloadGuidanceId}>Reload full page</button>
           <a href="/" aria-describedby={matchGuidanceId}>Back to arena</a>
           <a href="/leaderboard">Explore standings</a>
         </nav>
+        <RecoveryConnectionStatus />
         <p id={guidanceId} className="recovery-guidance">Retrying this view does not submit code or start a new duel. If you were playing, the match clock may still be running.</p>
         <p id={reloadGuidanceId} className="recovery-guidance">If retrying keeps failing, reload the full page. Unsaved changes may be lost; a live match clock continues.</p>
         <p id={matchGuidanceId} className="recovery-guidance">The live duel server clock continues while this page is unavailable. Return home and press Play to recover your existing match; availability depends on what the server confirms.</p>

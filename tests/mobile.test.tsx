@@ -100,23 +100,43 @@ it.each([320, 1280])('shows hover and press feedback on recovery links at %spx',
   } finally { await page.close(); }
 });
 
-it.each([320, 1280].flatMap(width => [false, true].map(root => ({ width, root }))))('colors offline and restored recovery guidance at $width px (root=$root)', async ({ width, root }) => {
-  const page = await browser.newPage({ viewport: { width, height: 600 } });
+it.each([320, 375, 1280].flatMap(width => [false, true].map(root => ({ width, root }))))('keeps all recovery actions visible with connection guidance at $width px (root=$root)', async ({ width, root }) => {
+  const height = width === 1280 ? 800 : 667;
+  const page = await browser.newPage({ viewport: { width, height } });
   try {
     const view = root ? <GlobalError error={new Error('private')} retry={() => {}} /> : <ErrorRecovery error={new Error('private')} retry={() => {}} />;
     await page.setContent(`${root ? '' : `<style>${readFileSync('src/app/globals.css', 'utf8')}</style>`}${renderToStaticMarkup(view)}`);
     const status = page.getByRole('status');
-    await status.evaluate(el => { el.innerHTML = '<p class="recovery-guidance"><strong>Browser offline.</strong> Reconnect before retrying.</p>'; });
+    await status.evaluate(el => { el.innerHTML = '<p class="recovery-guidance"><strong></strong> <span></span></p>'; });
     const notice = status.locator('p');
     const retry = page.getByRole('button', { name: 'Try this page again' });
+    const actions = [retry, page.getByRole('button', { name: 'Reload full page' }), page.getByRole('link', { name: 'Back to arena' }), page.getByRole('link', { name: 'Explore standings' })];
     await retry.focus();
     for (const state of ['offline', 'reconnected', 'offline']) {
-      await status.evaluate((el, state) => el.setAttribute('data-connection-state', state), state);
+      await status.evaluate((el, state) => {
+        el.setAttribute('data-connection-state', state);
+        const offline = state === 'offline';
+        el.querySelector('strong')!.textContent = offline ? 'Browser offline.' : 'Browser back online.';
+        el.querySelector('span')!.textContent = offline
+          ? 'Reconnect before trying this page again. A live duel server clock continues while you are offline.'
+          : 'Server availability is not yet confirmed. Try this page again when you are ready; reconnecting does not retry automatically.';
+      }, state);
       const expected = state === 'offline' ? 'rgb(255, 210, 138)' : 'rgb(164, 210, 117)';
       expect(await notice.locator('strong').evaluate(el => getComputedStyle(el).color)).toBe(expected);
       expect(await notice.evaluate(el => getComputedStyle(el).borderLeftColor)).toBe(state === 'offline' ? expected : 'rgb(129, 182, 76)');
       expect(await retry.evaluate(el => document.activeElement === el)).toBe(true);
+      expect(await page.evaluate(() => scrollY)).toBe(0);
+      for (const action of actions) {
+        const bounds = (await action.boundingBox())!;
+        expect(bounds.y).toBeGreaterThanOrEqual(0);
+        expect(bounds.height).toBeGreaterThanOrEqual(44);
+        expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
+      }
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    }
+    for (const action of actions.slice(1)) {
+      await page.keyboard.press('Tab');
+      expect(await action.evaluate(el => document.activeElement === el)).toBe(true);
     }
   } finally { await page.close(); }
 });

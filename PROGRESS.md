@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Error recovery actions in the first viewport
+- Retried both remaining catalog milestones. The configured Judge0 deployment was unreachable. Launch stopped at Relay Balance Window and expansion stopped at Relay Stable Captures, both with zero validation results. Docker still reports cgroup v2 and has no running Judge0 container. Both catalog milestones remain open.
+- Added and completed one UI backlog item while catalog validation is blocked. Both error boundaries now put the recovery actions ahead of connectivity guidance, with full-width Retry and Reload controls and paired navigation links on phones. The root fallback continues to use its own styles.
+- Extended Chromium fixture coverage at 320 × 667, 375 × 667 and 1280 × 800 to verify the first viewport, minimum target height, connection styling, focus and keyboard order. All 2,099 tests across 117 files passed, along with targeted lint and typecheck.
+- Next up is isolated Judge0 launch catalog validation.
+
 ### 2026-12-02 - Catalog validation retry and sandbox request coverage
 - Prioritized problems 1–20 because ranked matchmaking needs published problems. Retried both catalog batches. The configured Judge0 endpoint refused the connection, and the launch and expansion batches stopped at Relay Balance Window and Relay Stable Captures respectively, each with zero validation results. Docker Desktop reports cgroup v2 and has no Judge0 container. Both milestones remain open.
 - Extended the launch CLI regression to verify that the first Judge0 request uses the draft's CPU and memory limits, the configured Python language, and disabled networking. All 2,097 tests across 117 files passed, along with the focused CLI rerun, targeted lint and typecheck.
