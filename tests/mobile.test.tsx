@@ -1646,6 +1646,43 @@ it.each([320, 375, 1280])('keeps friend action recovery feedback readable at %sp
   } finally { await page.close(); }
 });
 
+it.each([
+  { width: 375, height: 667, signedIn: false },
+  { width: 375, height: 667, signedIn: true },
+  { width: 1280, height: 800, signedIn: false },
+  { width: 1280, height: 800, signedIn: true },
+])('returns to the primary home action at $width px with signedIn=$signedIn', async ({ width, height, signedIn }) => {
+  const page = await browser.newPage({ viewport: { width, height } });
+  const previousSignedIn = state.signedIn;
+  state.signedIn = signedIn;
+  try {
+    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Home())}`);
+    const footer = page.getByRole('contentinfo');
+    const shortcut = footer.getByRole('link', { name: signedIn ? 'Return to Play' : 'Return to sign in' });
+    const button = (await shortcut.boundingBox())!;
+    const container = (await footer.boundingBox())!;
+    expect(button.height).toBeGreaterThanOrEqual(44);
+    expect(button.x + button.width).toBeCloseTo(container.x + container.width);
+    if (width === 375) expect(button.width).toBeCloseTo(container.width);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
+
+    await page.locator('.scoring-guide summary').focus();
+    await page.keyboard.press('Tab');
+    expect(await shortcut.evaluate(el => document.activeElement === el)).toBe(true);
+    await page.keyboard.press('Enter');
+    await expect.poll(() => page.locator('#welcome').evaluate(el => document.activeElement === el)).toBe(true);
+    await page.keyboard.press('Tab');
+    const play = signedIn ? page.getByRole('button', { name: 'Play a duel' }) : page.getByRole('link', { name: 'Sign in to play' });
+    expect(await play.evaluate(el => document.activeElement === el)).toBe(true);
+    const action = (await play.boundingBox())!;
+    expect(action.y).toBeGreaterThanOrEqual(0);
+    expect(action.y + action.height).toBeLessThanOrEqual(height);
+  } finally {
+    state.signedIn = previousSignedIn;
+    await page.close();
+  }
+});
+
 it.each([320, 375, 1280])('keeps ordered scoring rows readable at %spx', async width => {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   try {

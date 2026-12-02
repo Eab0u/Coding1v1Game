@@ -80,6 +80,8 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
 
 ## Backlog (check off as done)
 
+- [x] Replace the home footer slogan with a shortcut back to the primary duel action. Give it a full-width touch target on phones and verify that keyboard activation returns to the welcome heading with Play or Sign in to play next in tab order. Hide the shortcut when the dashboard is unavailable.
+
 - [x] Show a grounded wait estimate during matchmaking. The queued view always says the estimate is unavailable. Derive a range from recent successful pairings in a comparable rating band, keep the existing fallback for sparse or stale observations, and distinguish estimated wait from elapsed time. Test both states on phone and desktop.
 
 - [x] Make problem difficulty easy to scan beside the title in the arena and daily challenge. Use consistent Easy, Medium and Hard badges with text and level bars. Verify long titles, phone and desktop layouts, and keyboard access to the problem.

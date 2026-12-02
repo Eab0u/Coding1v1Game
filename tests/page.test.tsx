@@ -34,6 +34,7 @@ it("keeps the recovery action instead of snapshot refresh when loading fails", a
   expect(screen.queryByRole("link", { name: "Refresh dashboard" })).not.toBeInTheDocument();
   expect(screen.queryByText(/reflect when this page loaded/)).not.toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Retry dashboard" })).toHaveAttribute("href", "/");
+  expect(screen.queryByRole("contentinfo")).not.toBeInTheDocument();
 });
 it("offers guests a sign-in path and truthful empty states", async () => {
   render(await Home());

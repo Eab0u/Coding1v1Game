@@ -40,6 +40,13 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Home footer shortcut
+
+- Retried launch and expansion validation. The isolated Judge0 endpoint was unreachable, so both batches stopped on their first draft with zero results. Both catalog milestones remain open.
+- Replaced the home footer slogan with a return link for guests and signed-in players. The link spans the footer on phones and moves focus to the welcome heading, with the primary action next in tab order. The recovery view omits the link.
+- All 2,137 tests across 119 files passed, including Chromium keyboard and layout checks at 375 × 667 and 1280 × 800. Lint and typecheck passed.
+- Next, restore isolated Judge0 access and validate the launch catalog.
+
 ### 2026-12-02 - Matchmaking wait estimates
 
 - The queue shows an estimated total wait separately from elapsed time and the widening rating range. It uses the middle of the observed waits, rounded outward to five-second increments, with at least five successful pairings involving players within 100 MMR in the last 30 minutes.

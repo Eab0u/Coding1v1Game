@@ -139,7 +139,17 @@ code { font-family: var(--font-mono); }
 @media (min-width: 761px) {
   .scoring-rules li > div { grid-template-columns: 12rem minmax(0, 1fr); gap: var(--space-3); }
 }
-.site-footer { border-top: 1px solid var(--color-border); padding-top: 24px; color: var(--color-muted); font-size: 0.875rem; }
+.site-footer {
+  display: flex;
+  justify-content: flex-end;
+  border-top: 1px solid var(--color-border);
+  padding-top: var(--space-4);
+}
+.site-footer .button { min-height: 44px; gap: var(--space-2); }
+#welcome { scroll-margin-block-start: var(--space-4); }
+@media (max-width: 760px) {
+  .site-footer .button { width: 100%; }
+}
 @media (max-width: 760px) {
   .hero { grid-template-columns: 1fr; }
   .hero { gap: 32px; }

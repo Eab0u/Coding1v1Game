@@ -92,7 +92,7 @@ export default async function Home() {
         </Card> : <section className={user ? "hero hero--signed-in" : "hero"} aria-labelledby="welcome">
           <div>
             {!user && <p className="eyebrow">ONE PROBLEM. TWO PLAYERS.</p>}
-            <h1 id="welcome" tabIndex={user ? -1 : undefined}>{user ? "Ranked duels" : <>Your next rival<br />thinks in code.</>}</h1>
+            <h1 id="welcome" tabIndex={-1}>{user ? "Ranked duels" : <>Your next rival<br />thinks in code.</>}</h1>
             {!user && <p className="intro">Ranked Python duels. Solve the same algorithm problem, race the clock, and climb the ladder.</p>}
             <Play signedIn={!!user} />
             {!user && firstDuelGuide}
@@ -208,7 +208,11 @@ export default async function Home() {
           </details>
         </section>
       </main>
-      <footer className="site-footer">Correctness first. Efficiency wins. Speed breaks the tie.</footer>
+      {!unavailable && <footer className="site-footer">
+        <a className="button button--secondary" href="#welcome">
+          <span aria-hidden="true">↑</span> {user ? "Return to Play" : "Return to sign in"}
+        </a>
+      </footer>}
     </div>
   );
 }
