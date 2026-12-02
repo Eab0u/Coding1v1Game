@@ -1740,17 +1740,41 @@ it.each([320, 375, 1280])('keeps account rating and tier contained at %spx', asy
   } finally { await page.close(); }
 });
 
-it.each([320, 375, 1280])('keeps account refresh visible and keyboard accessible at %spx', async width => {
-  const page = await browser.newPage({ viewport: { width, height: 900 } });
+it.each([[320, 667], [375, 667], [1280, 800]])('shows account Play and MMR before scrolling at %s × %s', async (width, height) => {
+  const page = await browser.newPage({ viewport: { width, height } });
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Account({ searchParams: Promise.resolve({}) }))}`);
+    const play = page.getByRole('button', { name: 'Play a duel' });
+    const standing = page.locator('.account-standing');
+    expect(await standing.textContent()).toBe('800 MMRBronze');
+    expect(await play.isEnabled()).toBe(true);
+    for (const element of [standing, play]) {
+      const box = (await element.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(0);
+      expect(box.y + box.height).toBeLessThanOrEqual(height);
+      expect(box.x).toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width).toBeLessThanOrEqual(width);
+    }
+
     const refresh = page.getByRole('link', { name: 'Refresh account' });
     expect(await refresh.getAttribute('href')).toBe('/account');
     expect(await page.locator('#account-refresh-note').isVisible()).toBe(true);
     expect(await page.locator('.account-refresh').evaluate(el => getComputedStyle(el).display)).toBe('flex');
     await page.locator('.brand').focus();
-    await page.keyboard.press('Tab');
-    expect(await refresh.evaluate(el => document.activeElement === el)).toBe(true);
+    const hub = page.getByRole('navigation', { name: 'Player account' });
+    for (const control of [
+      play,
+      page.getByRole('button', { name: 'Sound off' }),
+      page.locator('.tier-guide summary'),
+      hub.getByRole('link', { name: 'View your profile' }),
+      hub.getByRole('link', { name: 'Manage friends' }),
+      hub.getByRole('link', { name: 'View leaderboard' }),
+      page.getByRole('button', { name: 'Sign out' }),
+      refresh,
+    ]) {
+      await page.keyboard.press('Tab');
+      expect(await control.evaluate(el => document.activeElement === el)).toBe(true);
+    }
     const bounds = (await refresh.boundingBox())!;
     expect(bounds.height).toBeGreaterThanOrEqual(44);
     expect(bounds.x).toBeGreaterThanOrEqual(0);
@@ -1776,7 +1800,9 @@ it.each([320, 375, 1280])('opens and closes account tier guidance by keyboard at
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
     await page.keyboard.press('Space');
     expect(await list.isVisible()).toBe(false);
-    await page.keyboard.press('Tab');
+    await page.keyboard.press('Shift+Tab');
+    expect(await page.getByRole('button', {name:'Sound off'}).evaluate(el => el === document.activeElement)).toBe(true);
+    await page.keyboard.press('Shift+Tab');
     expect(await page.getByRole('button', {name:'Play a duel'}).evaluate(el => el === document.activeElement)).toBe(true);
   } finally { await page.close(); }
 });

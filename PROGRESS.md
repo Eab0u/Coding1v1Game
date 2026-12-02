@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Play in the signed-in account overview
+- Put Play directly below current MMR and tier in the ranked-duel card, ahead of tier and scoring guidance. Moved the refresh panel below the player hub.
+- Chromium fixtures verified the full idle button and MMR before scrolling at 320 × 667, 375 × 667 and 1280 × 800. Keyboard coverage follows Play, sound, tier guidance, player hub links, sign-out and Refresh in order. The account interaction test still covers joining matchmaking and opening a reserved arena with a mocked socket.
+- All 2,071 tests across 117 files passed. TypeScript and lint for the changed TypeScript files passed.
+- Next is isolated Judge0 validation for problems 1–20. The deployment blocker remains open.
+
 ### 2026-12-02 - Periodic quality and UI/UX review
 - Reviewed the last 20 commits, the dashboard data loader and render paths, account action order, shared palette and spacing, and loading and error recovery. The dashboard separates load failures from empty history and daily challenges. The shared stylesheet honors reduced motion.
 - Account, Friends, leaderboard, profile, arena and results all inherited the home document title. Added descriptive titles for browser tabs and route announcements, with six regression cases.
