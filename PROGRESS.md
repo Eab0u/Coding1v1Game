@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Catalog batch validation reports
+- Retried launch and expansion validation. The configured Judge0 endpoint was unavailable, so each batch stopped on its first draft with zero results. Both catalog milestones remain open.
+- Batch validation now reports draft-specific failures alongside successes in input order, continues to the remaining drafts and exits nonzero if any draft fails. A sandbox outage stops the batch and preserves the report collected so far. Single-draft validation and publication still fail immediately.
+- Added regression coverage for mixed results across both catalog batches and for single-draft failure behavior. All 2,109 tests across 117 files passed, along with lint and typecheck.
+- Next, restore isolated Judge0 access and rerun both batches, starting with the launch catalog.
+
 ### 2026-12-02 - Weekly standings snapshot
 - Weekly standings now use one request timestamp for the Monday UTC cutoff, the latest eligible completion time and the displayed date range.
 - Added rollover tests for populated and empty Everyone and Friends standings, plus embedded Postgres checks for completions at and around the cutoff. Updated the Friends page test to verify that the snapshot travels with the signed-in player ID.

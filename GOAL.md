@@ -465,6 +465,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
 - [x] Problem pipeline: generate, validate, publish
 - [ ] Problems 1 to 20 passing validation
   - [x] Add a single validation command for the 20 launch drafts in authoring order, with CLI and catalog coverage.
+  - [x] Report all draft-specific failures per validation batch, while preserving partial results if the isolated judge becomes unavailable. Cover both catalog batches and preserve single-draft validation behavior.
 - [x] Sound effects and animations
 - [x] Anti-cheat basics: rate limits, disable paste in editor optionally, problem rotation
 - [ ] Problems 21 to 60

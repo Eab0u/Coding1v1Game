@@ -19,6 +19,8 @@ After successful validation, publication inserts all public metadata, private so
 
 The pipeline has no published catalog yet; the original drafts below are awaiting sandbox validation. Problems 1–20 and real sandbox validation remain separate backlog work. Unit tests mock sandbox results and exercise SQL with embedded Postgres; they do not execute Python. Before enabling ranked play, smoke-test CPU limits, network isolation and memory enforcement on the actual sandbox deployment.
 
+Run `npm run problems -- validate --launch` for drafts 1–20 or `npm run problems -- validate --expansion` for drafts 21–60. Batch validation prints a JSON array in input order. Each completed draft has a `path` and either a `result` or an `error`. A draft validation failure sets a nonzero exit status and the batch continues. If Judge0 becomes unavailable, the batch exits nonzero and prints the results collected before the interruption.
+
 ## Original problem drafts
 
 ### Relay Capture Charge

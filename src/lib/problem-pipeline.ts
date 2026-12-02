@@ -16,13 +16,15 @@ export interface ProblemDraft {
 }
 export type ValidationRunner = (request: JudgeRequest) => Promise<{ score: ScoredSubmission; timeouts: number }>;
 
+export class ProblemValidationError extends Error {}
+
 function integer(value: number, min: number, max: number) {
   return Number.isSafeInteger(value) && value >= min && value <= max;
 }
 /** Parse JSON only. Generator descriptions are data, never locally executed code. */
 export function parseProblemDraft(input: unknown): ProblemDraft {
   const draft = input as ProblemDraft;
-  const fail = () => { throw new Error("Invalid problem draft"); };
+  const fail = () => { throw new ProblemValidationError("Invalid problem draft"); };
   if (!draft || typeof draft !== "object") fail();
   for (const key of ["slug", "title", "statement", "functionSignature", "functionName", "constraints", "referenceSolution", "bruteForceSolution"] as const) {
     if (typeof draft[key] !== "string" || !draft[key].trim() || draft[key].length > 32_000) fail();
@@ -71,7 +73,7 @@ export async function validateAndPublish(input: unknown, run: ValidationRunner, 
   const comparison = `import json\ndef validate_cases(cases):\n a = {}\n b = {}\n exec(${JSON.stringify(draft.referenceSolution)}, a)\n exec(${JSON.stringify(draft.bruteForceSolution)}, b)\n for args in cases:\n  x = a[${JSON.stringify(draft.functionName)}](*json.loads(json.dumps(args)))\n  y = b[${JSON.stringify(draft.functionName)}](*json.loads(json.dumps(args)))\n  if json.dumps(x, sort_keys=True, allow_nan=False) != json.dumps(y, sort_keys=True, allow_nan=False):\n   return False\n return True\n`;
   const check = async (source: string, functionName: string, tests: JudgeTest[]) => {
     const result = await run({ source, functionName, tests, submittedAtMs: 0 });
-    if (result.score.testsTotal !== tests.length || result.score.testsPassed !== tests.length) throw new Error("Solution validation failed");
+    if (result.score.testsTotal !== tests.length || result.score.testsPassed !== tests.length) throw new ProblemValidationError("Solution validation failed");
   };
   // Batches keep each sandbox invocation bounded. The judge repeats benchmark tests three times.
   for (let i = 0; i < cases.length; i += 100) {
@@ -87,7 +89,7 @@ export async function validateAndPublish(input: unknown, run: ValidationRunner, 
   for (const test of large) {
     const slow = await run({ source: draft.bruteForceSolution, functionName: draft.functionName, tests: [test], submittedAtMs: 0 });
     if (slow.timeouts !== 3 || slow.score.testsPassed !== 0 || slow.score.testsTotal !== 1) {
-      throw new Error("Brute force must CPU-timeout on all three runs of every benchmark");
+      throw new ProblemValidationError("Brute force must CPU-timeout on all three runs of every benchmark");
     }
   }
   const digest = createHash("sha256").update(JSON.stringify(draft)).digest("hex");

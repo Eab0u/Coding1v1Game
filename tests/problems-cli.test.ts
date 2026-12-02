@@ -166,6 +166,42 @@ it("reports partial batch results and stops after sandbox failure", async () => 
   ]);
 });
 
+it.each([["--launch", 20], ["--expansion", 40]] as const)(
+  "reports draft failures in %s and still validates the rest of the catalog",
+  async (flag, count) => {
+    mocks.validate.mockImplementationOnce(async () => {
+      const { ProblemValidationError } = await import("../src/lib/problem-pipeline");
+      throw new ProblemValidationError("Solution validation failed");
+    }).mockResolvedValueOnce({ validated: true }).mockImplementationOnce(async () => {
+      const { ProblemValidationError } = await import("../src/lib/problem-pipeline");
+      throw new ProblemValidationError("Brute force must CPU-timeout on all three runs of every benchmark");
+    }).mockResolvedValue({ validated: true });
+    const log = vi.spyOn(console, "log").mockImplementation(() => {});
+    await run("validate", flag);
+    expect(process.exitCode).toBe(1);
+    expect(mocks.validate).toHaveBeenCalledTimes(count);
+    expect(mocks.pool).not.toHaveBeenCalled();
+    const results = JSON.parse(log.mock.calls[0][0]);
+    expect(results).toHaveLength(count);
+    expect(results.slice(0, 3)).toEqual([
+      { path: `problems/drafts/${mocks.validate.mock.calls[0][0].slug}.json`, error: "Solution validation failed" },
+      { path: `problems/drafts/${mocks.validate.mock.calls[1][0].slug}.json`, result: { validated: true } },
+      { path: `problems/drafts/${mocks.validate.mock.calls[2][0].slug}.json`, error: expect.stringContaining("CPU-timeout") },
+    ]);
+    expect(results.at(-1).result).toEqual({ validated: true });
+  },
+);
+
+it("rejects a single draft without emitting a batch report", async () => {
+  mocks.validate.mockImplementationOnce(async () => {
+    const { ProblemValidationError } = await import("../src/lib/problem-pipeline");
+    throw new ProblemValidationError("Solution validation failed");
+  });
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  await expect(run("validate")).rejects.toThrow("Solution validation failed");
+  expect(log).not.toHaveBeenCalled();
+});
+
 it("rejects multiple publication paths before opening a database connection", async () => {
   await expect(run("publish", secondDraft)).rejects.toThrow("Usage:");
   expect(mocks.pool).not.toHaveBeenCalled();

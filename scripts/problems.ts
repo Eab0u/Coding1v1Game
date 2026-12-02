@@ -1,7 +1,7 @@
 import { readFile, stat } from "node:fs/promises";
 import { Pool } from "pg";
 import { createJudge, JudgeUnavailableError } from "../src/lib/judge";
-import { parseProblemDraft, validateAndPublish } from "../src/lib/problem-pipeline";
+import { parseProblemDraft, ProblemValidationError, validateAndPublish } from "../src/lib/problem-pipeline";
 import { launchCatalog } from "./launch-problems";
 import { expansionCatalog } from "./expansion-problems";
 
@@ -22,11 +22,21 @@ if (mode === "publish" && !process.env.DATABASE_URL) throw new Error("DATABASE_U
 
 const pool = mode === "publish" ? new Pool({ connectionString: process.env.DATABASE_URL, connectionTimeoutMillis: 5000, statement_timeout: 10_000 }) : undefined;
 const results = [];
+
+function parseDraftJson(source: string): unknown {
+  try {
+    return JSON.parse(source);
+  } catch (error) {
+    if (!(error instanceof SyntaxError)) throw error;
+    throw new ProblemValidationError("Invalid draft JSON");
+  }
+}
+
 try {
   for (const path of paths) {
     try {
-      if ((await stat(path)).size > 4_000_000) throw new Error("Draft exceeds 4 MB");
-      const draft = parseProblemDraft(JSON.parse(await readFile(path, "utf8")));
+      if ((await stat(path)).size > 4_000_000) throw new ProblemValidationError("Draft exceeds 4 MB");
+      const draft = parseProblemDraft(parseDraftJson(await readFile(path, "utf8")));
       let timeouts = 0;
       const judge = createJudge({
         url,
@@ -43,6 +53,11 @@ try {
       }, pool);
       results.push({ path, result });
     } catch (error) {
+      if (paths.length > 1 && error instanceof ProblemValidationError) {
+        results.push({ path, error: error.message });
+        process.exitCode = 1;
+        continue;
+      }
       if (!(error instanceof JudgeUnavailableError)) {
         if (paths.length === 1) throw error;
         throw new Error(`Validation failed for ${path}`, { cause: error });
