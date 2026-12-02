@@ -418,6 +418,36 @@ it.each([320, 375, 1280])('distinguishes result rating directions with contained
   } finally { await page.close(); }
 });
 
+it.each([{ width: 375, height: 667 }, { width: 1280, height: 800 }])(
+  'keeps the outcome, viewer MMR change and New match above the fold at $width x $height',
+  async viewport => {
+    const page = await browser.newPage({ viewport, reducedMotion: 'reduce' });
+    try {
+      const player = { username, before: 800, after: 808, passed: 8, total: 8, cpu: 1, submitted: 1000 };
+      const result = {
+        title: 'X'.repeat(150), completedAt: '2026-11-06T23:45:00Z', outcome: 'WIN' as const,
+        players: [player, { ...player, username: 'Rival', after: 792 }],
+      };
+      await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(<Results result={result} matchId="match-id" />)}`);
+      const banner = page.getByRole('region', { name: 'Match outcome' });
+      const change = banner.locator('[aria-label="Rating change +8"]');
+      const newMatch = banner.getByRole('link', { name: 'New match' });
+      for (const target of [banner.getByRole('heading', { name: 'WIN' }), change, newMatch]) {
+        await expect.poll(() => target.isVisible()).toBe(true);
+        const bounds = (await target.boundingBox())!;
+        expect(bounds.x).toBeGreaterThanOrEqual(0);
+        expect(bounds.y).toBeGreaterThanOrEqual(0);
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(viewport.width);
+        expect(bounds.y + bounds.height).toBeLessThanOrEqual(viewport.height);
+      }
+      expect((await newMatch.boundingBox())!.height).toBeGreaterThanOrEqual(44);
+      expect(await change.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+      expect(await change.evaluate(el => getComputedStyle(el).animationName)).toBe('rating-arrive');
+    } finally { await page.close(); }
+  },
+);
+
 it.each([320, 1280])('distinguishes final full, partial and zero-pass scores visibly at %spx', async width => {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   try {

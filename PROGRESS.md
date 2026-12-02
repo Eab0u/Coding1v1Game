@@ -40,6 +40,11 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - MMR change in the results banner
+- Moved the viewer's signed MMR change next to the match outcome above the New match action. The banner distinguishes missing from invalid ratings, and the comparison retains both players' before and after MMR, tier details, and the opponent's signed change.
+- Verified the banner at 375 × 667 and 1280 × 800 in Chromium, including reduced-motion behavior. All 2,081 tests across 117 files passed. TypeScript and lint for the changed files passed.
+- Retried Relay Balance Window and Relay Stable Captures. The configured Judge0 sandbox could not complete validation. Next, restore isolated Judge0 access and validate problems 1–20.
+
 ### 2026-12-02 - Periodic quality and UI/UX review
 - Reviewed recent dashboard and results changes, Friends navigation, shared styling and route loading/error states. Checked the shared primary button at 6.91:1 contrast and muted card text at 7.31:1. The stylesheet disables animations under reduced motion.
 - Fixed the results table showing median or fallback CPU captions alongside missing or invalid times. Added exact-cell assertions for both states. Valid measured and fallback scores retain their captions.

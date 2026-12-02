@@ -56,6 +56,7 @@ function RatingChange({before,after}:{before:number;after:number}) {
   </span>;
 }
 export function Results({result,matchId}:{result:DuelResult;matchId?:string}) {
+  const viewer = result.players[0];
   const feedback=useDuelFeedback();
   const {notify}=feedback;
   const cue=result.outcome==="WIN" ? "win" : result.outcome==="LOSS" ? "loss" : "draw";
@@ -69,7 +70,13 @@ export function Results({result,matchId}:{result:DuelResult;matchId?:string}) {
   return <div className="shell results"><a className="skip-link" href="#main-content">Skip to results</a><header className="site-header"><Link className="brand" href="/">Code<span className="accent">Duel</span></Link><span>Duel results</span><DuelFeedback feedback={feedback}/></header>
     <main id="main-content" tabIndex={-1}><section className={`card result-banner result-banner--${result.outcome.toLowerCase()}`} aria-label="Match outcome">
       <p className="eyebrow">{result.title}</p>
-      <h1>{result.outcome}</h1>
+      <div className="result-banner-summary">
+        <h1>{result.outcome}</h1>
+        {viewer && (validRating(viewer.before) && validRating(viewer.after)
+          ? <RatingChange before={viewer.before} after={viewer.after}/>
+          : <p className="muted">{viewer.before === null && viewer.after === null
+            ? "MMR change not recorded" : "MMR change unavailable"}</p>)}
+      </div>
       <DuelDate value={result.completedAt}/>
       <div className="result-banner-actions">
         <Link href="/" className="button button--primary">New match</Link>
@@ -84,7 +91,7 @@ export function Results({result,matchId}:{result:DuelResult;matchId?:string}) {
       <ScoreComparison players={result.players} />
     </>}
     <div className="result-players">{result.players.map((p,i)=><section className="card result-player" key={p.username} aria-label={i===0?"Your result":"Opponent result"}><p className="eyebrow">{i===0?"YOU":"OPPONENT"}</p><h2 id={`result-player-${i}`}><Link href={`/profile/${encodeURIComponent(p.username)}`}>{p.username}</Link></h2>
-      {validRating(p.before) && validRating(p.after) ? <div className="result-rating"><strong>{Math.round(p.after)} MMR</strong><RatingChange before={p.before} after={p.after}/><p>Previously {Math.round(p.before)}</p><small>Rating change is rounded after subtracting the saved MMR totals.</small></div>:p.before===null && p.after===null?<p>Rating not recorded</p>:<div className="result-rating"><strong>Rating unavailable</strong><p>The saved rating change could not be verified. The recorded match outcome still applies.</p></div>}
+      {validRating(p.before) && validRating(p.after) ? <div className="result-rating"><strong>{Math.round(p.after)} MMR</strong>{i!==0 && <RatingChange before={p.before} after={p.after}/>}<p>Previously {Math.round(p.before)}</p><small>Rating change is rounded after subtracting the saved MMR totals.</small></div>:p.before===null && p.after===null?<p>Rating not recorded</p>:<div className="result-rating"><strong>Rating unavailable</strong><p>The saved rating change could not be verified. The recorded match outcome still applies.</p></div>}
       {validRating(p.before) && validRating(p.after) && <div className="result-tier"><Badge tone="accent">{ratingTier(p.after)}</Badge><p>{ratingTier(p.before)===ratingTier(p.after)?"Tier unchanged":`Tier changed from ${ratingTier(p.before)} to ${ratingTier(p.after)}`}</p><small>Tier after this duel, based on full-precision MMR before display rounding.</small></div>}
       {hasSubmissionScore(p) && p.passed===0 && p.submitted===null && <div className="result-no-submission"><strong>No judged submission</strong><p>No judged attempt was available at settlement. The saved score uses zero passed tests and the full CPU limit for each benchmark test, rather than measured execution time.</p></div>}
       {hasSubmissionScore(p) && validTime(p.submitted) && <div className={`result-correctness result-correctness--${p.passed===p.total?"full":p.passed===0?"zero":"partial"}`}><label id={`result-tests-label-${i}`} htmlFor={`result-tests-${i}`}>Hidden-test progress <span>{p.passed} / {p.total} passed</span></label><progress id={`result-tests-${i}`} aria-labelledby={`result-player-${i} result-tests-label-${i}`} aria-describedby={`result-tests-help-${i}`} value={p.passed} max={p.total} aria-valuetext={`${p.passed} of ${p.total} hidden tests passed`}/><Badge className="result-correctness-badge">{p.passed===p.total?"All hidden tests passed":p.passed===0?"No hidden tests passed":"Some hidden tests passed"}</Badge><p className="muted" id={`result-tests-help-${i}`}>Best judged submission at settlement. Later attempts cannot lower this score. CPU time and then submission time break ties; passing every test alone does not confirm a win.</p></div>}

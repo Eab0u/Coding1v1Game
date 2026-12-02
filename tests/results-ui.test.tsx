@@ -59,7 +59,8 @@ it.each([0,1])('distinguishes incomplete rating history for participant %s and r
    expect(card.queryByText('Rating not recorded')).toBeNull();
    expect(card.queryByLabelText(/Rating change/)).toBeNull();
    expect(card.queryByText(/Tier unchanged|Tier changed from|Previously/)).toBeNull();
-   expect(other.getByLabelText(index===0?'Rating change -8':'Rating change +8')).toBeVisible();
+   if (index===0) expect(other.getByLabelText('Rating change -8')).toBeVisible();
+   else expect(screen.getByLabelText('Rating change +8')).toBeVisible();
    expect(screen.getByRole('heading',{name:'WIN'})).toBeVisible();
   }
  }
@@ -67,7 +68,8 @@ it.each([0,1])('distinguishes incomplete rating history for participant %s and r
  expect(card.getByText('Rating not recorded')).toBeVisible();
  expect(card.queryByText('Rating unavailable')).toBeNull();
  view.rerender(<Results result={result}/>);
- expect(card.getByLabelText(index===0?'Rating change +8':'Rating change -8')).toBeVisible();
+ const changeRegion=index===0?within(screen.getByRole('region',{name:'Match outcome'})):card;
+ expect(changeRegion.getByLabelText(index===0?'Rating change +8':'Rating change -8')).toBeVisible();
  expect(card.getByText('Tier unchanged')).toBeVisible();
  expect(card.queryByText('Rating unavailable')).toBeNull();
 });
@@ -100,7 +102,7 @@ it.each(['before','after'] as const)('withholds invalid saved %s ratings and rec
  view.rerender(<Results result={{...result,players:[{...players[0],before:0,after:1000.1},players[1]]}}/>);
  const yours=within(screen.getByRole('region',{name:'Your result'}));
  expect(yours.queryByText('Rating unavailable')).not.toBeInTheDocument();
- expect(yours.getByLabelText('Rating change +1000')).toBeVisible();
+ expect(within(screen.getByRole('region',{name:'Match outcome'})).getByLabelText('Rating change +1000')).toBeVisible();
  expect(yours.getByText('Tier changed from Bronze to Silver')).toBeVisible();
  view.rerender(<Results result={{...result,players:[{...players[0],before:null,after:null},players[1]]}}/>);
  expect(yours.getByText('Rating not recorded')).toBeVisible();
@@ -176,10 +178,36 @@ it.each([
  [800.51,800.49,'+0','unchanged','MMR unchanged'],
 ] as const)('styles and labels displayed rating changes %s to %s',(before,after,change,direction,label)=>{
  render(<Results result={{title:'Sample',outcome:'DRAW',players:[{...players[0],before,after}]}}/>);
- const badge=screen.getByLabelText(`Rating change ${change}`);
+ const badge=within(screen.getByRole('region',{name:'Match outcome'})).getByLabelText(`Rating change ${change}`);
  expect(badge).toHaveClass(`rating-change--${direction}`);
  expect(badge).toHaveTextContent(label);
  expect(screen.getByText('Rating change is rounded after subtracting the saved MMR totals.')).toBeVisible();
+});
+it('shows only the viewer rating change in the banner and keeps both rating histories in the comparison',()=>{
+ const result:DuelResult={title:'Sample',outcome:'LOSS',players:[{...players[0],after:791},{...players[1],after:809}]};
+ const view=render(<Results result={result}/>);
+ const banner=within(screen.getByRole('region',{name:'Match outcome'}));
+ const yours=within(screen.getByRole('region',{name:'Your result'}));
+ const opponent=within(screen.getByRole('region',{name:'Opponent result'}));
+ expect(banner.getByRole('heading',{name:'LOSS'})).toBeVisible();
+ expect(banner.getByRole('link',{name:'New match'})).toHaveAttribute('href','/');
+ expect(banner.getByLabelText('Rating change -9')).toBeVisible();
+ expect(yours.getByText('791 MMR')).toBeVisible();
+ expect(opponent.getByText('809 MMR')).toBeVisible();
+ expect(yours.getByText('Previously 800')).toBeVisible();
+ expect(opponent.getByText('Previously 800')).toBeVisible();
+ expect(opponent.getByLabelText('Rating change +9')).toBeVisible();
+ expect(screen.getAllByLabelText('Rating change -9')).toHaveLength(1);
+ for (const [before,after,message] of [
+  [null,null,'MMR change not recorded'],
+  [800,null,'MMR change unavailable'],
+  [800,NaN,'MMR change unavailable'],
+ ] as const) {
+  view.rerender(<Results result={{...result,players:[{...result.players[0],before,after},result.players[1]]}}/>);
+  expect(banner.getByText(message)).toBeVisible();
+  expect(banner.queryByLabelText(/Rating change/)).toBeNull();
+  expect(opponent.getByLabelText('Rating change +9')).toBeVisible();
+ }
 });
 it('provides a focusable results destination and encoded player profile links',()=>{
  render(<Results result={{title:'Sample',outcome:'WIN',players:[players[0],{...players[1],username:'Rival name/#'}]}}/>);
