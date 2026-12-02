@@ -4,7 +4,7 @@ The agent reads this file at the start of every run and updates it at the end.
 Newest entries go at the top of the Log section.
 
 ## Current status
-The private catalog now has 53 drafts. Relay Polarity Repair is the newest and awaits isolated Judge0 validation.
+The private catalog now has 54 drafts. Relay Linked Pairs is the newest and awaits isolated Judge0 validation.
 
 Match lifecycle orchestration is implemented. Apply migrations through 005_match_lifecycle.sql and run `npm run lifecycle` alongside the app and matchmaking with isolated Judge0 credentials. Both participants click Ready within 60 seconds; the server activates difficulty-scaled clocks, admits bounded submissions, judges durable jobs and atomically persists final scores, ratings and history. Best judged submissions count at the deadline. Infrastructure failures retry and delay settlement rather than scoring losses. Pending reservations expire without ratings. No catalog problems have been published; validated problems and live infrastructure smoke checks remain required before public ranked play.
 
@@ -31,14 +31,20 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 - SQL migrations are transactional and tracked in Postgres. PGlite executes schema tests without an external database.
 
 ## Blockers
-- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Polarity Repair returned infrastructure errors from the configured sandbox.
+- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Linked Pairs returned infrastructure errors from the configured sandbox.
 - Docker daemon is not running in this environment, so Docker Postgres startup and the network migration runner were not exercised. The SQL itself passes embedded Postgres tests.
 - npm audit reports 8 moderate development dependency findings through typescript-eslint/minimatch; no production dependency findings. Revisit when upstream tooling updates; no forced major downgrade applied.
 
 ## Next up
-Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–53 as part of the 21–60 milestone. Continue authoring at problem 54 while validation is blocked. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
+Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–54 as part of the 21–60 milestone. Continue authoring at problem 55 while validation is blocked. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Relay Linked Pairs draft
+- Retried Relay Balance Window validation. Judge0 returned an infrastructure error and the local Docker engine was unavailable, so advanced the 21–60 milestone by authoring problem 54.
+- Added a medium graph problem about counting mutually reachable relay pairs, with a linear-time Python component traversal and a quadratic baseline.
+- Added fixture tests covering duplicate, reverse and invalid links, cycles, 2,000 seeded networks and two 100,000-relay benchmarks. All 1,960 tests across 110 files passed. Lint and typecheck passed.
+- Judge0 returned an infrastructure error for the new draft. Python agreement and benchmark CPU timeouts remain pending. No problems were published.
+
 ### 2026-12-02 - Leaderboard standings in the first viewport
 - Moved populated standings directly below the period and player filters. Compacted the heading and table introduction, and grouped refresh, friend management, ranking rules and guide disclosures below the table.
 - Verified all eight combinations of 375?667 and 1280?800, global and weekly, and everyone and friends in Chromium with 100-entry fixtures. The rank and player name are visible before scrolling, and tabbing from the filters reaches the standings.

@@ -21,6 +21,18 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Linked Pairs
+
+Count unordered pairs of relays that can reach each other through bidirectional
+links proposed by signed offsets. The reference visits each connected component
+once and adds the number of pairs within it. There are at most as many proposed
+links as relays, so the traversal uses O(n) time and space. The baseline repeats
+the traversal from every relay, taking O(n²) time in the worst case.
+
+Fixture tests compare reachability and component merges on 2,000 seeded networks
+and verify two 100,000-relay benchmarks with one long path and two disjoint paths.
+Isolated Judge0 validation is pending.
+
 ### Relay Polarity Repair
 
 Maximize the sum of a nonempty interval after optionally reversing one
