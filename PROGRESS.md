@@ -40,6 +40,11 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Periodic UI and correctness review
+- Reviewed the recent leaderboard badges and 404 layout, the standings query and empty states, and the loading and error screens against the design guidance. Shared places retain numeric labels, and the loading indicator respects reduced motion.
+- Both error boundaries placed three guidance panels ahead of the primary retry button. Moved the controls above those panels while keeping connection feedback first and each action associated with its guidance.
+- Chromium now checks the entire retry button before any focus-induced scrolling at 320, 375 and 1280 pixels wide with a 600-pixel viewport height. All 2,090 tests across 117 files passed. Lint and typecheck passed.
+
 ### 2026-12-02 - Catalog validation blocked
 - Selected validation of launch problems 1–20 because published problems are required for ranked pairing. The batch stopped at Relay Balance Window. The expansion batch also stopped at its first draft, Relay Stable Captures. Both produced zero validation results.
 - The configured Judge0 endpoint refused the connection. Docker Desktop reports cgroup v2 and has no Judge0 container. Both catalog items remain open. The next step is to restore a compatible isolated Judge0 deployment and rerun launch validation.

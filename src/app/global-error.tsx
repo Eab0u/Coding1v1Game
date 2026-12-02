@@ -43,15 +43,15 @@ export default function GlobalError({ retry }: { error: Error & { digest?: strin
         <h1>Get back in the game.</h1>
         <p role="alert">We could not load the site view. Try loading it again.</p>
         <RecoveryConnectionStatus />
-        <p id={guidanceId} className="recovery-guidance">Retrying this view does not submit code or start a new duel. If you were playing, the match clock may still be running.</p>
-        <p id={reloadGuidanceId} className="recovery-guidance">If retrying keeps failing, reload the full page. Unsaved changes may be lost; a live match clock continues.</p>
-        <p id={matchGuidanceId} className="recovery-guidance">The live duel server clock continues while this page is unavailable. Return home and press Play to recover your existing match; availability depends on what the server confirms.</p>
         <nav aria-label="Page recovery">
           <button type="button" aria-describedby={guidanceId} onClick={retry}>Try this page again</button>
           <button className="recovery-reload" type="button" onClick={() => window.location.reload()} aria-describedby={reloadGuidanceId}>Reload full page</button>
           <a href="/" aria-describedby={matchGuidanceId}>Back to arena</a>
           <a href="/leaderboard">Explore standings</a>
         </nav>
+        <p id={guidanceId} className="recovery-guidance">Retrying this view does not submit code or start a new duel. If you were playing, the match clock may still be running.</p>
+        <p id={reloadGuidanceId} className="recovery-guidance">If retrying keeps failing, reload the full page. Unsaved changes may be lost; a live match clock continues.</p>
+        <p id={matchGuidanceId} className="recovery-guidance">The live duel server clock continues while this page is unavailable. Return home and press Play to recover your existing match; availability depends on what the server confirms.</p>
       </main>
     </div>
   </body></html>;

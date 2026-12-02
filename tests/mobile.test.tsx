@@ -154,6 +154,9 @@ it.each([320, 375, 1280])('keeps root-layout recovery usable without app styles 
   try {
     await page.setContent(renderToStaticMarkup(<GlobalError error={new Error('private')} retry={() => {}} />));
     expect(await page.title()).toBe('Page recovery | CodeDuel');
+    const retryBounds = (await page.getByRole('button', { name: 'Try this page again' }).boundingBox())!;
+    expect(retryBounds.y).toBeGreaterThanOrEqual(0);
+    expect(retryBounds.y + retryBounds.height).toBeLessThanOrEqual(600);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     expect(await page.locator('body').evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(38, 36, 33)');
     await page.keyboard.press('Tab');
@@ -175,7 +178,11 @@ it.each([320, 375, 1280].flatMap(width => [ {width, interrupted: false}, {width,
   const page = await browser.newPage({ viewport: { width, height: 600 } });
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(interrupted ? <ErrorRecovery error={new Error("private")} retry={() => {}} /> : <NotFound />)}`);
-    if (!interrupted) {
+    if (interrupted) {
+      const retryBounds = (await page.getByRole('button', { name: 'Try this page again' }).boundingBox())!;
+      expect(retryBounds.y).toBeGreaterThanOrEqual(0);
+      expect(retryBounds.y + retryBounds.height).toBeLessThanOrEqual(600);
+    } else {
       const viewportHeight = width === 1280 ? 800 : 667;
       await page.setViewportSize({ width, height: viewportHeight });
       const guidance = page.locator('#unavailable-match-guidance');
