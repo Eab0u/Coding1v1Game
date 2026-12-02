@@ -21,6 +21,20 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Dispatch Audit
+
+Sum the minimum hop counts from station 0 to every reachable station.
+Stations reachable within a fixed number of hops form a prefix because
+each station can send to every later station within its reach. The reference
+scans each breadth-first layer to find the end of the next prefix, then adds
+the new stations' hop counts together. It takes O(n) time and O(1) auxiliary
+space. The baseline checks every earlier station for each destination,
+taking O(n²) time and O(n) space.
+
+Fixture tests compare the layer scan with explicit hop enumeration on 2,000
+seeded networks and check three 100,000-station benchmarks. Isolated Judge0
+validation is pending.
+
 ### Relay Harmonic Captures
 
 Count contiguous captures whose greatest common divisor equals a target.
