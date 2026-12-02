@@ -144,8 +144,6 @@ it.each(ladderViewports.flatMap(viewport => ["global", "weekly"].flatMap(period 
     expect(await scopeFilter.getAttribute('aria-current')).toBe('page');
     await page.getByRole('link', { name: 'Friends', exact: true }).focus();
     await page.keyboard.press('Tab');
-    expect(await page.getByRole('region', { name: 'Leaderboard standings' }).evaluate(el => document.activeElement === el)).toBe(true);
-    await page.keyboard.press('Tab');
     expect(await player.evaluate(el => document.activeElement === el)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
   } finally { state.leaderboardFull = false; await page.close(); }
@@ -342,22 +340,35 @@ it.each([320, 375, 1280])('makes friend profile links visible and keyboard acces
   } finally { await page.close(); }
 });
 
-it.each([320, 375, 1280])('makes weekly standings guidance and player links usable at %spx', async width => {
+it.each([320, 375, 600, 601, 1280])('fits weekly rank, player, rating and gain in each row at %spx', async width => {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Leaderboard({ searchParams: Promise.resolve({ period: 'weekly' }) }))}`);
-    const region = page.getByRole('region', { name: 'Leaderboard standings' });
-    expect(await region.getAttribute('aria-describedby')).toBe('standings-scroll-hint');
-    expect(await page.locator('#standings-scroll-hint').isVisible()).toBe(true);
+    const table = page.getByRole('table', { name: 'Weekly climb standings' });
+    expect(await table.getByRole('columnheader', { name: 'Weekly gain' }).count()).toBe(1);
+    expect(await table.evaluate(el => el.scrollWidth <= el.clientWidth)).toBe(true);
     const change = page.getByRole('cell', { name: '+123 MMR Rounded gain', exact: true });
     expect(await change.isVisible()).toBe(true);
     expect(await change.evaluate(el => getComputedStyle(el).color)).toBe('rgb(164, 210, 117)');
     expect(await change.locator('small').evaluate(el => getComputedStyle(el).display)).toBe('block');
-    await region.focus();
-    if (await region.evaluate(el => el.scrollWidth > el.clientWidth)) {
-      await page.keyboard.press('ArrowRight');
-      await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
+    const row = table.getByRole('row').filter({ hasText: username });
+    const rating = row.getByRole('cell').filter({ hasText: '1234 MMR' });
+    expect(await rating.count()).toBe(1);
+    const header = row.getByRole('rowheader', { name: username, exact: true });
+    for (const target of [row.getByRole('cell', { name: '#1' }), header, rating, change]) {
+      const bounds = (await target.boundingBox())!;
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
     }
+    expect(await rating.getByText('Current rating').isVisible()).toBe(width <= 600);
+    expect(await change.getByText('Weekly gain').isVisible()).toBe(width <= 600);
+    if (width <= 600) {
+      expect((await rating.boundingBox())!.y).toBeGreaterThan((await header.boundingBox())!.y);
+      expect((await change.boundingBox())!.y).toBe((await rating.boundingBox())!.y);
+    } else {
+      expect((await rating.boundingBox())!.y).toBe((await header.boundingBox())!.y);
+    }
+    await page.getByRole('link', { name: 'Friends', exact: true }).focus();
     await page.keyboard.press('Tab');
     const player = page.locator('.standings-player');
     expect(await player.evaluate(el => el === document.activeElement)).toBe(true);
@@ -793,7 +804,7 @@ it('keeps friends recovery actions visible and keyboard accessible on phones', a
   } finally { state.friendsUnavailable = false; await page.close(); }
 });
 
-it('keeps populated pages within phone, tablet and desktop viewports with usable scroll regions', async () => {
+it('keeps populated pages within phone, tablet and desktop viewports', async () => {
   const pages = [<Results key="results" result={{title:'X'.repeat(150),outcome:'WIN',players:[{username,before:800,after:808,passed:8,total:8,cpu:1,submitted:1000},{username:'another_long_player_name',before:800,after:792,passed:0,total:8,cpu:1000,submitted:null}]}}/>, await Friends({ searchParams: Promise.resolve({}) }), await Home(), await Profile({ params: Promise.resolve({ username }) }), await Leaderboard({ searchParams: Promise.resolve({ period: 'weekly' }) }), await Account({ searchParams: Promise.resolve({}) })];
   state.signedIn = false;
   pages.push(await Account({ searchParams: Promise.resolve({}) }), await Home());
@@ -805,16 +816,6 @@ it('keeps populated pages within phone, tablet and desktop viewports with usable
       for (const content of pages) {
         await page.setContent(`<style>${css}</style>${renderToStaticMarkup(content)}`);
         expect(await page.evaluate(() => document.documentElement.scrollWidth), `page overflow at ${width}px`).toBeLessThanOrEqual(width);
-        for (const region of await page.locator('.ladder-scroll').all()) {
-          expect(await region.getAttribute('role')).toBe('region');
-          expect(await region.getAttribute('aria-label')).toBeTruthy();
-          await region.focus();
-          expect(await region.evaluate(el => el === document.activeElement)).toBe(true);
-          if (await region.evaluate(el => el.scrollWidth > el.clientWidth)) {
-            await page.keyboard.press('ArrowRight');
-            await expect.poll(() => region.evaluate(el => el.scrollLeft)).toBeGreaterThan(0);
-          }
-        }
         for (const button of await page.locator('.button, .site-header a').all()) {
           expect((await button.boundingBox())!.height).toBeGreaterThanOrEqual(44);
         }

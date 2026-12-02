@@ -161,8 +161,6 @@ code { font-family: var(--font-mono); }
 .ladder-filters a { min-height: 44px; padding: 8px 16px; border: 1px solid var(--color-border); border-radius: var(--radius-sm); text-decoration: none; font-weight: 700; }
 .ladder-filters a[aria-current="page"] { background: var(--color-accent); color: var(--color-on-accent); border-color: var(--color-accent); }
 .ladder-card { margin-top: var(--space-4); padding: 0; overflow: hidden; }
-.ladder-scroll { overflow-x: auto; }
-.standings-scroll-hint { margin: var(--space-3) var(--space-4); color: var(--color-muted); font-size: .875rem; line-height: 1.6; }
 .standings-summary { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--space-2) var(--space-4); padding: var(--space-4); border-bottom: 1px solid var(--color-border); }
 .standings-summary h2 { margin: 0; font-size: 1.5rem; }
 :is(.weekly-guide, .rank-guide) { padding: 20px; border-bottom: 1px solid var(--color-border); }
@@ -183,13 +181,46 @@ code { font-family: var(--font-mono); }
 .standings-change--loss { color: var(--color-danger); }
 .standings-change--unchanged { color: var(--color-muted); }
 .ladder-table { width: 100%; border-collapse: collapse; text-align: left; font-variant-numeric: tabular-nums; }
-.ladder-table caption:not(.sr-only) { text-align: left; padding: 20px; font-weight: 800; }
 .ladder-table th, .ladder-table td { padding: 16px 20px; border-top: 1px solid var(--color-border); }
 .ladder-card .ladder-table thead, .standings-rating { white-space: nowrap; }
 .ladder-table thead { color: var(--color-muted); background: var(--color-bg); }
 .ladder-table th[scope="row"] { overflow-wrap: anywhere; }
-.ladder-table td:last-child { font-weight: 700; }
+.standings-place, .standings-current, .standings-change { font-weight: 700; }
+.standings-mobile-label { display: none; }
 .ladder-podium .ladder-rank { color: var(--color-success); }
+@media (max-width: 600px) {
+  .ladder-table, .ladder-table tbody { display: block; }
+  .ladder-table thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .ladder-table tbody tr {
+    display: grid;
+    grid-template-columns: auto repeat(2, minmax(0, 1fr));
+    align-items: start;
+    column-gap: var(--space-2);
+    padding: var(--space-1) var(--space-3) var(--space-3);
+    border-bottom: 1px solid var(--color-border);
+  }
+  .ladder-table tbody tr:last-child { border-bottom: 0; }
+  .ladder-table tbody :is(th, td) { padding: 0; border: 0; min-width: 0; }
+  .ladder-table .standings-place { align-self: center; }
+  .ladder-table th[scope="row"] { grid-column: 2 / -1; }
+  .ladder-table .standings-current { grid-column: 2; }
+  .ladder-table .standings-current:last-child { grid-column: 2 / -1; }
+  .ladder-table .standings-change { grid-column: 3; }
+  .ladder-table :is(.standings-rating, .standings-change) { white-space: normal; overflow-wrap: anywhere; }
+  .ladder-table .standings-rating { padding-block: 0; }
+  .standings-mobile-label {
+    display: block;
+    margin-bottom: var(--space-1);
+    color: var(--color-muted);
+    font-size: .75rem;
+  }
+}
 .ladder-empty { padding: clamp(20px, 5vw, 32px); }
 .ladder-empty > p:not(.eyebrow) { color: var(--color-muted); max-width: 65ch; }
 .ladder-empty-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
@@ -201,7 +232,6 @@ code { font-family: var(--font-mono); }
 .ladder-recovery h2 { margin-top: 0; }
 .ladder-recovery p { color: var(--color-muted); }
 .ladder-recovery .button { text-decoration: none; }
-@media (max-width: 480px) { .ladder-table th, .ladder-table td { padding: 12px 10px; } }
 .profile-overview { margin-bottom: var(--space-4); border-top: 4px solid var(--color-accent); }
 .profile-overview h1 { overflow-wrap: anywhere; }
 .profile-rating { display: flex; align-items: center; gap: var(--space-3); margin-bottom: var(--space-4); }
@@ -268,9 +298,6 @@ code { font-family: var(--font-mono); }
 .recent-duel-result { color: var(--color-text); font-weight: 700; }
 .recent-duel-versus { display: flex; align-items: center; gap: var(--space-1); color: var(--color-muted); }
 .recent-duel-opponent { min-width: 0; }
-.ladder-scroll { max-width: 100%; overscroll-behavior-x: contain; }
-.ladder-table { min-width: 420px; }
-.ladder-table a { display: inline-flex; align-items: center; min-height: 44px; }
 .profile-rating { flex-wrap: wrap; }
 summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
 @media (max-width: 480px) {
@@ -286,7 +313,6 @@ summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
   .ladder { padding-block: var(--space-3); }
   .ladder h1 { margin-bottom: var(--space-3); }
   .standings-summary { padding: var(--space-3); }
-  .standings-scroll-hint { margin: var(--space-2) var(--space-3); }
   .play-button { width: 100%; min-width: 0; }
   .play-panel > .button { width: 100%; }
   .duel-mark { gap: 12px; }

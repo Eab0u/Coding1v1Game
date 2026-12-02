@@ -23,7 +23,8 @@ function WeeklyWindow() {
 function WeeklyChange({ score }: { score: number }) {
   const rounded = Math.round(score) || 0;
   const direction = rounded > 0 ? "gain" : rounded < 0 ? "loss" : "unchanged";
-  return <td className={`standings-change standings-change--${direction}`}>
+  return <td role="cell" className={`standings-change standings-change--${direction}`}>
+    <span className="standings-mobile-label" aria-hidden="true">Weekly gain</span>
     <span>{rounded > 0 ? "+" : ""}{rounded} MMR</span>
     <small>{rounded > 0 ? "Rounded gain" : rounded < 0 ? "Rounded loss" : "No rounded change"}</small>
   </td>;
@@ -66,15 +67,19 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
           <><section className="standings-summary" aria-labelledby="standings-summary-title">
             <div><p className="eyebrow">{scope ? "YOUR CIRCLE" : "EVERYONE"}</p><h2 id="standings-summary-title">{period === "weekly" ? "Weekly climb" : "Global rating"}</h2></div>
             <p className="standings-count">{entries.length} {entries.length === 1 ? "player shown" : "players shown"}</p>
-          </section><p id="standings-scroll-hint" className="standings-scroll-hint">Scroll sideways for more columns. With the table focused, use the left and right arrow keys.</p>
-          <div className="ladder-scroll" role="region" aria-label="Leaderboard standings" aria-describedby="standings-scroll-hint" tabIndex={0}><table className="ladder-table" aria-describedby="ranking-rules">
+          </section><table className="ladder-table" role="table" aria-describedby="ranking-rules">
             <caption className="sr-only">{period === "weekly" ? "Weekly climb" : "Global rating"} standings</caption>
-            <thead><tr><th scope="col">Rank</th><th scope="col">Player</th><th scope="col">Rating</th>{period === "weekly" && <th scope="col">Weekly gain</th>}</tr></thead>
-            <tbody>{entries.map(entry => <tr key={entry.username} className={entry.rank <= 3 ? "ladder-podium" : undefined}>
-              <td><span className="ladder-rank">#{entry.rank}</span></td><th scope="row"><Link className="standings-player" href={`/profile/${encodeURIComponent(entry.username)}`}>{entry.username}</Link></th><td><div className="standings-rating"><span>{Math.round(entry.rating)} MMR</span><Badge tone="accent">{ratingTier(entry.rating)}</Badge></div></td>
+            <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Rank</th><th scope="col" role="columnheader">Player</th><th scope="col" role="columnheader">Rating</th>{period === "weekly" && <th scope="col" role="columnheader">Weekly gain</th>}</tr></thead>
+            <tbody role="rowgroup">{entries.map(entry => <tr role="row" key={entry.username} className={entry.rank <= 3 ? "ladder-podium" : undefined}>
+              <td role="cell" className="standings-place"><span className="ladder-rank">#{entry.rank}</span></td>
+              <th scope="row" role="rowheader"><Link className="standings-player" href={`/profile/${encodeURIComponent(entry.username)}`}>{entry.username}</Link></th>
+              <td role="cell" className="standings-current">
+                <span className="standings-mobile-label" aria-hidden="true">Current rating</span>
+                <div className="standings-rating"><span>{Math.round(entry.rating)} MMR</span><Badge tone="accent">{ratingTier(entry.rating)}</Badge></div>
+              </td>
               {period === "weekly" && <WeeklyChange score={entry.score} />}
             </tr>)}</tbody>
-          </table></div></> : scope ? <section className="ladder-empty" aria-labelledby="friends-empty-title">
+          </table></> : scope ? <section className="ladder-empty" aria-labelledby="friends-empty-title">
             <p className="eyebrow">YOUR CIRCLE</p><h2 id="friends-empty-title">{period === "weekly" ? "Your circle’s next climb starts here." : "Bring your rivals to the ladder."}</h2>
             <p>{period === "weekly" ? "Neither you nor your accepted friends have completed a rated duel this week. Finish a rated duel to join the weekly climb; wins, losses and draws all count." : "No standings are available for your circle yet. Invite a rival or return to the arena to start a duel."}</p>
             <div className="ladder-empty-actions"><Link className="button button--primary" href="/">Find a duel</Link><Link className="button button--secondary" href="/friends">Invite friends</Link></div>

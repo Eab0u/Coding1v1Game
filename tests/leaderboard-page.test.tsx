@@ -39,13 +39,13 @@ it.each([[12.4, "+12 MMR"], [-12.4, "-12 MMR"], [0.4, "0 MMR"], [-0.4, "0 MMR"],
   render(await Leaderboard({ searchParams: Promise.resolve({ period: "weekly" }) }));
   expect(screen.getByText(label)).toBeVisible();
   expect(screen.getByText("912 MMR")).toBeVisible();
-  expect(screen.getByRole("region", { name: "Leaderboard standings" })).toHaveAccessibleDescription(/scroll sideways.*arrow keys/i);
+  expect(screen.getByRole("columnheader", { name: "Weekly gain" })).toBeInTheDocument();
   expect(screen.getByRole("link", { name: "Ada" })).toHaveClass("standings-player");
 });
 
-it("omits table scroll guidance when no standings are available", async () => {
+it("omits the standings table when no players qualify", async () => {
   render(await Leaderboard({ searchParams: Promise.resolve({}) }));
-  expect(screen.queryByText(/Scroll sideways for more columns/)).not.toBeInTheDocument();
+  expect(screen.queryByRole("table")).not.toBeInTheDocument();
 });
 it("falls back to global for unknown periods and contains database errors", async () => {
   mocks.load.mockRejectedValue(new Error("SECRET"));

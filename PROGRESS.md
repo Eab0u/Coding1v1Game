@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Responsive leaderboard standings
+- Retried Relay Balance Window and Relay Stable Captures through the configured Judge0 endpoint. The sandbox remained unavailable, so validation for both catalog milestones is still pending.
+- Grouped each leaderboard player's rank, name, current MMR, tier and weekly gain in a row that fits on phones. Desktop standings retain aligned table columns. The table keeps its accessible headers, and keyboard navigation moves directly from the filters to the first player link.
+- Updated page and Chromium tests for long usernames, metric visibility, table semantics and keyboard access across phone and desktop widths, including both sides of the layout breakpoint. All 2,076 tests across 117 files passed. Lint and typecheck passed.
+- Next, restore isolated Judge0 access and validate problems 1–20.
+
 ### 2026-12-02 - Responsive public profile duel history
 - Retried a draft from each open catalog milestone. Both still stopped before sandbox execution because the configured Judge0 deployment was unavailable. Added and completed the profile history improvement while those milestones remain blocked.
 - Replaced the horizontally scrolling table with a newest-first list. Each row groups the problem, opponent, outcome, MMR change and UTC completion time. Details stack on narrow screens and results align in columns on desktop. The history shortcut leads directly to the opponent links in keyboard order.
