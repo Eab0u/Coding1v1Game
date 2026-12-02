@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Guest home duel preview
+- Both catalog validation batches stopped at their first draft with zero results because the configured Judge0 deployment was unavailable. Docker reports cgroup v2 and has no running containers. Both catalog milestones remain open.
+- Replaced the guest home preview's decorative player marks with an example shared Python starter and separate player solution panels. The preview explains that both submissions are judged against the same hidden tests.
+- Extended Chromium coverage at 375 x 667 and 1280 x 800 for preview placement, code legibility, horizontal fit and the primary Play action. All 2,102 tests in 117 files passed, along with typecheck and targeted lint.
+- Next up is restoring isolated Judge0 access and validating the launch catalog.
+
 ### 2026-12-02 - Arena reservation readiness
 - Retried launch and expansion catalog validation. The configured isolated Judge0 service was unavailable, so both commands stopped at the first draft with zero validation results. Docker Desktop reports cgroup v2 and has no running Judge0 container. Both catalog milestones remain open.
 - Completed one UI item while catalog validation is blocked. Ready to duel and its server feedback now sit directly below the reservation countdown alongside both players' readiness. During reservations, Ready comes before the problem and editor shortcuts in keyboard order.

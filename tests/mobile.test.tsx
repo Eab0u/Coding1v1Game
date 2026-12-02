@@ -1846,6 +1846,7 @@ it.each([
     expect(note.y + note.height - tools.y).toBeLessThanOrEqual(width < 480 ? 180 : 110);
     expect(tools.y + tools.height).toBeLessThanOrEqual((await page.getByRole('region', { name: 'Player dashboard' }).boundingBox())!.y);
     if (signedIn) {
+      expect(await page.locator('.duel-preview').count()).toBe(0);
       const stats = page.locator('.home-ladder-stats');
       const standing = (await stats.boundingBox())!;
       expect(await stats.innerText()).toContain('800 MMR');
@@ -1856,6 +1857,18 @@ it.each([
       expect((await refresh.boundingBox())!.y).toBeGreaterThan(standing.y + standing.height);
     } else {
       expect(await page.locator('.home-ladder-stats').count()).toBe(0);
+      const preview = page.locator('.duel-preview');
+      expect(await preview.getByRole('heading', { name: 'One problem, two solutions' }).count()).toBe(1);
+      expect(await preview.locator('code').innerText()).toBe('def solve(values):\n    pass');
+      const players = preview.getByRole('list', { name: 'Separate solutions' }).getByRole('listitem');
+      expect(await players.allTextContents()).toEqual(['Your solution', 'Rival’s solution']);
+      const [player, rival] = await Promise.all([players.nth(0).boundingBox(), players.nth(1).boundingBox()]);
+      expect(player!.y).toBe(rival!.y);
+      expect(player!.x + player!.width).toBeLessThan(rival!.x);
+      const previewBounds = (await preview.boundingBox())!;
+      expect(rival!.x + rival!.width).toBeLessThan(previewBounds.x + previewBounds.width);
+      if (width < 480) expect(previewBounds.y).toBeGreaterThan(bounds.y + bounds.height);
+      else expect(previewBounds.x).toBeGreaterThan(bounds.x + bounds.width);
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
 

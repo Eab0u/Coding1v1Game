@@ -120,11 +120,17 @@ export default async function Home() {
             </details>
             <p id="home-streak-note">Consecutive wins across your completed duels. A loss or draw resets the count; cancelled reservations do not count.</p>
             {data.streak === 0 && <p className="home-streak-empty">Your next win starts a new streak.</p>}
-          </Card> : <Card>
-            <div className="preview-header"><Badge tone="accent">Python arena</Badge><Badge>1 vs 1</Badge></div>
-            <h2>Same challenge.<br />Your own approach.</h2>
-            <div className="duel-mark" aria-hidden="true"><span className="player-mark">{">_"}</span><span>VS</span><span className="player-mark">{"</>"}</span></div>
-            <p className="preview-caption">One function. Hidden tests. A place on the ladder.</p>
+          </Card> : <Card className="duel-preview">
+            <h2>One problem, two solutions</h2>
+            <div className="duel-preview-starter">
+              <p>Example shared Python starter</p>
+              <code><span>def</span> solve(values):<br />{"    "}<span>pass</span></code>
+            </div>
+            <ul className="duel-preview-players" role="list" aria-label="Separate solutions">
+              <li>Your solution</li>
+              <li>Rival’s solution</li>
+            </ul>
+            <p className="duel-preview-caption">Write your own solution. The same hidden tests judge both submissions.</p>
           </Card>}
         </section>}
         {!unavailable && user && firstDuelGuide}
