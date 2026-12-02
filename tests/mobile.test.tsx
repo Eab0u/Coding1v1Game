@@ -1598,7 +1598,7 @@ it.each([320, 375, 1280])('keeps friend action recovery feedback readable at %sp
   } finally { await page.close(); }
 });
 
-it.each([320, 375, 1280])('keeps ordered scoring cards readable at %spx', async width => {
+it.each([320, 375, 1280])('keeps ordered scoring rows readable at %spx', async width => {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Home())}`);
@@ -1611,17 +1611,25 @@ it.each([320, 375, 1280])('keeps ordered scoring cards readable at %spx', async 
     expect(await rules.isVisible()).toBe(true);
     expect(await rules.locator(':scope > li').count()).toBe(3);
     expect(await rules.textContent()).toContain('median of three runs');
-    const cards = await rules.locator(':scope > li').all();
-    const bounds = [];
-    for (const card of cards) {
-      const box = (await card.boundingBox())!;
-      bounds.push(box);
+    expect(await rules.evaluate(el => getComputedStyle(el).listStyleType)).toBe('decimal');
+    const rows = await rules.getByRole('listitem').all();
+    let previousBottom = 0;
+    for (const row of rows) {
+      const box = (await row.boundingBox())!;
+      expect(box.y).toBeGreaterThanOrEqual(previousBottom);
+      previousBottom = box.y + box.height;
       expect(box.x).toBeGreaterThanOrEqual(0);
       expect(box.x + box.width).toBeLessThanOrEqual(width);
-      expect(await card.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(49, 46, 43)');
+      const heading = (await row.getByRole('heading').boundingBox())!;
+      const description = (await row.locator('p').boundingBox())!;
+      if (width < 761) {
+        expect(description.x).toBeCloseTo(heading.x);
+        expect(description.y).toBeGreaterThanOrEqual(heading.y + heading.height);
+      } else {
+        expect(description.x).toBeGreaterThan(heading.x);
+        expect(description.y).toBeCloseTo(heading.y);
+      }
     }
-    if (width < 760) expect(bounds[1].y).toBeGreaterThanOrEqual(bounds[0].y + bounds[0].height);
-    else expect(bounds[1].x).toBeGreaterThan(bounds[0].x);
     await page.keyboard.press('Space');
     expect(await rules.isVisible()).toBe(false);
     expect(await summary.evaluate(el => el === document.activeElement)).toBe(true);

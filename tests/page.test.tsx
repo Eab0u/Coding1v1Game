@@ -217,8 +217,10 @@ it.each([false, true])("explains ordered best-attempt scoring for signedIn=%s", 
   expect(rules).toHaveAccessibleDescription(/best judged attempt counts.*weaker later attempt does not replace it/i);
   const steps = rules.querySelectorAll(":scope > li");
   expect(steps).toHaveLength(3);
+  expect(screen.getAllByRole("heading", { level: 3 }).filter(heading => rules.contains(heading)).map(heading => heading.textContent))
+    .toEqual(["Hidden tests passed", "Benchmark CPU time", "Submission time"]);
   expect(steps[0]).toHaveTextContent("Pass the most hidden tests");
-  expect(steps[1]).toHaveTextContent("median of three runs: the middle CPU time");
+  expect(steps[1]).toHaveTextContent("median of three runs (the middle CPU time)");
   expect(steps[2]).toHaveTextContent("earlier submission of the selected attempt");
   expect(steps[2]).toHaveTextContent("An exact tie is a draw");
 });

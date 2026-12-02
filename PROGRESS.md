@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Home scoring guide
+- Retried launch and expansion catalog validation. The configured Judge0 endpoint was unreachable. Each batch stopped at its first draft with zero results, so both milestones remain open.
+- Replaced the home scoring cards with compact numbered rules. Labels and explanations align on desktop and stack on phones. The guide retains best-attempt, median CPU time and draw guidance.
+- Updated component tests for scoring order and Chromium checks for layout and keyboard operation at 320, 375 and 1280 pixels. All 2,120 tests across 117 files passed. Lint and typecheck passed.
+- Next, restore isolated Judge0 access and validate problems 1–20.
+
 ### 2026-12-02 - Player hub navigation
 - Retried launch and expansion catalog validation. The configured isolated Judge0 endpoint was unreachable. Both batches stopped at their first draft with zero results, so both catalog milestones remain open.
 - Reworked the signed-in account hub into full-width links with short descriptions of profile, friends and leaderboard content. Visually separated sign-out and kept Play first.
