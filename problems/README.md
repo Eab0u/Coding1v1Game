@@ -703,3 +703,22 @@ limits require sandbox calibration, solution agreement and three baseline
 timeouts for every benchmark. This draft is private, unpublished and unapproved.
 
 Validate with: npm run problems -- validate problems/drafts/relay-basin-storage.json
+
+### Relay Paired Recharge
+
+`drafts/relay-paired-recharge.json` asks for the shortest nonempty even-length
+block of signed charge readings that reaches a target. The reference keeps an
+increasing deque of prefix sums for each index parity. A later prefix with a
+smaller or equal sum dominates an earlier one of the same parity. Once a start
+qualifies, using it again can only produce a longer block. Each prefix enters
+and leaves its deque at most once, giving O(n) time and O(n) extra space.
+
+The quadratic baseline visits even-length blocks from each start and stops
+at its first qualifying block. The two 100,000-reading benchmarks require
+2.5 billion candidate visits each. The constant series reaches 10 billion only
+as a full block, and every even block of the alternating series sums to zero.
+Data-only fixture tests also compare the deque scan with exhaustive enumeration
+on 2,000 seeded inputs. The proposed 2-second CPU and 64-MiB limits still
+require isolated Judge0 validation.
+
+Validate with: npm run problems -- validate problems/drafts/relay-paired-recharge.json

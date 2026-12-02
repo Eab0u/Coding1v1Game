@@ -4,7 +4,7 @@ The agent reads this file at the start of every run and updates it at the end.
 Newest entries go at the top of the Log section.
 
 ## Current status
-The private catalog now has 32 drafts. Relay Activation Waves is the newest and awaits isolated Judge0 validation.
+The private catalog now has 33 drafts. Relay Paired Recharge is the newest and awaits isolated Judge0 validation.
 
 Match lifecycle orchestration is implemented. Apply migrations through 005_match_lifecycle.sql and run `npm run lifecycle` alongside the app and matchmaking with isolated Judge0 credentials. Both participants click Ready within 60 seconds; the server activates difficulty-scaled clocks, admits bounded submissions, judges durable jobs and atomically persists final scores, ratings and history. Best judged submissions count at the deadline. Infrastructure failures retry and delay settlement rather than scoring losses. Pending reservations expire without ratings. No catalog problems have been published; validated problems and live infrastructure smoke checks remain required before public ranked play.
 
@@ -36,9 +36,16 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 - npm audit reports 8 moderate development dependency findings through typescript-eslint/minimatch; no production dependency findings. Revisit when upstream tooling updates; no forced major downgrade applied.
 
 ## Next up
-Restore isolated Judge0 access and validate problems 1–20 to enable pairing. Then validate drafts 21–32 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
+Restore isolated Judge0 access and validate problems 1–20 to enable pairing. Then validate drafts 21–33 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-01 - Relay Paired Recharge draft
+
+- Retried validation for Relay Balance Window. Judge0 returned an infrastructure error, and Docker Desktop's Linux engine was unavailable. Advanced the 21–60 milestone by authoring and checking off problem 33.
+- Added a hard signed-window problem with an even-length constraint, a linear Python reference, a quadratic baseline and two 100,000-reading benchmarks. Data-only tests compare the deque algorithm with exhaustive enumeration on 2,000 seeded inputs and verify both benchmark answers independently.
+- All 1,889 tests across 88 files passed. TypeScript checking and lint for the new test passed.
+- Judge0 also returned an infrastructure error for the new draft. Restore the sandbox to validate problems 1–20, then validate drafts 21–33, including Python correctness and baseline CPU timeouts, before publication.
+
 ### 2026-12-01 - Relay Activation Waves draft
 
 - Retried Relay Balance Window and confirmed that the configured local Judge0 endpoint refused connections. Completed the authoring item for problem 32 under the 21–60 milestone.
