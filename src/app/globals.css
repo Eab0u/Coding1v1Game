@@ -259,9 +259,9 @@ code { font-family: var(--font-mono); }
 .profile-climb[data-trend="gain"] { --rating-trend-color: var(--color-success); }
 .profile-climb[data-trend="loss"] { --rating-trend-color: var(--color-danger); }
 .rating-chart { position: relative; color: var(--rating-trend-color); background: var(--color-bg); border-radius: var(--radius-sm); }
-.rating-change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
-.rating-change strong { color: var(--rating-trend-color); font-size: 1.5rem; }
-.rating-change span, .rating-axis, .rating-timeline { color: var(--color-muted); font-size: .875rem; }
+.profile-rating-change { display: flex; flex-wrap: wrap; align-items: baseline; gap: 8px; }
+.profile-rating-change strong { color: var(--rating-trend-color); font-size: 1.5rem; }
+.profile-rating-change span, .rating-axis, .rating-timeline { color: var(--color-muted); font-size: .875rem; }
 .rating-plot { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 8px; }
 .rating-axis { display: flex; flex-direction: column; justify-content: space-between; padding: 14px 0; font-variant-numeric: tabular-nums; }
 .rating-chart svg { display: block; width: 100%; height: 180px; }

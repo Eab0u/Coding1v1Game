@@ -40,6 +40,11 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Periodic quality and UI/UX review
+- Reviewed the recent catalog CLI changes, daily challenge disclosure, results banner and score comparison against the design guidance. Also checked profile rating history and the shared loading and recovery screens.
+- Fixed a global CSS collision that applied the post-match badge's indentation and entrance animation to profile rating history. The MMR value and its caption now use the profile's wrapping layout and spacing.
+- Extended the Chromium profile regression at 320, 375 and 1280 px to check the layout and absence of animation. All 2,088 tests passed, along with lint and typecheck. Catalog execution still depends on the isolated Judge0 deployment.
+
 ### 2026-12-02 - Catalog validation blocked before execution
 - Selected problems 1–20 as the prerequisite for ranked pairing and retried both catalog batches. Launch stopped at Relay Balance Window and expansion stopped at Relay Stable Captures. Both returned zero results.
 - A direct Judge0 request returned `ECONNREFUSED`. The Docker engine reports cgroup v2 and has no Judge0 container. Both catalog milestones remain open pending a compatible isolated deployment. No draft Python ran and no problems were published.

@@ -60,7 +60,7 @@ export default async function Profile({ params }: { params: Promise<{ username: 
         <Card className="profile-climb" data-trend={values.length ? trend : undefined}><h2>Rating journey</h2>{values.length ? <>
           <p>Last {data.ratings.length} rated {data.ratings.length === 1 ? "duel" : "duels"} · {Math.round(values[0])} → {Math.round(values.at(-1)!)} MMR</p>
           <p id="rating-window-note" className="rating-window-note">Showing {data.ratings.length} of up to 50 recent rated duels. Older rated duels may fall outside this window. The all-time record above includes every completed duel, including unrated duels.</p>
-          <p className="rating-change"><strong>{change > 0 ? "+" : ""}{change} MMR</strong><span>over this history window</span></p>
+          <p className="profile-rating-change"><strong>{change > 0 ? "+" : ""}{change} MMR</strong><span>over this history window</span></p>
           <div className="rating-plot">
             <div className="rating-axis" aria-hidden="true"><span>{high} MMR</span><span>{(high + low) / 2} MMR</span><span>{low} MMR</span></div>
             <div className="rating-chart">

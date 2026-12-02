@@ -1058,13 +1058,16 @@ it('keeps rating scales, timeline and history data usable at phone and desktop w
     for (const width of [320, 375, 1280]) {
       await page.setViewportSize({width, height:900});
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
-      for (const selector of ['.rating-axis', '.rating-chart', '.rating-timeline', '.rating-change', '.rating-window-note']) {
+      for (const selector of ['.rating-axis', '.rating-chart', '.rating-timeline', '.profile-rating-change', '.rating-window-note']) {
         const element = page.locator(selector);
         expect(await element.isVisible()).toBe(true);
         const bounds = (await element.boundingBox())!;
         expect(bounds.x).toBeGreaterThanOrEqual(0);
         expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
       }
+      const trend = page.locator('.profile-rating-change');
+      expect(await trend.evaluate(el => getComputedStyle(el).display)).toBe('flex');
+      expect(await trend.evaluate(el => getComputedStyle(el).animationName)).toBe('none');
       const summary = page.getByText('Rating history data', {exact:true});
       const markers = await page.locator('.rating-chart').evaluate(chart => {
         const plot = chart.getBoundingClientRect();

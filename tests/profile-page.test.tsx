@@ -87,7 +87,7 @@ it.each([
 ])('labels rating history honestly for $before to $after MMR', async ({before, after, change, low, high}) => {
   mocks.load.mockResolvedValue({username:'Ada',rating:after,record:{wins:0,losses:0,draws:0},history:[],ratings:[{rating_before:before,rating_after:after,completed_at:new Date('2026-01-02T01:00:00Z')}]});
   const {container} = render(await Profile({params}));
-  expect(container.querySelector('.rating-change strong')).toHaveTextContent(change);
+  expect(container.querySelector('.profile-rating-change strong')).toHaveTextContent(change);
   expect(container.querySelector('.rating-axis')).toHaveTextContent(`${high} MMR${(high + low) / 2} MMR${low} MMR`);
   const trend = change.startsWith('+') ? 'gain' : change.startsWith('-') ? 'loss' : 'flat';
   expect(container.querySelector('.profile-climb')).toHaveAttribute('data-trend', trend);
@@ -107,7 +107,7 @@ it('scales the chart to intermediate peaks and shows the whole window change', a
   ]});
   const {container} = render(await Profile({params}));
   expect(screen.getByRole('img')).toHaveAccessibleName(/from 800 to 810 MMR; vertical scale 780 to 1020 MMR/);
-  expect(container.querySelector('.rating-change strong')).toHaveTextContent('+10 MMR');
+  expect(container.querySelector('.profile-rating-change strong')).toHaveTextContent('+10 MMR');
   expect(container.querySelector('.profile-climb')).toHaveTextContent('Last 2 rated duels');
 });
 
@@ -118,7 +118,7 @@ it('rounds the full history window once rather than adding rounded duel changes'
     {rating_before:800.9,rating_after:801.3,completed_at:new Date('2026-01-03Z')},
   ]});
   const {container} = render(await Profile({params}));
-  expect(container.querySelector('.rating-change strong')).toHaveTextContent('+1 MMR');
+  expect(container.querySelector('.profile-rating-change strong')).toHaveTextContent('+1 MMR');
   expect(Array.from(container.querySelectorAll('.rating-history-change')).map(el => el.textContent)).toEqual(Array(3).fill('0 MMR change'));
 });
 
@@ -166,10 +166,10 @@ it.each([[800.4, 800.6], [800.6, 800.4], [800.4, 801.8], [801.8, 800.4]])('agree
   mocks.load.mockResolvedValue({username:'Ada',rating:after,record:{wins:1,losses:0,draws:0},ratings:[{rating_before:before,rating_after:after,completed_at:new Date('2026-01-01Z')}],history:[{id:'1',title:'Test',opponent:'Bob',result:'WIN',delta,completed_at:new Date('2026-01-01Z')}]});
   const {container} = render(await Profile({params}));
   const expected = `${Math.round(delta) > 0 ? '+' : ''}${Math.round(delta) || 0} MMR`;
-  expect(container.querySelector('.rating-change strong')?.textContent).toBe(expected);
+  expect(container.querySelector('.profile-rating-change strong')?.textContent).toBe(expected);
   expect(container.querySelector('.rating-history-change')?.textContent).toBe(`${expected} change`);
   expect(screen.getByRole('list', {name:'Recent duel history'})).toHaveTextContent(`Rating change: ${expected}`);
-  expect(container.querySelector('.rating-change strong')).not.toHaveTextContent('-0 MMR');
+  expect(container.querySelector('.profile-rating-change strong')).not.toHaveTextContent('-0 MMR');
 });
 
 
