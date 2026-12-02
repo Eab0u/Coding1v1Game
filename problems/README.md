@@ -21,6 +21,19 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Median Coverage
+
+Count captures whose lower median meets a required strength. Map qualifying
+readings to +1 and the rest to -1. A capture qualifies when its balance is
+strictly positive. Each new prefix differs from the previous one by one, so
+the reference updates the number of earlier prefixes strictly below it by
+crossing a single frequency bucket. This takes O(n) time and O(n) space.
+The quadratic baseline counts qualifying readings separately for each start.
+
+Fixture tests sort captures on 2,000 seeded inputs and verify three
+100,000-reading benchmarks with rising, falling and revisited balances.
+Isolated Judge0 validation is pending.
+
 ### Relay Noise Threshold
 
 Count contiguous captures whose bitwise XOR is strictly below a limit.

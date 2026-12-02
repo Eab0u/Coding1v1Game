@@ -4,7 +4,7 @@ The agent reads this file at the start of every run and updates it at the end.
 Newest entries go at the top of the Log section.
 
 ## Current status
-The private catalog now has 45 drafts. Relay Broadcast Latency is the newest and awaits isolated Judge0 validation.
+The private catalog now has 46 drafts. Relay Median Coverage is the newest and awaits isolated Judge0 validation.
 
 Match lifecycle orchestration is implemented. Apply migrations through 005_match_lifecycle.sql and run `npm run lifecycle` alongside the app and matchmaking with isolated Judge0 credentials. Both participants click Ready within 60 seconds; the server activates difficulty-scaled clocks, admits bounded submissions, judges durable jobs and atomically persists final scores, ratings and history. Best judged submissions count at the deadline. Infrastructure failures retry and delay settlement rather than scoring losses. Pending reservations expire without ratings. No catalog problems have been published; validated problems and live infrastructure smoke checks remain required before public ranked play.
 
@@ -31,14 +31,20 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 - SQL migrations are transactional and tracked in Postgres. PGlite executes schema tests without an external database.
 
 ## Blockers
-- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Broadcast Latency returned infrastructure errors from the configured sandbox.
+- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Median Coverage returned infrastructure errors from the configured sandbox.
 - Docker daemon is not running in this environment, so Docker Postgres startup and the network migration runner were not exercised. The SQL itself passes embedded Postgres tests.
 - npm audit reports 8 moderate development dependency findings through typescript-eslint/minimatch; no production dependency findings. Revisit when upstream tooling updates; no forced major downgrade applied.
 
 ## Next up
-Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–45 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
+Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–46 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-01 - Relay Median Coverage draft
+- Checked off problem 46 authoring under the 21–60 milestone. Added a hard lower-median counting problem with a linear prefix-balance solution, a quadratic baseline and three 100,000-reading benchmarks.
+- Fixed the draft's constraints field to match the parser schema. All 1,936 tests across 102 files passed, including sorted-capture comparisons on 2,000 seeded inputs and independent benchmark counts. Lint and typecheck passed.
+- Judge0 returned infrastructure errors for both Relay Balance Window and Relay Median Coverage. Python execution and timeout checks remain pending. No drafts were published.
+- Next priority is to restore isolated Judge0 access and validate problems 1–20.
+
 ### 2026-12-01 - Home Play in the first viewport
 - Moved the hero ahead of the dashboard refresh card and section shortcuts in page order. The refresh guidance and direct links sit immediately above the dashboard cards.
 - Chromium verified the entire idle Play action before scrolling at 375x667 and 1280x800 for guests and signed-in players with a daily challenge and populated signed-in history. Tests cover keyboard order from the header through Play, refresh and the available shortcuts.
