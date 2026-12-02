@@ -13,6 +13,7 @@ afterEach(() => {
   process.argv = argv;
   process.exitCode = exitCode;
   vi.unstubAllEnvs();
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
   vi.clearAllMocks();
 });
@@ -62,6 +63,26 @@ it("prints successful validation results without failure guidance", async () => 
 });
 
 const secondDraft = "problems/drafts/relay-balance-window.json";
+
+it("stops launch catalog validation when the judge transport refuses the connection", async () => {
+  const fetch = vi.fn().mockRejectedValue(new TypeError("fetch failed", {
+    cause: Object.assign(new Error("Connection refused"), { code: "ECONNREFUSED" }),
+  }));
+  vi.stubGlobal("fetch", fetch);
+  mocks.validate.mockImplementation(async (...args) => {
+    const pipeline = await vi.importActual<typeof import("../src/lib/problem-pipeline")>("../src/lib/problem-pipeline");
+    return pipeline.validateAndPublish(args[0], args[1], args[2]);
+  });
+  const error = vi.spyOn(console, "error").mockImplementation(() => {});
+  const log = vi.spyOn(console, "log").mockImplementation(() => {});
+  await run("validate", secondDraft);
+  expect(fetch).toHaveBeenCalled();
+  expect(process.exitCode).toBe(1);
+  expect(mocks.validate).toHaveBeenCalledTimes(1);
+  expect(mocks.pool).not.toHaveBeenCalled();
+  expect(error).toHaveBeenCalledWith(expect.stringContaining("relay-basin-storage.json"));
+  expect(JSON.parse(log.mock.calls[0][0])).toEqual([]);
+});
 
 it("validates multiple drafts in order without opening a database connection", async () => {
   mocks.validate.mockResolvedValue({ validated: true });

@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Launch catalog validation blocked
+- Prioritized problems 1–20 because ranked pairing requires published problems. The configured Judge0 endpoint refused TCP connections. Relay Balance Window and Relay Stable Captures stopped before sandbox execution. Docker Desktop reports cgroup v2 and has no Judge0 container. Both catalog milestones remain open.
+- Added a CLI regression that passes a refused connection through the judge adapter and validation pipeline. It verifies that batch validation stops on the first draft, reports no successful results, and opens no database connection.
+- All 2,073 existing tests across 117 files passed. All 10 CLI tests passed after adding the regression. TypeScript checks passed.
+- Next, restore a reachable isolated Judge0 deployment and validate problems 1–20 before publication.
+
 ### 2026-12-02 - Catalog validation retry
 - Prioritized validation of the first 20 problems because ranked matchmaking needs a validated catalog. The configured Judge0 endpoint refused TCP connections. Relay Balance Window and Relay Stable Captures both stopped before sandbox execution.
 - Docker Desktop reports cgroup v2 and has no Judge0 container. Both catalog milestones remain open. Restore a reachable isolated Judge0 deployment and rerun validation for the launch catalog first.
