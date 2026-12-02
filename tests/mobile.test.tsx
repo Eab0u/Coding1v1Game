@@ -2483,8 +2483,11 @@ it.each([320, 375, 1280])('shows New match first and preserves the keyboard comp
   expect(await page.getByRole('heading',{name:'Player comparison'}).evaluate(el=>el===document.activeElement)).toBe(true);
   const comparison = page.getByRole('table', { name: 'Player comparison' });
   expect(await comparison.getByRole('columnheader', { name: `Opponent ${opponent.username}` }).count()).toBe(1);
+  const deciding = comparison.getByRole('rowheader', { name: /Hidden tests passed.*Decided the duel/ });
+  expect(await deciding.getByText('Decided the duel').isVisible()).toBe(true);
+  expect(await deciding.evaluate(el => getComputedStyle(el).boxShadow)).not.toBe('none');
   for (const [metric, values] of [
-    ['Hidden tests passed', ['8 / 8', '0 / 8']],
+    ['Hidden tests passed Decided the duel', ['8 / 8', '0 / 8']],
     ['Benchmark CPU', ['12.00 ms', '1000.00 ms']],
     ['Submitted after start', ['1.00 s', 'No submission']],
   ] as const) {

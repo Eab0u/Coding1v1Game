@@ -80,6 +80,8 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
 
 ## Backlog (check off as done)
 
+- [x] Highlight the deciding metric in the results comparison table with a visible text label and accent. Use saved score precision, omit the marker for draws or unverifiable results, and verify the layout at phone and desktop widths.
+
 - [x] Turn the guest home duel preview into a visual flow from the shared Python starter through two independent solutions to the same hidden tests. Keep the sign-in action first and verify the flow fits on phones and desktop.
 
 - [x] Replace the home footer slogan with a shortcut back to the primary duel action. Give it a full-width touch target on phones and verify that keyboard activation returns to the welcome heading with Play or Sign in to play next in tab order. Hide the shortcut when the dashboard is unavailable.

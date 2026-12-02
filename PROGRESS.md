@@ -40,6 +40,13 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Deciding metric in duel results
+
+- Both catalog validation batches stopped on their first draft because the isolated Judge0 endpoint was unreachable. Both milestones remain open.
+- The results comparison highlights the deciding row and labels it “Decided the duel.” The table and explanation use the same full-precision score comparison. Draws and results whose saved metrics cannot explain the recorded outcome omit the marker.
+- All 2,138 tests across 119 files passed, including Chromium checks at 320, 375 and 1280 pixels. Lint and typecheck passed.
+- Next, restore isolated Judge0 access and validate the launch catalog.
+
 ### 2026-12-02 - Guest duel preview flow
 
 - Both catalog validation commands stopped at the first draft because the isolated Judge0 endpoint was unavailable. Both milestones remain open.

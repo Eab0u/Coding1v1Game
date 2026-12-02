@@ -9,6 +9,25 @@ beforeEach(()=>localStorage.clear());
 function scoreCell(metric: string, playerIndex: number) {
  return within(screen.getByRole('row', {name: new RegExp('^' + metric)})).getAllByRole('cell')[playerIndex];
 }
+it('marks the deciding comparison row only when saved scores support the outcome', () => {
+ const [you, opponent] = players;
+ const result: DuelResult = { title: 'Saved duel', outcome: 'WIN', players };
+ const view = render(<Results result={result} />);
+ const table = within(screen.getByRole('table', { name: 'Player comparison' }));
+ const marked = () => table.queryByRole('rowheader', { name: /decided the duel/i });
+ expect(marked()).toHaveTextContent('Hidden tests passed');
+ view.rerender(<Results result={{...result, players: [you, {...opponent, passed: you.passed}]}} />);
+ expect(marked()).toHaveTextContent('Benchmark CPU');
+ view.rerender(<Results result={{...result, outcome: 'LOSS', players: [{...you, submitted: 1250.004}, {...you, username: opponent.username}]}} />);
+ expect(marked()).toHaveTextContent('Submitted after start');
+ expect(within(marked()!.closest('tr')!).getAllByText('1.25 s')).toHaveLength(2);
+ view.rerender(<Results result={{...result, outcome: 'DRAW', players: [you, {...you, username: opponent.username}]}} />);
+ expect(marked()).toBeNull();
+ view.rerender(<Results result={{...result, outcome: 'LOSS'}} />);
+ expect(marked()).toBeNull();
+ view.rerender(<Results result={{...result, players: [you, {...opponent, cpu: null}]}} />);
+ expect(marked()).toBeNull();
+});
 it.each([0,1])('associates saved score guidance with participant %s through score recovery',index=>{
  const result:DuelResult={title:'Saved duel',outcome:'DRAW',players:players.map(p=>({...p}))};
  const view=render(<Results result={result}/>);

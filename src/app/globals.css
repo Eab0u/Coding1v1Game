@@ -579,6 +579,9 @@ summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
 .result-score-table tbody td { font-weight: 700; font-variant-numeric: tabular-nums; }
 .result-score-table small { display: block; color: var(--color-muted); font-weight: 400; }
 .result-score-table thead small { margin-bottom: var(--space-1); }
+.result-score-deciding { background: color-mix(in srgb, var(--color-accent) 12%, transparent); }
+.result-score-deciding th { box-shadow: inset 3px 0 var(--color-accent); }
+.result-score-deciding th small { color: var(--color-success); margin-block-start: var(--space-1); }
 .result-actions { display: flex; flex-wrap: wrap; gap: 1rem; }
 @keyframes rating-arrive { from { opacity: 0; transform: translateY(12px) scale(.8); } to { opacity: 1; transform: none; } }
 @media (max-width: 600px) {

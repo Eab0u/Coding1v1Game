@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 import { DuelFeedback, useDuelFeedback } from "./duel-feedback";
 import { Rematch } from "./rematch";
 import type { DuelResult } from "../lib/results";
-import { explainResult } from "../lib/result-explanation";
+import { describeResult, type DecidingMetric } from "../lib/result-explanation";
 import { ratingTier } from "../lib/profile";
 import { Badge } from "./ui";
 import { DuelDate } from "./duel-date";
@@ -18,7 +18,7 @@ function validRating(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
-function ScoreComparison({players}: {players: DuelResult["players"]}) {
+function ScoreComparison({players, metric}: {players: DuelResult["players"]; metric?: DecidingMetric}) {
   const scores = players.map(player => {
     const countsMissing = player.passed === null && player.total === null;
     const countsValid = hasSubmissionScore(player);
@@ -33,16 +33,22 @@ function ScoreComparison({players}: {players: DuelResult["players"]}) {
       cpuLabel: validTime(player.cpu) ? (fallback ? "Fallback benchmark CPU" : "Median benchmark CPU") : null,
     };
   });
+  const rows = [
+    { key: "tests", label: "Hidden tests passed" },
+    { key: "cpu", label: "Benchmark CPU" },
+    { key: "submitted", label: "Submitted after start" },
+  ] as const;
   return <table className="card result-score-table" aria-labelledby="player-comparison">
     <thead><tr><th scope="col">Scoring metric</th>{scores.map(({username}, index) =>
       <th scope="col" key={username}><small>{index === 0 ? "You" : "Opponent"}</small>{username}</th>
     )}</tr></thead>
     <tbody>
-      <tr><th scope="row">Hidden tests passed</th>{scores.map(score => <td key={score.username}>{score.tests}</td>)}</tr>
-      <tr><th scope="row">Benchmark CPU</th>{scores.map(score =>
-        <td key={score.username}>{score.cpu}{score.cpuLabel && <small>{score.cpuLabel}</small>}</td>
-      )}</tr>
-      <tr><th scope="row">Submitted after start</th>{scores.map(score => <td key={score.username}>{score.submitted}</td>)}</tr>
+      {rows.map(({key, label}) => <tr key={key} className={key === metric ? "result-score-deciding" : undefined}>
+        <th scope="row">{label}{key === metric && <small>Decided the duel</small>}</th>
+        {scores.map(score => <td key={score.username}>
+          {score[key]}{key === "cpu" && score.cpuLabel && <small>{score.cpuLabel}</small>}
+        </td>)}
+      </tr>)}
     </tbody>
   </table>;
 }
@@ -57,6 +63,7 @@ function RatingChange({before,after}:{before:number;after:number}) {
 }
 export function Results({result,matchId}:{result:DuelResult;matchId?:string}) {
   const viewer = result.players[0];
+  const decision = describeResult(result);
   const feedback=useDuelFeedback();
   const {notify}=feedback;
   const cue=result.outcome==="WIN" ? "win" : result.outcome==="LOSS" ? "loss" : "draw";
@@ -84,11 +91,11 @@ export function Results({result,matchId}:{result:DuelResult;matchId?:string}) {
       </div>
     </section>
     {matchId && <Rematch id={matchId}/>}
-    <section className="card result-explanation" aria-labelledby="scoring-explanation"><h2 id="scoring-explanation">How this duel was decided</h2><p>{explainResult(result)}</p></section>
+    <section className="card result-explanation" aria-labelledby="scoring-explanation"><h2 id="scoring-explanation">How this duel was decided</h2><p>{decision.text}</p></section>
     <section className="card result-metrics-guide" aria-labelledby="metrics-guide-title"><details className="result-metrics-details"><summary id="metrics-guide-title">Reading the comparison</summary><p>Each player’s best judged submission counts, even if a later attempt was weaker.</p><dl><div><dt>Benchmark CPU</dt><dd>Milliseconds of CPU time on the largest tests, using the median of three runs. Lower is better when hidden test counts tie.</dd></div><div><dt>Submission time</dt><dd>Seconds from the start of the duel to that best submission. Earlier wins only when correctness and CPU time tie.</dd></div></dl><p>Displayed times are rounded; scoring uses saved precision. Missing historical metrics are shown as not recorded. Invalid saved times are shown as unavailable; the recorded match outcome still applies.</p></details></section>
     {result.players.length > 0 && <>
       <h2 id="player-comparison" tabIndex={-1}>Player comparison</h2>
-      <ScoreComparison players={result.players} />
+      <ScoreComparison players={result.players} metric={decision.metric} />
     </>}
     <div className="result-players">{result.players.map((p,i)=><section className="card result-player" key={p.username} aria-label={i===0?"Your result":"Opponent result"}><p className="eyebrow">{i===0?"YOU":"OPPONENT"}</p><h2 id={`result-player-${i}`}><Link href={`/profile/${encodeURIComponent(p.username)}`}>{p.username}</Link></h2>
       {validRating(p.before) && validRating(p.after) ? <div className="result-rating"><strong>{Math.round(p.after)} MMR</strong>{i!==0 && <RatingChange before={p.before} after={p.after}/>}<p>Previously {Math.round(p.before)}</p><small>Rating change is rounded after subtracting the saved MMR totals.</small></div>:p.before===null && p.after===null?<p>Rating not recorded</p>:<div className="result-rating"><strong>Rating unavailable</strong><p>The saved rating change could not be verified. The recorded match outcome still applies.</p></div>}
