@@ -98,3 +98,16 @@ it("rejects multiple publication paths before opening a database connection", as
   expect(mocks.pool).not.toHaveBeenCalled();
   expect(mocks.validate).not.toHaveBeenCalled();
 });
+
+it.each(["JUDGE0_URL", "JUDGE0_PYTHON_LANGUAGE_ID"])("blocks publication when %s is missing", async setting => {
+  vi.resetModules();
+  vi.stubEnv("JUDGE0_URL", "https://sandbox.invalid");
+  vi.stubEnv("JUDGE0_PYTHON_LANGUAGE_ID", "71");
+  vi.stubEnv("DATABASE_URL", "postgres://private-database");
+  vi.stubEnv(setting, undefined);
+  process.argv = ["node", "scripts/problems.ts", "publish", secondDraft];
+
+  await expect(import("../scripts/problems")).rejects.toThrow("An isolated Judge0 deployment is required");
+  expect(mocks.validate).not.toHaveBeenCalled();
+  expect(mocks.pool).not.toHaveBeenCalled();
+});

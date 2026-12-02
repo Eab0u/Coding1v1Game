@@ -40,6 +40,11 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Catalog validation blocked by Judge0
+- Prioritized problems 1–20 because matchmaking requires published problems. Retried Relay Balance Window from the launch catalog and Relay Stable Captures from the second milestone. Both attempts failed to reach the configured isolated Judge0 endpoint before executing Python.
+- Docker is running with cgroup v2 and has no Judge0 container. Both milestones remain unchecked. Restore an isolated Judge0 deployment and validate the first 20 drafts before publishing them.
+- The full suite passed with 2,071 tests across 117 files. Added two CLI regression cases proving publication stops before validation or a database connection when either required Judge0 setting is missing. All nine CLI tests passed in a separate run with the new cases.
+
 ### 2026-12-02 - Play in the signed-in account overview
 - Put Play directly below current MMR and tier in the ranked-duel card, ahead of tier and scoring guidance. Moved the refresh panel below the player hub.
 - Chromium fixtures verified the full idle button and MMR before scrolling at 320 × 667, 375 × 667 and 1280 × 800. Keyboard coverage follows Play, sound, tier guidance, player hub links, sign-out and Refresh in order. The account interaction test still covers joining matchmaking and opening a reserved arena with a mocked socket.
