@@ -2069,7 +2069,8 @@ it.each([320, 375, 1280])('shows New match first and preserves the keyboard comp
  const page=await browser.newPage({viewport:{width,height:600}});
  try {
   const player={username:'Ada',before:800,after:808,passed:8,total:8,cpu:12,submitted:1000};
-  await page.setContent(`<style>${readFileSync('src/app/globals.css','utf8')}</style>${renderToStaticMarkup(<Results result={{title:'Relay Capture Charge',completedAt:'2026-12-02T23:45:00Z',outcome:'WIN',players:[player,{...player,username:'Bob'}]}}/>)}`);
+  const opponent = {...player, username:'abcdefghijklmnopqrstuvwx', passed:0, cpu:1000, submitted:null};
+  await page.setContent(`<style>${readFileSync('src/app/globals.css','utf8')}</style>${renderToStaticMarkup(<Results result={{title:'Relay Capture Charge',completedAt:'2026-12-02T23:45:00Z',outcome:'WIN',players:[player,opponent]}}/>)}`);
   const banner = page.getByRole('region', { name: 'Match outcome' });
   const newMatch = banner.getByRole('link', { name: 'New match' });
   expect(await page.getByRole('link', { name: 'New match' }).count()).toBe(1);
@@ -2089,6 +2090,23 @@ it.each([320, 375, 1280])('shows New match first and preserves the keyboard comp
   expect(bounds.x+bounds.width).toBeLessThanOrEqual(width);
   await page.keyboard.press('Enter');
   expect(await page.getByRole('heading',{name:'Player comparison'}).evaluate(el=>el===document.activeElement)).toBe(true);
+  const comparison = page.getByRole('table', { name: 'Player comparison' });
+  expect(await comparison.getByRole('columnheader', { name: `Opponent ${opponent.username}` }).count()).toBe(1);
+  for (const [metric, values] of [
+    ['Hidden tests passed', ['8 / 8', '0 / 8']],
+    ['Benchmark CPU', ['12.00 ms', '1000.00 ms']],
+    ['Submitted after start', ['1.00 s', 'No submission']],
+  ] as const) {
+    const row = comparison.getByRole('row').filter({ has: page.getByRole('rowheader', { name: metric }) });
+    const cells = row.getByRole('cell');
+    const positions = [];
+    for (const [index, value] of values.entries()) {
+      expect(await cells.nth(index).textContent()).toContain(value);
+      positions.push((await cells.nth(index).boundingBox())!);
+    }
+    expect(positions[0].y).toBeCloseTo(positions[1].y);
+    expect(positions[1].x + positions[1].width).toBeLessThanOrEqual(width);
+  }
   await page.keyboard.press('Tab');
   expect(await page.getByRole('link',{name:'Ada',exact:true}).evaluate(el=>el===document.activeElement)).toBe(true);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBe(true);

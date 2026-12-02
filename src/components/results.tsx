@@ -18,6 +18,35 @@ function validRating(value: unknown): value is number {
   return typeof value === "number" && Number.isFinite(value) && value >= 0;
 }
 
+function ScoreComparison({players}: {players: DuelResult["players"]}) {
+  const scores = players.map(player => {
+    const countsMissing = player.passed === null && player.total === null;
+    const countsValid = hasSubmissionScore(player);
+    const fallback = countsValid && player.passed === 0 && player.submitted === null;
+    return {
+      username: player.username,
+      tests: countsMissing ? "Not recorded" : countsValid ? `${player.passed} / ${player.total}` : "Unavailable",
+      cpu: player.cpu === null ? "Not recorded" : validTime(player.cpu) ? `${player.cpu.toFixed(2)} ms` : "Unavailable",
+      submitted: validTime(player.submitted)
+        ? `${(player.submitted / 1000).toFixed(2)} s`
+        : player.submitted === null && countsMissing ? "Not recorded" : fallback ? "No submission" : "Unavailable",
+      fallback,
+    };
+  });
+  return <table className="card result-score-table" aria-labelledby="player-comparison">
+    <thead><tr><th scope="col">Scoring metric</th>{scores.map(({username}, index) =>
+      <th scope="col" key={username}><small>{index === 0 ? "You" : "Opponent"}</small>{username}</th>
+    )}</tr></thead>
+    <tbody>
+      <tr><th scope="row">Hidden tests passed</th>{scores.map(score => <td key={score.username}>{score.tests}</td>)}</tr>
+      <tr><th scope="row">Benchmark CPU</th>{scores.map(score =>
+        <td key={score.username}>{score.cpu}<small>{score.fallback ? "Fallback benchmark CPU" : "Median benchmark CPU"}</small></td>
+      )}</tr>
+      <tr><th scope="row">Submitted after start</th>{scores.map(score => <td key={score.username}>{score.submitted}</td>)}</tr>
+    </tbody>
+  </table>;
+}
+
 function RatingChange({before,after}:{before:number;after:number}) {
   const change = Math.round(after - before);
   const signedChange = `${change >= 0 ? "+" : ""}${change}`;
@@ -50,7 +79,11 @@ export function Results({result,matchId}:{result:DuelResult;matchId?:string}) {
     {matchId && <Rematch id={matchId}/>}
     <section className="card result-explanation" aria-labelledby="scoring-explanation"><h2 id="scoring-explanation">How this duel was decided</h2><p>{explainResult(result)}</p></section>
     <section className="card result-metrics-guide" aria-labelledby="metrics-guide-title"><details className="result-metrics-details"><summary id="metrics-guide-title">Reading the comparison</summary><p>Each player’s best judged submission counts, even if a later attempt was weaker.</p><dl><div><dt>Benchmark CPU</dt><dd>Milliseconds of CPU time on the largest tests, using the median of three runs. Lower is better when hidden test counts tie.</dd></div><div><dt>Submission time</dt><dd>Seconds from the start of the duel to that best submission. Earlier wins only when correctness and CPU time tie.</dd></div></dl><p>Displayed times are rounded; scoring uses saved precision. Missing historical metrics are shown as not recorded. Invalid saved times are shown as unavailable; the recorded match outcome still applies.</p></details></section>
-    {result.players.length>0 && <h2 id="player-comparison" tabIndex={-1}>Player comparison</h2>}<div className="result-players">{result.players.map((p,i)=><section className="card result-player" key={p.username} aria-label={i===0?"Your result":"Opponent result"}><p className="eyebrow">{i===0?"YOU":"OPPONENT"}</p><h2 id={`result-player-${i}`}><Link href={`/profile/${encodeURIComponent(p.username)}`}>{p.username}</Link></h2>
+    {result.players.length > 0 && <>
+      <h2 id="player-comparison" tabIndex={-1}>Player comparison</h2>
+      <ScoreComparison players={result.players} />
+    </>}
+    <div className="result-players">{result.players.map((p,i)=><section className="card result-player" key={p.username} aria-label={i===0?"Your result":"Opponent result"}><p className="eyebrow">{i===0?"YOU":"OPPONENT"}</p><h2 id={`result-player-${i}`}><Link href={`/profile/${encodeURIComponent(p.username)}`}>{p.username}</Link></h2>
       {validRating(p.before) && validRating(p.after) ? <div className="result-rating"><strong>{Math.round(p.after)} MMR</strong><RatingChange before={p.before} after={p.after}/><p>Previously {Math.round(p.before)}</p><small>Rating change is rounded after subtracting the saved MMR totals.</small></div>:p.before===null && p.after===null?<p>Rating not recorded</p>:<div className="result-rating"><strong>Rating unavailable</strong><p>The saved rating change could not be verified. The recorded match outcome still applies.</p></div>}
       {validRating(p.before) && validRating(p.after) && <div className="result-tier"><Badge tone="accent">{ratingTier(p.after)}</Badge><p>{ratingTier(p.before)===ratingTier(p.after)?"Tier unchanged":`Tier changed from ${ratingTier(p.before)} to ${ratingTier(p.after)}`}</p><small>Tier after this duel, based on full-precision MMR before display rounding.</small></div>}
       {hasSubmissionScore(p) && p.passed===0 && p.submitted===null && <div className="result-no-submission"><strong>No judged submission</strong><p>No judged attempt was available at settlement. The saved score uses zero passed tests and the full CPU limit for each benchmark test, rather than measured execution time.</p></div>}
@@ -59,7 +92,6 @@ export function Results({result,matchId}:{result:DuelResult;matchId?:string}) {
       {p.submitted!==null && !validTime(p.submitted) && <div className="result-no-submission"><strong>Submission history unavailable</strong><p>The saved submission time could not be verified. The recorded match outcome still applies.</p></div>}
       {(p.passed!==null || p.total!==null) && !hasSubmissionScore(p) && <div className="result-correctness"><strong>Test score unavailable</strong><p>The saved test counts could not be verified. The recorded match outcome above still applies.</p></div>}
       {p.cpu!==null && !validTime(p.cpu) && <div className="result-no-submission"><strong>Benchmark CPU unavailable</strong><p>The saved CPU time could not be verified. It cannot be used to compare execution speed. The recorded match outcome still applies.</p></div>}
-      <dl><dt>Hidden tests passed</dt><dd>{p.passed===null && p.total===null?"Not recorded":hasSubmissionScore(p)?`${p.passed} / ${p.total}`:"Unavailable"}</dd><dt>{hasSubmissionScore(p) && p.passed===0 && p.submitted===null?"Fallback benchmark CPU":"Median benchmark CPU"}</dt><dd>{p.cpu===null?"Not recorded":validTime(p.cpu)?`${p.cpu.toFixed(2)} ms`:"Unavailable"}</dd><dt>Submitted after start</dt><dd>{p.submitted===null?(p.passed===null && p.total===null?"Not recorded":hasSubmissionScore(p) && p.passed===0?"No submission":"Unavailable"):validTime(p.submitted)?`${(p.submitted/1000).toFixed(2)} s`:"Unavailable"}</dd></dl>
     </section>)}</div><p>Correctness first, then median CPU time across three benchmark runs, then earlier submission.</p>
     {matchId && <section className="card result-review" aria-labelledby="review-duel-title"><div><h2 id="review-duel-title">Learn from this duel</h2><p>Revisit the problem statement and examples in the completed arena. Submissions are closed; reopening does not restore your submitted code.</p></div><Link className="button button--secondary" href={`/match/${encodeURIComponent(matchId)}`}>Review problem</Link></section>}
     <div className="result-actions"><button className="button button--secondary" onClick={()=>{feedback.unlock();notify(cue);}}>Replay result</button></div><p>Replay animates your result. Turn sound on to hear it.</p>

@@ -6,6 +6,9 @@ import { Results } from '../src/components/results';
 import type { DuelResult } from '../src/lib/results';
 const players=[{username:'Ada',before:800,after:808,passed:8,total:8,cpu:12.345,submitted:1250},{username:'Bob',before:800,after:792,passed:5,total:8,cpu:42,submitted:2000}];
 beforeEach(()=>localStorage.clear());
+function scoreCell(metric: string, playerIndex: number) {
+ return within(screen.getByRole('row', {name: new RegExp('^' + metric)})).getAllByRole('cell')[playerIndex];
+}
 it.each([0,1])('associates saved score guidance with participant %s through score recovery',index=>{
  const result:DuelResult={title:'Saved duel',outcome:'DRAW',players:players.map(p=>({...p}))};
  const view=render(<Results result={result}/>);
@@ -322,21 +325,23 @@ it.each([-1, NaN, Infinity, -Infinity, undefined])('withholds invalid saved timi
  const result:DuelResult={title:'Sample',outcome:'WIN',players:[{...players[0],cpu:value as number,submitted:value as number}]};
  const view=render(<Results result={result}/>);
  const panel=within(screen.getByRole('region',{name:'Your result'}));
- expect(panel.getAllByText('Unavailable')).toHaveLength(2);
+ expect(scoreCell('Benchmark CPU',0)).toHaveTextContent('Unavailable');
+ expect(scoreCell('Submitted after start',0)).toHaveTextContent('Unavailable');
  expect(panel.queryByRole('progressbar')).toBeNull();
  expect(panel.getByText('Submission history unavailable')).toBeVisible();
  expect(screen.getByRole('heading',{name:'WIN'})).toBeVisible();
  expect(screen.getByRole('region',{name:'Reading the comparison'})).toHaveTextContent('Invalid saved times are shown as unavailable; the recorded match outcome still applies.');
  view.rerender(<Results result={{...result,players:[{...players[0],cpu:0,submitted:0}]}}/>);
- expect(panel.queryByText('Unavailable')).not.toBeInTheDocument();
- expect(panel.getByText('0.00 ms')).toBeVisible();
- expect(panel.getByText('0.00 s')).toBeVisible();
+ expect(scoreCell('Benchmark CPU',0)).not.toHaveTextContent('Unavailable');
+ expect(scoreCell('Submitted after start',0)).not.toHaveTextContent('Unavailable');
+ expect(scoreCell('Benchmark CPU',0)).toHaveTextContent('0.00 ms');
+ expect(scoreCell('Submitted after start',0)).toHaveTextContent('0.00 s');
  view.rerender(<Results result={{...result,players:[players[0]]}}/>);
- expect(panel.getByText('12.35 ms')).toBeVisible();
- expect(panel.getByText('1.25 s')).toBeVisible();
+ expect(scoreCell('Benchmark CPU',0)).toHaveTextContent('12.35 ms');
+ expect(scoreCell('Submitted after start',0)).toHaveTextContent('1.25 s');
  view.rerender(<Results result={{...result,players:[{...players[0],passed:0,cpu:null,submitted:null}]}}/>);
- expect(panel.getByText('Not recorded')).toBeVisible();
- expect(panel.getByText('No submission')).toBeVisible();
+ expect(scoreCell('Benchmark CPU',0)).toHaveTextContent('Not recorded');
+ expect(scoreCell('Submitted after start',0)).toHaveTextContent('No submission');
 });
 
 it.each(['before','after'] as const)('reports corrupt %s ratings even when the other rating is missing',field=>{
@@ -366,9 +371,9 @@ it.each([0,1])('withholds false no-submission guidance for player %s and recover
  const panel=within(screen.getByRole('region',{name:index===0?'Your result':'Opponent result'}));
  expect(panel.getByText('Submission history unavailable')).toBeVisible();
  expect(panel.queryByText('No judged submission')).toBeNull();
- expect(panel.queryByText('No submission')).toBeNull();
- expect(panel.queryByText('Fallback benchmark CPU')).toBeNull();
- expect(panel.getByText('Unavailable')).toBeVisible();
+ expect(scoreCell('Submitted after start',index)).not.toHaveTextContent('No submission');
+ expect(scoreCell('Benchmark CPU',index)).not.toHaveTextContent('Fallback benchmark CPU');
+ expect(scoreCell('Submitted after start',index)).toHaveTextContent('Unavailable');
  expect(screen.getByRole('region',{name:'How this duel was decided'})).toHaveTextContent('explanation is unavailable');
  expect(screen.getByRole('heading',{name:'DRAW'})).toBeVisible();
  result.players[index].submitted=1000;
@@ -380,7 +385,7 @@ it.each([0,1])('withholds false no-submission guidance for player %s and recover
  result.players[index].passed=0;
  view.rerender(<Results result={{...result}}/>);
  expect(panel.getByText('No judged submission')).toBeVisible();
- expect(panel.getByText('Fallback benchmark CPU')).toBeVisible();
+ expect(scoreCell('Benchmark CPU',index)).toHaveTextContent('Fallback benchmark CPU');
 });
 
 it.each([0,1])('withholds verdict cues for invalid submission history for player %s and recovers', index=>{
@@ -394,7 +399,7 @@ it.each([0,1])('withholds verdict cues for invalid submission history for player
   expect(card.getByText(/saved submission time could not be verified/)).toBeVisible();
   expect(card.queryByRole('progressbar')).toBeNull();
   expect(card.queryByText(/^(All|Some|No) hidden tests passed$/)).toBeNull();
-  expect(card.getByText(`${players[index].passed} / 8`)).toBeVisible();
+  expect(scoreCell('Hidden tests passed',index)).toHaveTextContent(`${players[index].passed} / 8`);
   expect(screen.getByText(/detailed scoring explanation is unavailable/)).toBeVisible();
   expect(screen.getByRole('heading',{name:'WIN'})).toBeVisible();
  }
@@ -423,15 +428,15 @@ it.each([0,1])('distinguishes incomplete saved test pairs for participant %s and
   const updated=result.players.map((p,i)=>i===index?{...p,passed:null,total}:p);
   view.rerender(<Results result={{...result,players:updated} as DuelResult}/>);
   expect(card().getByText('Test score unavailable')).toBeVisible();
-  expect(card().getByText('Unavailable')).toBeVisible();
+  expect(scoreCell('Hidden tests passed',index)).toHaveTextContent('Unavailable');
   expect(card().queryByRole('progressbar')).toBeNull();
   expect(screen.getByRole('heading',{name:'WIN'})).toBeVisible();
   expect(screen.getByText(/detailed scoring explanation is unavailable/)).toBeVisible();
  }
  view.rerender(<Results result={{...result,players:result.players.map((p,i)=>i===index?{...p,passed:null,total:null}:p)}}/>);
  expect(card().queryByText('Test score unavailable')).toBeNull();
- expect(card().getAllByText('Not recorded')).toHaveLength(1);
- expect(card().getByText(index===0?'1.25 s':'2.00 s')).toBeVisible();
+ expect(scoreCell('Hidden tests passed',index)).toHaveTextContent('Not recorded');
+ expect(scoreCell('Submitted after start',index)).toHaveTextContent(index===0?'1.25 s':'2.00 s');
  view.rerender(<Results result={result}/>);
  expect(card().queryByText('Test score unavailable')).toBeNull();
  expect(card().getByRole('progressbar')).toBeVisible();
@@ -441,7 +446,7 @@ it.each([0,1])('distinguishes incomplete saved test pairs for participant %s and
 it.each([0,1])('renders saved timing independently of missing test counts for participant %s',index=>{
  const result:DuelResult={title:'Saved duel',outcome:'WIN',players:players.map(p=>({...p}))};
  const view=render(<Results result={result}/>);
- const timing=()=>screen.getByRole('region',{name:index===0?'Your result':'Opponent result'}).querySelector('dl dd:last-child');
+ const timing=()=>scoreCell('Submitted after start',index);
  for(const counts of [{passed:null,total:null},{passed:null,total:8},{passed:2,total:null},{passed:-1,total:8}]) {
   for(const [submitted,label] of [[0,'0.00 s'],[1250,'1.25 s'],[-1,'Unavailable'],[NaN,'Unavailable'],[undefined,'Unavailable'],['1250','Unavailable'],[null,counts.passed===null && counts.total===null?'Not recorded':'Unavailable']] as const) {
    view.rerender(<Results result={{...result,players:result.players.map((p,i)=>i===index?{...p,...counts,submitted}:p)} as DuelResult}/>);
@@ -471,7 +476,7 @@ it.each([0,1])('explains invalid saved CPU for participant %s and recovers corre
  for(const cpu of [null,0,12.345]) {
   view.rerender(<Results result={{...result,players:result.players.map((p,i)=>i===index?{...p,cpu}:p)}}/>);
   expect(card.queryByText('Benchmark CPU unavailable')).toBeNull();
-  expect(card.getByText(cpu===null?'Not recorded':`${cpu.toFixed(2)} ms`)).toBeVisible();
+  expect(scoreCell('Benchmark CPU',index)).toHaveTextContent(cpu===null?'Not recorded':`${cpu.toFixed(2)} ms`);
  }
 });
 

@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Side-by-side results scores
+- Retried Relay Balance Window and Relay Stable Captures. The configured Judge0 deployment was unavailable, so both catalog milestones remain open.
+- Added a score comparison table that aligns hidden tests, benchmark CPU and submission time for both players, including on phones. The table preserves fallback, missing and invalid score labels. Player cards retain rating details, progress and profile links.
+- Updated saved-score regression tests and verified row alignment, long usernames and keyboard navigation in Chromium at 320, 375 and 1280 px. All 2,078 tests across 117 files passed. TypeScript and lint for changed files passed.
+- Next, restore isolated Judge0 access and validate problems 1–20.
+
 ### 2026-12-02 - Compact Friends lists
 - Retried Relay Balance Window and Relay Stable Captures. Both validation attempts stopped because the configured isolated Judge0 deployment was unavailable. Both catalog milestones remain open.
 - Grouped each profile, rounded MMR, tier and relationship actions in a compact row. Rows stack on phones and align in columns on desktop. The section headings identify the relationship, and each action still identifies its player.
