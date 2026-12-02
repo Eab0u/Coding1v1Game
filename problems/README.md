@@ -21,6 +21,24 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Shield Panels
+
+Find the largest rectangle that fits across whole wall sections of varying
+widths and heights. An increasing stack stores each active height and its
+earliest horizontal offset. A drop closes taller rectangles and passes their
+earliest offset to the incoming height. Equal heights retain the earlier
+start. Each height is pushed and popped at most once, giving O(n) time and
+O(n) space. The baseline expands every span in O(n²) time.
+
+Two 100,000-section benchmarks cover a maximum-width, maximum-height plateau
+and strictly rising heights that fill the stack. Their answers are
+1,000,000,000,000,000 and 2,500,050,000. Data-only tests check examples and
+hidden fixtures, compare both approaches on 2,000 seeded cases, and verify
+the large answers independently. The private draft awaits sandbox validation
+of its Python solutions and proposed 2-second CPU and 64-MiB limits.
+
+Validate with `npm run problems -- validate problems/drafts/relay-shield-panels.json`.
+
 ### Relay Channel Return
 
 Maximize the signed gain of a span with two matching endpoint channels.

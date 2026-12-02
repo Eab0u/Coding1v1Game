@@ -4,7 +4,7 @@ The agent reads this file at the start of every run and updates it at the end.
 Newest entries go at the top of the Log section.
 
 ## Current status
-The private catalog now has 29 drafts. Relay Channel Return is the newest and awaits isolated Judge0 validation.
+The private catalog now has 30 drafts. Relay Shield Panels is the newest and awaits isolated Judge0 validation.
 
 Match lifecycle orchestration is implemented. Apply migrations through 005_match_lifecycle.sql and run `npm run lifecycle` alongside the app and matchmaking with isolated Judge0 credentials. Both participants click Ready within 60 seconds; the server activates difficulty-scaled clocks, admits bounded submissions, judges durable jobs and atomically persists final scores, ratings and history. Best judged submissions count at the deadline. Infrastructure failures retry and delay settlement rather than scoring losses. Pending reservations expire without ratings. No catalog problems have been published; validated problems and live infrastructure smoke checks remain required before public ranked play.
 
@@ -36,9 +36,16 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 - npm audit reports 8 moderate development dependency findings through typescript-eslint/minimatch; no production dependency findings. Revisit when upstream tooling updates; no forced major downgrade applied.
 
 ## Next up
-Restore isolated Judge0 access and validate problems 1–20 to enable pairing. Then validate drafts 21–29 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
+Restore isolated Judge0 access and validate problems 1–20 to enable pairing. Then validate drafts 21–30 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-01 - Relay Shield Panels draft
+
+- Retried isolated validation for Relay Balance Window and received a Judge0 infrastructure error. Advanced the 21 to 60 milestone by authoring and checking off problem 30.
+- Added a hard variable-width rectangle problem with a linear monotonic-stack reference, a quadratic baseline, 2,000 seeded cases and two 100,000-section benchmarks. Data-only tests compare the stack with exhaustive enumeration and verify both benchmark answers from their input structure.
+- All 1,880 tests across 85 files passed. TypeScript checking and lint for the new test passed.
+- Judge0 also returned an infrastructure error for Relay Shield Panels. The private draft awaits Python solution validation, CPU timeout confirmation and publication.
+
 ### 2026-12-01 - Relay Channel Return draft
 
 - Retried isolated validation for Relay Balance Window. The configured Judge0 sandbox returned an infrastructure error, so advanced the 21 to 60 milestone by completing the existing private draft for problem 29.
