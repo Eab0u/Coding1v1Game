@@ -21,6 +21,21 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Sync Windows
+
+Count blocks of signed clock corrections whose lengths are within inclusive
+bounds and whose sums are divisible by a given period. At each ending prefix,
+count matching prefix residues among the eligible starts. The minimum length
+determines which start enters the frequency map, and the maximum length
+determines which one expires. The reference uses O(n) time and O(n) space.
+The baseline enumerates candidate blocks in O(n × max_len) time.
+
+Two 100,000-tick benchmarks cover a count above the signed 32-bit limit and
+alternating corrections with a restrictive minimum length. Fixture tests
+verify the benchmark answers and compare both approaches on 2,000 seeded inputs.
+The Python solutions and proposed 2-second CPU and 64-MiB limits await
+isolated Judge0 validation.
+
 ### Relay Shield Panels
 
 Find the largest rectangle that fits across whole wall sections of varying

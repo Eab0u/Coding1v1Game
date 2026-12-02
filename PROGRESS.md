@@ -4,7 +4,7 @@ The agent reads this file at the start of every run and updates it at the end.
 Newest entries go at the top of the Log section.
 
 ## Current status
-The private catalog now has 30 drafts. Relay Shield Panels is the newest and awaits isolated Judge0 validation.
+The private catalog now has 31 drafts. Relay Sync Windows is the newest and awaits isolated Judge0 validation.
 
 Match lifecycle orchestration is implemented. Apply migrations through 005_match_lifecycle.sql and run `npm run lifecycle` alongside the app and matchmaking with isolated Judge0 credentials. Both participants click Ready within 60 seconds; the server activates difficulty-scaled clocks, admits bounded submissions, judges durable jobs and atomically persists final scores, ratings and history. Best judged submissions count at the deadline. Infrastructure failures retry and delay settlement rather than scoring losses. Pending reservations expire without ratings. No catalog problems have been published; validated problems and live infrastructure smoke checks remain required before public ranked play.
 
@@ -31,14 +31,21 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 - SQL migrations are transactional and tracked in Postgres. PGlite executes schema tests without an external database.
 
 ## Blockers
-- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Channel Return returned infrastructure errors from the configured sandbox.
+- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Sync Windows returned infrastructure errors from the configured sandbox.
 - Docker daemon is not running in this environment, so Docker Postgres startup and the network migration runner were not exercised. The SQL itself passes embedded Postgres tests.
 - npm audit reports 8 moderate development dependency findings through typescript-eslint/minimatch; no production dependency findings. Revisit when upstream tooling updates; no forced major downgrade applied.
 
 ## Next up
-Restore isolated Judge0 access and validate problems 1–20 to enable pairing. Then validate drafts 21–30 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
+Restore isolated Judge0 access and validate problems 1–20 to enable pairing. Then validate drafts 21–31 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-01 - Relay Sync Windows draft
+
+- Retried isolated validation for Relay Balance Window and received a Judge0 infrastructure error. Advanced the 21–60 milestone by authoring and checking off problem 31.
+- Added a medium window-counting problem with a linear prefix-residue reference and an exhaustive Python baseline. Data-only tests compare the approaches on 2,000 seeded inputs and independently verify two 100,000-tick benchmarks, including a count above the signed 32-bit limit.
+- All 1,883 tests across 86 files passed. TypeScript checking and lint for the new test passed.
+- Judge0 also returned an infrastructure error for Relay Sync Windows. The draft remains private pending Python solution validation, baseline CPU timeout verification and publication.
+
 ### 2026-12-01 - Relay Shield Panels draft
 
 - Retried isolated validation for Relay Balance Window and received a Judge0 infrastructure error. Advanced the 21 to 60 milestone by authoring and checking off problem 30.
