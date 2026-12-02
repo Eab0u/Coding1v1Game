@@ -2064,6 +2064,17 @@ it.each([[320, 667], [375, 667], [1280, 800]])('shows account Play and MMR befor
     expect(await page.locator('.account-refresh').evaluate(el => getComputedStyle(el).display)).toBe('flex');
     await page.locator('.brand').focus();
     const hub = page.getByRole('navigation', { name: 'Player account' });
+    const hubBounds = (await hub.boundingBox())!;
+    let rowBottom = hubBounds.y;
+    for (const row of await hub.getByRole('link').all()) {
+      const box = (await row.boundingBox())!;
+      expect(box.height).toBeGreaterThanOrEqual(44);
+      expect(box.x).toBeCloseTo(hubBounds.x);
+      expect(box.width).toBeCloseTo(hubBounds.width);
+      expect(box.y).toBeGreaterThanOrEqual(rowBottom);
+      expect(await row.locator('.account-destination-description').isVisible()).toBe(true);
+      rowBottom = box.y + box.height;
+    }
     for (const control of [
       play,
       page.getByRole('button', { name: 'Sound off' }),

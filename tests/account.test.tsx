@@ -46,6 +46,9 @@ it("shows the authenticated player and sign-out action", async () => {
   expect(screen.getByRole("link", { name: "View your profile" })).toHaveAttribute("href", "/profile/Duelist");
   expect(screen.getByRole("link", { name: "Manage friends" })).toHaveAttribute("href", "/friends");
   expect(screen.getByRole("link", { name: "View leaderboard" })).toHaveAttribute("href", "/leaderboard");
+  expect(screen.getByRole("link", { name: "View your profile" })).toHaveAccessibleDescription("Rating chart, record and duel history");
+  expect(screen.getByRole("link", { name: "Manage friends" })).toHaveAccessibleDescription("Send and answer friend requests");
+  expect(screen.getByRole("link", { name: "View leaderboard" })).toHaveAccessibleDescription("Global, friends and weekly standings");
   expect(screen.getByText("800")).toBeInTheDocument();
   expect(screen.queryByText(/matchmaking is coming next/)).not.toBeInTheDocument();
 });

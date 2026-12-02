@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Player hub navigation
+- Retried launch and expansion catalog validation. The configured isolated Judge0 endpoint was unreachable. Both batches stopped at their first draft with zero results, so both catalog milestones remain open.
+- Reworked the signed-in account hub into full-width links with short descriptions of profile, friends and leaderboard content. Visually separated sign-out and kept Play first.
+- Updated component tests for link destinations and accessible descriptions, and Chromium coverage at 320, 375 and 1280 pixels for row layout, touch targets and keyboard order. All 2,120 tests across 117 files passed. Lint and typecheck passed.
+- Next, restore isolated Judge0 access and validate the launch catalog.
+
 ### 2026-12-02 - Find your leaderboard rank
 - Retried launch and expansion validation. The configured isolated Judge0 endpoint was unreachable and both batches stopped at their first draft with no validation results. Both milestones remain open.
 - Added a “Your rank” shortcut and highlighted “You” row for signed-in players included in the displayed standings. The shortcut uses the existing rank, including ties. Public standings remain available if session lookup fails.

@@ -50,7 +50,24 @@ export default async function AccountPage({ searchParams }: { searchParams: Prom
           </details>
           <p className="account-scoring">Race an opponent on the same Python problem. Correctness comes first, then runtime and submission time.</p>
         </Card>
-        <Card><h2>Your player hub</h2><nav className="account-links" aria-label="Player account"><Link className="button button--secondary" href={`/profile/${encodeURIComponent(user.username)}`}>View your profile</Link><Link className="button button--secondary" href="/friends">Manage friends</Link><Link className="button button--secondary" href="/leaderboard">View leaderboard</Link></nav><form method="post" action="/api/auth/logout"><Button type="submit" variant="ghost">Sign out</Button></form></Card>
+        <Card className="account-hub">
+          <h2>Your player hub</h2>
+          <nav className="account-links" aria-label="Player account">
+            <Link className="account-destination" href={`/profile/${encodeURIComponent(user.username)}`} aria-labelledby="hub-profile" aria-describedby="hub-profile-description">
+              <span><strong id="hub-profile">View your profile</strong><span className="account-destination-description" id="hub-profile-description">Rating chart, record and duel history</span></span>
+              <span aria-hidden="true">→</span>
+            </Link>
+            <Link className="account-destination" href="/friends" aria-labelledby="hub-friends" aria-describedby="hub-friends-description">
+              <span><strong id="hub-friends">Manage friends</strong><span className="account-destination-description" id="hub-friends-description">Send and answer friend requests</span></span>
+              <span aria-hidden="true">→</span>
+            </Link>
+            <Link className="account-destination" href="/leaderboard" aria-labelledby="hub-leaderboard" aria-describedby="hub-leaderboard-description">
+              <span><strong id="hub-leaderboard">View leaderboard</strong><span className="account-destination-description" id="hub-leaderboard-description">Global, friends and weekly standings</span></span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          </nav>
+          <form method="post" action="/api/auth/logout"><Button type="submit" variant="ghost">Sign out</Button></form>
+        </Card>
       </div>
       <aside className="account-refresh" aria-labelledby="account-refresh-title">
         <div><h2 id="account-refresh-title">Your account at a glance</h2><p id="account-refresh-note">Your MMR, tier and signed-in player reflect when this page loaded. Refresh after a completed duel or an account change in another tab to check the latest available state.</p></div>

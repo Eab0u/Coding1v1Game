@@ -80,6 +80,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
 
 ## Backlog (check off as done)
 
+- [x] Make the signed-in player hub easier to scan with full-width destination rows that preview profile, friends and leaderboard content. Keep Play first and sign-out separate, and verify the layout and keyboard order on phones and desktop.
 - [x] Help signed-in players find their rank in populated standings. Show their displayed rank in the summary, link it to a highlighted row labeled “You,” and verify keyboard focus and layout on phones and desktop.
 - [x] Align public example inputs and expected outputs side by side in wide arena and daily challenge cards. Stack them in reading order on phones and preserve independent keyboard scrolling for long values.
 - [x] Group the leaderboard period and player filters in labeled controls. Keep both selections easy to scan on phones and desktop, preserve filter links and keyboard order, and keep the first ranked player or empty-state actions within the first viewport.
