@@ -40,6 +40,13 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Matchmaking wait estimates
+
+- The queue shows an estimated total wait separately from elapsed time and the widening rating range. It uses the middle of the observed waits, rounded outward to five-second increments, with at least five successful pairings involving players within 100 MMR in the last 30 minutes.
+- The worker keeps up to 256 pairings in memory. Sparse or stale history shows the unavailable fallback, including after worker restarts. Failed reservations and pairs that disconnect during reservation do not count.
+- All 2,133 tests across 119 files passed, including Chromium layout and keyboard checks for both estimate states at 375 × 667 and 1280 × 800 using rendered fixtures. Lint and typecheck passed.
+- Next, restore isolated Judge0 access and validate the launch catalog.
+
 ### 2026-12-02 - Periodic quality and UI/UX review
 
 - Reviewed recent dashboard, standings and problem-preview changes, including typography, badge contrast, action hierarchy and mobile spacing. Checked loading and recovery feedback, reduced-motion styling and the matchmaking queue state.

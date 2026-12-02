@@ -80,7 +80,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
 
 ## Backlog (check off as done)
 
-- [ ] Show a grounded wait estimate during matchmaking. The queued view always says the estimate is unavailable. Derive a range from recent successful pairings in a comparable rating band, keep the existing fallback for sparse or stale observations, and distinguish estimated wait from elapsed time. Test both states on phone and desktop.
+- [x] Show a grounded wait estimate during matchmaking. The queued view always says the estimate is unavailable. Derive a range from recent successful pairings in a comparable rating band, keep the existing fallback for sparse or stale observations, and distinguish estimated wait from elapsed time. Test both states on phone and desktop.
 
 - [x] Make problem difficulty easy to scan beside the title in the arena and daily challenge. Use consistent Easy, Medium and Hard badges with text and level bars. Verify long titles, phone and desktop layouts, and keyboard access to the problem.
 - [x] Make home scoring priority easy to scan in compact numbered rows for hidden tests passed, benchmark CPU time and submission time. Preserve best-attempt and draw guidance, with keyboard and layout coverage on phones and desktop.

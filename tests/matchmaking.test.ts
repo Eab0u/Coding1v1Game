@@ -65,3 +65,46 @@ it("fails closed and permits explicit retry after persistence failure", async ()
   await queue.tick(); expect(create).toHaveBeenCalledOnce();
   queue.join(a); queue.join(b); await queue.tick(); expect(create).toHaveBeenCalledTimes(2);
 });
+
+it("estimates total wait from distinct, recent successful pairings near the player's rating", async () => {
+  let now = 0;
+  const queue = new MatchmakingQueue(async () => ticket, () => now);
+  async function pair(rating: number, seconds: number) {
+    queue.join(peer("a", rating));
+    now += seconds * 1000;
+    queue.join(peer("b", rating));
+    await queue.tick();
+  }
+  for (const wait of [10, 20, 30, 40]) await pair(900, wait);
+  await pair(901, 60);
+  const player = peer("searching", 800);
+  queue.join(player);
+  expect(player.events.at(-1)).not.toHaveProperty("waitEstimate");
+  queue.leave(player);
+  await pair(900, 50);
+  queue.join(player);
+  expect(player.events.at(-1)).toEqual({
+    type: "queued", waitedSeconds: 0, ratingBand: 100, waitEstimate: { lowSeconds: 10, highSeconds: 20 },
+  });
+  now += 30 * 60_000;
+  await queue.tick();
+  expect(player.events.at(-1)).toEqual({ type: "queued", waitedSeconds: 1800, ratingBand: 800 });
+});
+
+it("excludes failed reservations and disconnected pairs from the estimate", async () => {
+  const create = vi.fn().mockResolvedValue(ticket);
+  const queue = new MatchmakingQueue(create, () => 0);
+  const a = peer("a"), b = peer("b");
+  for (let i = 0; i < 4; i++) {
+    queue.join(a); queue.join(b); await queue.tick();
+  }
+  create.mockRejectedValueOnce(new Error("database unavailable"));
+  queue.join(a); queue.join(b); await queue.tick();
+  create.mockImplementationOnce(async () => {
+    b.connected = () => false;
+    return ticket;
+  });
+  queue.join(a); queue.join(b); await queue.tick();
+  queue.join(a);
+  expect(a.events.at(-1)).not.toHaveProperty("waitEstimate");
+});

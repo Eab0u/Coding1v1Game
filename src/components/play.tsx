@@ -5,6 +5,14 @@ import { DuelFeedback, useDuelFeedback } from "./duel-feedback";
 import { DIFFICULTIES, type QueueEvent } from "../lib/matchmaking";
 import Link from "next/link";
 
+type QueueStats = Extract<QueueEvent, { type: "queued" }>;
+
+function validWaitEstimate(estimate: QueueStats["waitEstimate"]) {
+  return estimate && Number.isSafeInteger(estimate.lowSeconds) && estimate.lowSeconds >= 0
+    && Number.isSafeInteger(estimate.highSeconds) && estimate.highSeconds > estimate.lowSeconds
+    ? estimate : undefined;
+}
+
 function searchDuration(seconds: number) {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor(seconds % 3600 / 60);
@@ -36,7 +44,7 @@ export function Play({ signedIn }: { signedIn: boolean }) {
     responseTimer.current = null;
   }
   const [phase, setPhase] = useState("idle");
-  const [queueStats, setQueueStats] = useState<{ waitedSeconds: number; ratingBand: number } | null>(null);
+  const [queueStats, setQueueStats] = useState<QueueStats | null>(null);
   const [matchId, setMatchId] = useState<string | null>(null);
   const [message, setMessage] = useState("Python only · Rating bands widen as you wait.");
   useEffect(() => () => { const ws = socket.current; socket.current = null; clearResponseTimer(); ws?.close(); }, []);
@@ -113,8 +121,8 @@ export function Play({ signedIn }: { signedIn: boolean }) {
         if (["queued", "matching", "matched", "left", "error"].includes(data.type)) clearResponseTimer();
         if (data.type === "queued") {
           if (!Number.isSafeInteger(data.waitedSeconds) || data.waitedSeconds < 0 || !Number.isSafeInteger(data.ratingBand) || data.ratingBand < 100 || data.ratingBand > 800 || data.ratingBand % 50 !== 0) throw new Error("Invalid queue status");
-          setQueueStats({ waitedSeconds: data.waitedSeconds, ratingBand: data.ratingBand });
-          setPhase("queued"); setMessage("Finding opponent. Rating bands widen as you wait. Wait estimate unavailable.");
+          setQueueStats({ ...data, waitEstimate: validWaitEstimate(data.waitEstimate) });
+          setPhase("queued"); setMessage("Finding opponent. Rating bands widen as you wait.");
           // The worker sends queue status every second. Bound stale searching
           // even when the browser never reports a broken connection.
           awaitResponse("Search updates stopped. Connection closed; retry to recover any reserved match.", 30000);
@@ -156,9 +164,15 @@ export function Play({ signedIn }: { signedIn: boolean }) {
     {matchId && <Link ref={arenaLink} aria-describedby={guidanceId} className="button button--primary" href={`/match/${matchId}`}>Open arena</Link>}
     {phase === "queued" && queueStats && (() => {
       const duration = searchDuration(queueStats.waitedSeconds);
+      const estimate = queueStats.waitEstimate;
       return <dl className="queue-stats" aria-label="Current search details" aria-live="off">
         <div><dt>Time searching</dt><dd><span aria-hidden="true">{duration.compact} elapsed</span><span className="sr-only">{duration.spoken} elapsed</span></dd></div>
         <div><dt>Rating range</dt><dd>±{queueStats.ratingBand} points</dd></div>
+        <div className="queue-stats__estimate">
+          <dt>Estimated total wait</dt>
+          {estimate ? <dd>{searchDuration(estimate.lowSeconds).spoken} to {searchDuration(estimate.highSeconds).spoken}</dd>
+            : <dd>Wait estimate unavailable</dd>}
+        </div>
       </dl>;
     })()}
     <p id={guidanceId} className="availability" role="status">{message}</p>

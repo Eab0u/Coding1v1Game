@@ -44,6 +44,25 @@ it("updates elapsed units from server frames and removes search details at reser
   event({ type: "matching" });
   expect(screen.queryByText(/elapsed$/)).not.toBeInTheDocument();
 });
+it("updates the separate total wait estimate and keeps searching when the estimate is missing or unusable", () => {
+  start();
+  const queued = { type: "queued", waitedSeconds: 7, ratingBand: 100 };
+  event(queued);
+  expect(screen.getByText("Wait estimate unavailable")).toBeVisible();
+  event({ ...queued, waitEstimate: { lowSeconds: 10, highSeconds: 25 } });
+  expect(screen.getByText("Estimated total wait")).toBeVisible();
+  expect(screen.getByText("10 seconds to 25 seconds")).toBeVisible();
+  expect(screen.getByText("7s elapsed")).toBeVisible();
+  expect(screen.getByRole("status")).not.toHaveTextContent("10 seconds");
+  event({ ...queued, waitEstimate: { lowSeconds: 25, highSeconds: 10 } });
+  expect(screen.getByText("Wait estimate unavailable")).toBeVisible();
+  event({ ...queued, waitEstimate: { lowSeconds: 0, highSeconds: 5 } });
+  expect(screen.getByText("0 seconds to 5 seconds")).toBeVisible();
+  event(queued);
+  expect(screen.getByText("Wait estimate unavailable")).toBeVisible();
+  event({ type: "matching" });
+  expect(screen.queryByText("Estimated total wait")).not.toBeInTheDocument();
+});
 it.each(["focused cancel", "independent navigation"])("recovers a silent queued connection with %s and permits ticket recovery", focus => {
   vi.useFakeTimers();
   render(<><Link href="/profile/Ada">View profile</Link><Play signedIn /></>);

@@ -31,6 +31,7 @@ vi.mock('../src/lib/friends', () => ({ loadFriends: async () => { if (state.frie
 import Friends from '../src/app/friends/page';
 import NotFound from '../src/app/not-found';
 import Loading from '../src/app/loading';
+import { Play } from '../src/components/play';
 
 it.each([320, 1280])('distinguishes loading, delayed and offline marks with motion preferences at %spx', async width => {
   const page = await browser.newPage({ viewport: { width, height: 600 } });
@@ -88,6 +89,43 @@ vi.mock('../src/lib/results', () => ({ loadResult: async () => { throw new Error
 let browser: Browser;
 beforeAll(async () => { browser = await chromium.launch(); });
 afterAll(async () => { await browser?.close(); });
+
+it.each([375, 1280])('keeps estimated and elapsed waits distinct with and without history at %spx', async width => {
+  const height = width === 1280 ? 800 : 667;
+  const page = await browser.newPage({ viewport: { width, height }, reducedMotion: 'reduce' });
+  class SearchSocket {
+    static latest: SearchSocket;
+    constructor() { SearchSocket.latest = this; }
+    close() {}
+    onmessage!: (event: { data: string }) => void;
+  }
+  vi.stubGlobal('WebSocket', SearchSocket);
+  const view = render(<Play signedIn />);
+  try {
+    act(() => within(view.container).getByRole('button', { name: 'Play a duel' }).click());
+    for (const waitEstimate of [undefined, { lowSeconds: 15, highSeconds: 35 }]) {
+      act(() => SearchSocket.latest.onmessage({ data: JSON.stringify({
+        type: 'queued', waitedSeconds: 8, ratingBand: 100, waitEstimate,
+      }) }));
+      await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style><main class="shell">${view.container.innerHTML}</main>`);
+      const details = page.locator('.queue-stats');
+      const elapsed = details.getByText('8s elapsed', { exact: true });
+      const estimate = details.getByText(waitEstimate ? '15 seconds to 35 seconds' : 'Wait estimate unavailable', { exact: true });
+      expect(await details.getByText('Estimated total wait').isVisible()).toBe(true);
+      const elapsedBounds = (await elapsed.boundingBox())!;
+      const estimateBounds = (await estimate.boundingBox())!;
+      expect(estimateBounds.y).toBeGreaterThan(elapsedBounds.y + elapsedBounds.height);
+      expect(estimateBounds.y + estimateBounds.height).toBeLessThanOrEqual(height);
+      expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+      await page.keyboard.press('Tab');
+      expect(await page.getByRole('button', { name: 'Cancel search' }).evaluate(el => document.activeElement === el)).toBe(true);
+    }
+  } finally {
+    view.unmount();
+    vi.unstubAllGlobals();
+    await page.close();
+  }
+});
 
 it.each([320, 1280])('shows hover and press feedback on recovery links at %spx', async width => {
   const page = await browser.newPage({ viewport: { width, height: 700 }, reducedMotion: 'reduce' });
