@@ -21,6 +21,19 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Spectrum Airtime
+
+Sum the durations of contiguous recordings with exactly the target number of
+distinct channels. The reference takes the difference of two at-most totals.
+For each right endpoint, a sliding window gives the longest valid recording,
+and the shorter suffix lengths sum to a triangular number. The reference uses
+O(n) time and O(min(n, target)) auxiliary space. The baseline enumerates
+recordings in O(n²) worst-case time.
+
+Fixture tests compare the algorithms on 2,000 seeded logs and check two
+100,000-reading benchmarks with uniform and alternating channels. Isolated
+Judge0 validation is pending.
+
 ### Relay Linked Pairs
 
 Count unordered pairs of relays that can reach each other through bidirectional
