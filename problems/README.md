@@ -21,6 +21,17 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Pair Spread
+
+Sum the absolute offset difference over all unordered pairs. After sorting,
+each offset contributes its value times the number of earlier offsets minus
+their sum. The reference takes O(n log n) time and O(n) space. The baseline
+enumerates all pairs in O(n²) time and O(1) auxiliary space.
+
+Fixture tests check 2,000 seeded logs against pair enumeration and verify
+two 100,000-offset benchmarks using closed-form answers. Isolated Judge0
+validation is pending.
+
 ### Relay Charge Batches
 
 Maximize the number of disjoint contiguous batches whose signed charge sums
