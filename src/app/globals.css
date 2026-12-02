@@ -319,9 +319,6 @@ summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
   .player-mark { width: 64px; height: 64px; flex-shrink: 0; }
   .ladder-filters a { flex: 1; text-align: center; }
 }
-.friend-list { display: grid; gap: 1rem; margin-top: 1.5rem; }
-.friend-actions { display: flex; flex-wrap: wrap; gap: .75rem; }
-.friend-list h3 { overflow-wrap: anywhere; }
 .duel-feedback { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 16px; }
 .duel-feedback-status { min-height: 28px; }
 .duel-cue { display: inline-block; padding: 2px 12px; border-radius: var(--radius-pill); background: var(--color-bg); border: 1px solid currentColor; font-weight: 700; color: var(--color-success); animation: cue-arrival 360ms ease-out; }
@@ -551,12 +548,17 @@ summary { min-height: 44px; padding-block: 8px; cursor: pointer; }
 .friend-standings p { margin-top: 0; color: var(--color-muted); }
 .friend-standings > div { display: flex; flex-wrap: wrap; gap: .75rem; }
 .friend-standings .button { max-width: 100%; white-space: normal; text-align: center; }
-.friend-list { list-style: none; padding: 0; }
-.friend-list li { min-width: 0; }
-.friend-list h3 { margin-top: 0; font-size: 1.25rem; }
-.friend-rating { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; margin-block: .75rem; font-variant-numeric: tabular-nums; }
+.friend-list { display: grid; gap: var(--space-2); list-style: none; padding: 0; margin-block: var(--space-4) 0; }
+.friend-row { display: grid; gap: var(--space-2); min-width: 0; padding: var(--space-3) var(--space-4); }
+.friend-row h3 { display: flex; min-width: 0; margin: 0; font-size: 1.125rem; overflow-wrap: anywhere; }
+.friend-rating { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); font-variant-numeric: tabular-nums; }
 .friend-rating strong { font-size: 1.25rem; }
 .friend-rating strong span { font-size: .875rem; color: var(--color-muted); }
+.friend-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: 0; }
+@media (min-width: 768px) {
+  .friend-row { grid-template-columns: minmax(0, 1fr) 11rem 15rem; align-items: center; gap: var(--space-4); }
+  .friend-actions { justify-content: flex-end; }
+}
 .friend-empty { color: var(--color-muted); padding: 1rem; border: 1px dashed var(--color-border); border-radius: var(--radius-md); }
 
 .rematch-panel { min-width: 0; overflow-wrap: anywhere; }

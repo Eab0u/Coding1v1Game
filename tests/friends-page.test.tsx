@@ -305,7 +305,7 @@ it("shows current rounded MMR with tiers selected before rounding for every rela
     const rating = card.querySelector(".friend-rating")!;
     expect(rating).toHaveTextContent(`${mmr} MMR`);
     expect(rating).toHaveTextContent(tier);
-    expect(rating).toHaveAccessibleDescription("Player cards show current MMR rounded to a whole number. Tiers use the full rating before rounding.");
+    expect(rating).toHaveAccessibleDescription("Player rows show current MMR rounded to a whole number. Tiers use the full rating before rounding.");
   }
   mocks.friends.mockResolvedValue([{username:"Ada",rating:1000,status:"accepted",incoming:false}]);
   view.rerender(await Friends({searchParams:Promise.resolve({})}));
@@ -313,7 +313,7 @@ it("shows current rounded MMR with tiers selected before rounding for every rela
   mocks.current.mockResolvedValue(null);
   view.rerender(await Friends({searchParams:Promise.resolve({})}));
   expect(view.container.querySelector(".friend-rating")).toBeNull();
-  expect(screen.queryByText(/Player cards show current MMR/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Player rows show current MMR/)).not.toBeInTheDocument();
 });
 
 it("guides empty friend sections toward invitations or waiting replies", async () => {

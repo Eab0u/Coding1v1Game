@@ -320,21 +320,42 @@ it.each([320, 375, 1280])('opens the rating tier guide with the keyboard at %spx
   } finally { await page.close(); }
 });
 
-it.each([320, 375, 1280])('makes friend profile links visible and keyboard accessible at %spx', async width => {
+it.each([320, 375, 767, 768, 1280])('fits friend ratings and keyboard actions beside each profile at %spx', async width => {
   const page = await browser.newPage({ viewport: { width, height: 900 } });
   try {
     await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Friends({ searchParams: Promise.resolve({}) }))}`);
     const links = page.locator('.friend-list h3 a');
     expect(await links.count()).toBe(3);
-    for (const link of await links.all()) {
+    const expectedActions = [['Accept', 'Decline'], ['Remove friend'], ['Cancel request']];
+    for (const [index, row] of (await page.locator('.friend-row').all()).entries()) {
+      const link = row.getByRole('link');
+      const rating = row.locator('.friend-rating');
+      const actions = row.getByRole('form');
+      expect(await rating.innerText()).toMatch(/1000 MMR\s+Bronze/);
+      const [profileBounds, ratingBounds, actionBounds] = await Promise.all([link.boundingBox(), rating.boundingBox(), actions.boundingBox()]);
+      if (width < 768) {
+        expect(ratingBounds!.y).toBeGreaterThanOrEqual(profileBounds!.y + profileBounds!.height);
+        expect(actionBounds!.y).toBeGreaterThanOrEqual(ratingBounds!.y + ratingBounds!.height);
+      } else {
+        expect(ratingBounds!.x).toBeGreaterThanOrEqual(profileBounds!.x + profileBounds!.width);
+        expect(actionBounds!.x).toBeGreaterThanOrEqual(ratingBounds!.x + ratingBounds!.width);
+        expect(actionBounds!.y + actionBounds!.height / 2).toBeCloseTo(profileBounds!.y + profileBounds!.height / 2, 0);
+      }
       expect(await link.getAttribute('aria-label')).toBe(`View ${await link.textContent()}'s profile`);
       expect(await link.getAttribute('href')).toBe(`/profile/${await link.textContent()}`);
       expect((await link.boundingBox())!.height).toBeGreaterThanOrEqual(44);
       expect(await link.evaluate(el => getComputedStyle(el).textDecorationLine)).toContain('underline');
       await link.focus();
       expect(await link.evaluate(el => el === document.activeElement)).toBe(true);
-      await page.keyboard.press('Tab');
-      expect(await page.evaluate(() => document.activeElement?.tagName)).toBe('BUTTON');
+      for (const label of expectedActions[index]) {
+        const button = actions.getByRole('button', { name: `${label}: ${await link.textContent()}`, exact: true });
+        const bounds = (await button.boundingBox())!;
+        expect(bounds.height).toBeGreaterThanOrEqual(44);
+        expect(bounds.x).toBeGreaterThanOrEqual(0);
+        expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+        await page.keyboard.press('Tab');
+        expect(await button.evaluate(el => el === document.activeElement)).toBe(true);
+      }
     }
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
   } finally { await page.close(); }

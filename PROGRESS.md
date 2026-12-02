@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Compact Friends lists
+- Retried Relay Balance Window and Relay Stable Captures. Both validation attempts stopped because the configured isolated Judge0 deployment was unavailable. Both catalog milestones remain open.
+- Grouped each profile, rounded MMR, tier and relationship actions in a compact row. Rows stack on phones and align in columns on desktop. The section headings identify the relationship, and each action still identifies its player.
+- Updated page and Chromium tests for rating guidance, long usernames, touch targets and keyboard order across incoming, accepted and sent relationships. Fixed a desktop form margin exposed by the Chromium alignment check. All 2,078 tests across 117 files passed. TypeScript and lint for the changed TypeScript files passed.
+- Next, restore isolated Judge0 access and validate problems 1–20.
+
 ### 2026-12-02 - Responsive leaderboard standings
 - Retried Relay Balance Window and Relay Stable Captures through the configured Judge0 endpoint. The sandbox remained unavailable, so validation for both catalog milestones is still pending.
 - Grouped each leaderboard player's rank, name, current MMR, tier and weekly gain in a row that fits on phones. Desktop standings retain aligned table columns. The table keeps its accessible headers, and keyboard navigation moves directly from the filters to the first player link.

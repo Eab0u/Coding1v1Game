@@ -57,7 +57,7 @@ export default async function Friends({ searchParams }: { searchParams: Promise<
             <div><dt>You control your requests</dt><dd>Decline dismisses an incoming invitation. Cancel request withdraws an invitation you sent.</dd></div>
             <div><dt>Removing ends the friendship</dt><dd>Remove friend removes the relationship for both players. To reconnect, send a new invitation and wait for acceptance.</dd></div>
           </dl>
-          <p>Friends standings compare accepted friends and your own rating. Pending invitations do not count.</p><p id="friend-rating-note">Player cards show current MMR rounded to a whole number. Tiers use the full rating before rounding.</p>
+          <p>Friends standings compare accepted friends and your own rating. Pending invitations do not count.</p><p id="friend-rating-note">Player rows show current MMR rounded to a whole number. Tiers use the full rating before rounding.</p>
         </Card>
         <div className="friend-groups">{groups.map(group => <section key={group.id} id={`friend-section-${group.id}`} tabIndex={-1} className="friend-section" aria-labelledby={`friends-${group.id}`}>
           <h2 className="friend-group-title" id={`friends-${group.id}`}>{group.title} <Badge tone={group.id === "incoming" && group.entries.length ? "accent" : "neutral"}>{group.entries.length}</Badge></h2>
@@ -65,9 +65,21 @@ export default async function Friends({ searchParams }: { searchParams: Promise<
             <p id="friend-standings-note">Compare your circle: global standings rank current MMR; weekly standings rank rating gained since Monday 00:00 UTC. Only players with completed duels this week appear in weekly standings.</p>
             <div><Link className="button button--primary" href="/leaderboard?scope=friends" aria-describedby="friend-standings-note">Compare friends ratings</Link><Link className="button button--secondary" href="/leaderboard?scope=friends&period=weekly" aria-describedby="friend-standings-note">Compare friends this week</Link></div>
           </div>}
-          {group.entries.length ? <ul className="friend-list">{group.entries.map(entry => <li key={entry.username}><Card><h3><Link className="standings-player" aria-label={`View ${entry.username}'s profile`} href={`/profile/${encodeURIComponent(entry.username)}`}>{entry.username}</Link></h3><div className="friend-rating" aria-describedby="friend-rating-note"><strong>{Math.round(entry.rating)} <span>MMR</span></strong><Badge tone="accent">{ratingTier(entry.rating)}</Badge></div><p>{entry.status === "accepted" ? "Friends" : entry.incoming ? "Wants to be your friend" : "Request sent"}</p>
-            <form aria-label={`Manage ${entry.username}`} className="friend-actions" method="post" action="/api/friends"><input type="hidden" name="username" value={entry.username}/>{entry.incoming && entry.status === "pending" && <Button type="submit" name="action" value="accept" aria-label={`Accept: ${entry.username}`}>Accept</Button>}<Button type="submit" variant="secondary" name="action" value="remove" aria-label={`${entry.status === "accepted" ? "Remove friend" : entry.incoming ? "Decline" : "Cancel request"}: ${entry.username}`}>{entry.status === "accepted" ? "Remove friend" : entry.incoming ? "Decline" : "Cancel request"}</Button></form>
-          </Card></li>)}</ul> : <div className="friend-empty"><p>{group.empty}</p>{group.id === "accepted" && groups[0].entries.length ? <a className="button button--secondary" href="#friend-section-incoming">Review incoming requests</a> : group.id !== "incoming" ? <a className="button button--secondary" href="#friend-invite">Invite a player</a> : <p>New invitations appear here after you refresh.</p>}</div>}
+          {group.entries.length ? <ul className="friend-list" role="list">{group.entries.map(entry => {
+            const removeLabel = entry.status === "accepted" ? "Remove friend" : entry.incoming ? "Decline" : "Cancel request";
+            return <li key={entry.username} className="card friend-row">
+              <h3><Link className="standings-player" aria-label={`View ${entry.username}'s profile`} href={`/profile/${encodeURIComponent(entry.username)}`}>{entry.username}</Link></h3>
+              <div className="friend-rating" aria-describedby="friend-rating-note">
+                <strong>{Math.round(entry.rating)} <span>MMR</span></strong>
+                <Badge tone="accent">{ratingTier(entry.rating)}</Badge>
+              </div>
+              <form aria-label={`Manage ${entry.username}`} className="friend-actions" method="post" action="/api/friends">
+                <input type="hidden" name="username" value={entry.username}/>
+                {entry.incoming && entry.status === "pending" && <Button type="submit" name="action" value="accept" aria-label={`Accept: ${entry.username}`}>Accept</Button>}
+                <Button type="submit" variant="secondary" name="action" value="remove" aria-label={`${removeLabel}: ${entry.username}`}>{removeLabel}</Button>
+              </form>
+            </li>;
+          })}</ul> : <div className="friend-empty"><p>{group.empty}</p>{group.id === "accepted" && groups[0].entries.length ? <a className="button button--secondary" href="#friend-section-incoming">Review incoming requests</a> : group.id !== "incoming" ? <a className="button button--secondary" href="#friend-invite">Invite a player</a> : <p>New invitations appear here after you refresh.</p>}</div>}
         </section>)}</div>
       </>}
     </main></div>;
