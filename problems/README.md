@@ -21,6 +21,19 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Upgrade Wait
+
+Sum the clockwise distance from each relay to its first strictly greater
+reading, counting zero when none exists. The reference scans the ring twice
+with a monotonic stack, adding each wait when a greater reading resolves it.
+Each relay enters and leaves the stack at most once, giving O(n) time and
+O(n) space. The baseline scans clockwise separately from each relay.
+
+Two 100,000-relay benchmarks cover equal readings and descending readings
+that require wrapping and produce a sum above the signed 32-bit limit.
+Fixture tests compare the approaches on 2,000 seeded cases. Isolated Judge0
+validation is pending.
+
 ### Relay Delay Debt
 
 Sum the positive offset drops across all pairs of packets in arrival
