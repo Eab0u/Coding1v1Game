@@ -70,8 +70,8 @@ export default async function Leaderboard({ searchParams }: { searchParams: Prom
           </section><table className="ladder-table" role="table" aria-describedby="ranking-rules">
             <caption className="sr-only">{period === "weekly" ? "Weekly climb" : "Global rating"} standings</caption>
             <thead role="rowgroup"><tr role="row"><th scope="col" role="columnheader">Rank</th><th scope="col" role="columnheader">Player</th><th scope="col" role="columnheader">Rating</th>{period === "weekly" && <th scope="col" role="columnheader">Weekly gain</th>}</tr></thead>
-            <tbody role="rowgroup">{entries.map(entry => <tr role="row" key={entry.username} className={entry.rank <= 3 ? "ladder-podium" : undefined}>
-              <td role="cell" className="standings-place"><span className="ladder-rank">#{entry.rank}</span></td>
+            <tbody role="rowgroup">{entries.map(entry => <tr role="row" key={entry.username}>
+              <td role="cell" className="standings-place"><span className="ladder-rank" data-medal={entry.rank <= 3 ? entry.rank : undefined}>#{entry.rank}</span></td>
               <th scope="row" role="rowheader"><Link className="standings-player" href={`/profile/${encodeURIComponent(entry.username)}`}>{entry.username}</Link></th>
               <td role="cell" className="standings-current">
                 <span className="standings-mobile-label" aria-hidden="true">Current rating</span>

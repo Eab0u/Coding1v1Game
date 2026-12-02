@@ -187,7 +187,22 @@ code { font-family: var(--font-mono); }
 .ladder-table th[scope="row"] { overflow-wrap: anywhere; }
 .standings-place, .standings-current, .standings-change { font-weight: 700; }
 .standings-mobile-label { display: none; }
-.ladder-podium .ladder-rank { color: var(--color-success); }
+.ladder-rank {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 2.75rem;
+  min-block-size: 2rem;
+  border-radius: var(--radius-sm);
+}
+.ladder-rank[data-medal] {
+  color: var(--medal-ink);
+  background: var(--medal-bg);
+  box-shadow: inset 0 -2px var(--medal-ink);
+  font-weight: 800;
+}
+.ladder-rank[data-medal="1"] { --medal-ink: #ffda8a; --medal-bg: #49381f; }
+.ladder-rank[data-medal="2"] { --medal-ink: #dce4eb; --medal-bg: #394047; }
+.ladder-rank[data-medal="3"] { --medal-ink: #ffc6a4; --medal-bg: #493127; }
 @media (max-width: 600px) {
   .ladder-table, .ladder-table tbody { display: block; }
   .ladder-table thead {

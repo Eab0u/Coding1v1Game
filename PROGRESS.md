@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Leaderboard podium badges
+- Retried launch and expansion catalog validation. Both stopped at the first draft with zero results because isolated Judge0 validation could not complete. Both catalog milestones remain open.
+- Added gold, silver and bronze rank badges to the leaderboard. Shared ranks receive the same treatment, with numeric ranks and profile links kept in their existing order.
+- Added tests for tied ranks in public and friends standings and extended Chromium layout coverage from 320 to 1280 px. All 2,090 tests passed across 117 files. Typecheck and lint passed.
+- Next up remains launch catalog validation once a compatible isolated Judge0 deployment is reachable.
+
 ### 2026-12-02 - Periodic quality and UI/UX review
 - Reviewed the recent catalog CLI changes, daily challenge disclosure, results banner and score comparison against the design guidance. Also checked profile rating history and the shared loading and recovery screens.
 - Fixed a global CSS collision that applied the post-match badge's indentation and entrance animation to profile rating history. The MMR value and its caption now use the profile's wrapping layout and spacing.

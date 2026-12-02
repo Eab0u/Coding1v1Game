@@ -6,6 +6,19 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "s
 vi.mock("../src/lib/leaderboard", () => ({ loadLeaderboard: mocks.load }));
 import Leaderboard from "../src/app/leaderboard/page";
 beforeEach(() => { mocks.load.mockResolvedValue([]); mocks.current.mockResolvedValue({ id: "player" }); });
+it.each([{}, { period: "weekly", scope: "friends" }])("styles shared podium places by rank in %j", async filters => {
+  mocks.load.mockResolvedValue([1, 1, 3, 4].map((rank, index) => ({
+    username: `Player${index}`, rating: 800, score: 0, rank,
+  })));
+  render(await Leaderboard({ searchParams: Promise.resolve(filters) }));
+
+  const leaders = screen.getAllByRole("cell", { name: "#1" });
+  expect(leaders).toHaveLength(2);
+  for (const leader of leaders) expect(leader.firstElementChild).toHaveAttribute("data-medal", "1");
+  expect(screen.queryByRole("cell", { name: "#2" })).not.toBeInTheDocument();
+  expect(screen.getByRole("cell", { name: "#3" }).firstElementChild).toHaveAttribute("data-medal", "3");
+  expect(screen.getByRole("cell", { name: "#4" }).firstElementChild).not.toHaveAttribute("data-medal");
+});
 it.each([{}, { period: "weekly" }, { scope: "friends" }, { period: "weekly", scope: "friends" }])("places the selected standings between filters and guidance for %j", async filters => {
   mocks.load.mockResolvedValue([{ username: "Ada", rating: 800, score: 0, rank: 1 }]);
   render(await Leaderboard({ searchParams: Promise.resolve(filters) }));

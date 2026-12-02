@@ -373,6 +373,8 @@ it.each([320, 375, 600, 601, 1280])('fits weekly rank, player, rating and gain i
     expect(await change.evaluate(el => getComputedStyle(el).color)).toBe('rgb(164, 210, 117)');
     expect(await change.locator('small').evaluate(el => getComputedStyle(el).display)).toBe('block');
     const row = table.getByRole('row').filter({ hasText: username });
+    const medal = row.getByText('#1', { exact: true });
+    expect(await medal.evaluate(el => getComputedStyle(el).backgroundColor)).toBe('rgb(73, 56, 31)');
     const rating = row.getByRole('cell').filter({ hasText: '1234 MMR' });
     expect(await rating.count()).toBe(1);
     const header = row.getByRole('rowheader', { name: username, exact: true });
