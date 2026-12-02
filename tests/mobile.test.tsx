@@ -4,14 +4,18 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { afterAll, beforeAll, expect, it, vi } from 'vitest';
 
 const username = 'abcdefghijklmnopqrstuvwx';
-const state = vi.hoisted(() => ({ signedIn: true, accountUnavailable: false, leaderboardUnavailable: false, leaderboardEmpty: false, profileUnavailable: false, profileEmpty: false, friendsUnavailable: false, friendsEmpty: false, homeUnavailable: false, homeOutcomes: false }));
+const state = vi.hoisted(() => ({ signedIn: true, accountUnavailable: false, leaderboardUnavailable: false, leaderboardEmpty: false, leaderboardFull: false, profileUnavailable: false, profileEmpty: false, friendsUnavailable: false, friendsEmpty: false, homeUnavailable: false, homeOutcomes: false }));
 vi.mock('next/headers', () => ({ cookies: async () => ({ get: () => undefined }) }));
 vi.mock('../src/lib/auth-server', () => ({ database: () => ({}), auth: { current: async () => { if (state.accountUnavailable) throw new Error('private'); return state.signedIn ? ({ id: '1', username: 'abcdefghijklmnopqrstuvwx', rating: 800 }) : null; } } }));
 vi.mock('../src/lib/home', () => ({ loadHome: async () => { if (state.homeUnavailable) throw new Error('private'); return ({ streak: 0, daily: { title: 'A'.repeat(120), topics: ['arrays', 'dynamic programming', 'T'.repeat(200)], examples: [{ args: ['X'.repeat(300)], expected: 1, explanation: 'Read the signal.' }], statement: 'B'.repeat(200), constraints: '1 <= n <= 100000\n' + 'C'.repeat(200), function_signature: `def solve_${'long_name_'.repeat(20)}(values: list[int]) -> list[int]:`, difficulty: 'easy' }, recent: [...(state.homeOutcomes ? [{ id: 'loss', title: 'Lost duel', opponent: 'another_long_player_name', winner_id: '2' }, { id: 'draw', title: 'Drawn duel', opponent: 'another_long_player_name', winner_id: null }] : []), { id: '1', delta: 12.6, completed_at: new Date('2026-11-06T23:05:00Z'), title: 'C'.repeat(120), opponent: 'abcdefghijklmnopqrstuvwx', winner_id: '1' }] }); } }));
 vi.mock('../src/lib/leaderboard', () => ({ loadLeaderboard: async () => {
   if (state.leaderboardUnavailable) throw new Error('unavailable');
   if (state.leaderboardEmpty) return [];
-  return [{ username: 'abcdefghijklmnopqrstuvwx', rating: 1234, score: 123, rank: 1 }];
+  const leader = { username: 'abcdefghijklmnopqrstuvwx', rating: 1234, score: 123, rank: 1 };
+  if (!state.leaderboardFull) return [leader];
+  return [leader, ...Array.from({ length: 99 }, (_, index) => ({
+    username: `Player${index + 2}`, rating: 1233 - index, score: 122 - index, rank: index + 2,
+  }))];
 } }));
 vi.mock('../src/lib/profile', async importOriginal => ({ ...await importOriginal<typeof import('../src/lib/profile')>(), loadProfile: async () => { if (state.profileUnavailable) throw new Error('private'); if (state.profileEmpty) return {username, rating:800, record:{wins:0,losses:0,draws:0},ratings:[],history:[]}; return ({ username: 'abcdefghijklmnopqrstuvwx', rating: 800, record: { wins: 99999, losses: 99999, draws: 99999 }, ratings: [{ rating_before: 800, rating_after: 1234, completed_at: new Date('2026-11-01Z') }], history: [{ id: '1', opponent: 'abcdefghijklmnopqrstuvwx', title: 'D'.repeat(120), result: 'WIN', delta: 12, completed_at: new Date('2026-11-01Z') }] }); } }));
 import { Arena } from '../src/components/arena';
@@ -116,30 +120,34 @@ it.each([320, 1280].flatMap(width => [false, true].map(root => ({ width, root })
   } finally { await page.close(); }
 });
 
-it.each([320, 375, 1280].flatMap(width => ["global", "weekly"].map(period => ({ width, period }))))('jumps past leaderboard guides with native keyboard focus at $width px ($period)', async ({ width, period }) => {
-  const page = await browser.newPage({ viewport: { width, height: 600 } });
+const ladderViewports = [{ width: 375, height: 667 }, { width: 1280, height: 800 }];
+it.each(ladderViewports.flatMap(viewport => ["global", "weekly"].flatMap(period =>
+  ["everyone", "friends"].map(scope => ({ ...viewport, period, scope }))
+)))('shows the first ranked player on initial load at $width x $height ($period, $scope)', async ({ width, height, period, scope }) => {
+  const page = await browser.newPage({ viewport: { width, height } });
+  state.leaderboardFull = true;
   try {
-    state.signedIn = true;
-    state.accountUnavailable = false;
-    state.leaderboardUnavailable = false;
-    state.leaderboardEmpty = false;
-    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Leaderboard({ searchParams: Promise.resolve({ period, scope: 'friends' }) }))}`);
-    const jump = page.getByRole('link', { name: 'Jump to standings' });
-    await page.getByRole('link', { name: 'Your account' }).focus();
-    await page.keyboard.press('Tab');
-    expect(await jump.evaluate(el => document.activeElement === el)).toBe(true);
-    const bounds = (await jump.boundingBox())!;
-    expect(bounds.height).toBeGreaterThanOrEqual(44);
-    expect(bounds.x).toBeGreaterThanOrEqual(0);
-    expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
-    await page.keyboard.press('Enter');
-    expect(await page.locator('#standings-summary-title').evaluate(el => document.activeElement === el)).toBe(true);
+    await page.setContent(`<style>${readFileSync('src/app/globals.css', 'utf8')}</style>${renderToStaticMarkup(await Leaderboard({ searchParams: Promise.resolve({ period, scope }) }))}`);
+    const player = page.getByRole('link', { name: username, exact: true });
+    const rank = page.getByRole('cell', { name: '#1', exact: true });
+    expect(await page.evaluate(() => scrollY)).toBe(0);
+    for (const target of [rank, player]) {
+      const bounds = (await target.boundingBox())!;
+      expect(bounds.y).toBeGreaterThanOrEqual(0);
+      expect(bounds.y + bounds.height).toBeLessThanOrEqual(height);
+      expect(bounds.x).toBeGreaterThanOrEqual(0);
+      expect(bounds.x + bounds.width).toBeLessThanOrEqual(width);
+    }
+    expect(await page.getByRole('link', { name: period === 'weekly' ? 'Weekly climb' : 'Global rating' }).getAttribute('aria-current')).toBe('page');
+    const scopeFilter = page.getByRole('link', { name: scope === 'friends' ? 'Friends' : 'Everyone', exact: true });
+    expect(await scopeFilter.getAttribute('aria-current')).toBe('page');
+    await page.getByRole('link', { name: 'Friends', exact: true }).focus();
     await page.keyboard.press('Tab');
     expect(await page.getByRole('region', { name: 'Leaderboard standings' }).evaluate(el => document.activeElement === el)).toBe(true);
     await page.keyboard.press('Tab');
-    expect(await page.getByRole('link', { name: username, exact: true }).evaluate(el => document.activeElement === el)).toBe(true);
+    expect(await player.evaluate(el => document.activeElement === el)).toBe(true);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-  } finally { await page.close(); }
+  } finally { state.leaderboardFull = false; await page.close(); }
 });
 
 it.each([320, 375, 1280])('keeps root-layout recovery usable without app styles at %spx', async width => {
@@ -1476,9 +1484,7 @@ it.each([320, 375, 1280])('keeps standings refresh visible and keyboard accessib
     const refresh = page.getByRole('link', {name:'Refresh standings'});
     expect(await refresh.getAttribute('href')).toBe('/leaderboard?period=weekly&scope=friends');
     expect(await page.locator('#standings-refresh-note').isVisible()).toBe(true);
-    await page.getByRole('link', {name:'Manage friends', exact:true}).focus();
-    await page.keyboard.press('Tab');
-    expect(await page.getByText('Explore leaderboard rating tiers', { exact: true }).evaluate(el => document.activeElement === el)).toBe(true);
+    await page.getByRole('link', {name:username, exact:true}).focus();
     await page.keyboard.press('Tab');
     expect(await refresh.evaluate(el => document.activeElement === el)).toBe(true);
     const bounds = (await refresh.boundingBox())!;
@@ -1637,7 +1643,7 @@ it.each([320, 375, 1280])('opens leaderboard tier guidance with native keyboard 
     await page.keyboard.press('Space');
     expect(await guide.getAttribute('open')).toBeNull();
     await page.keyboard.press('Tab');
-    expect(await page.getByRole('link', { name: 'Refresh standings' }).evaluate(el => document.activeElement === el)).toBe(true);
+    expect(await page.getByText('How ranks and ties work', { exact: true }).evaluate(el => document.activeElement === el)).toBe(true);
   } finally { await page.close(); }
 });
 

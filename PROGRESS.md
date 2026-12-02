@@ -39,6 +39,11 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 Restore isolated Judge0 access and validate problems 1–20. Publish validated problems to enable pairing, then validate drafts 21–53 as part of the 21–60 milestone. Continue authoring at problem 54 while validation is blocked. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-02 - Leaderboard standings in the first viewport
+- Moved populated standings directly below the period and player filters. Compacted the heading and table introduction, and grouped refresh, friend management, ranking rules and guide disclosures below the table.
+- Verified all eight combinations of 375?667 and 1280?800, global and weekly, and everyone and friends in Chromium with 100-entry fixtures. The rank and player name are visible before scrolling, and tabbing from the filters reaches the standings.
+- All 1,957 tests across 109 files passed. Lint and typecheck passed. Isolated Judge0 validation remains the next catalog blocker.
+
 ### 2026-12-02 - Periodic correctness and UI/UX review
 - Reviewed the last 20 commits, the recent home hero change, dashboard success and failure rendering, shared colors and motion rules, route loading feedback, and global and weekly standings. Spot-checked the newest catalog draft's fixture coverage. Live Judge0 validation remains pending.
 - On dashboard failure, the home page hid Play but still placed the full promotional hero above the error. Recovery now occupies the hero's place, with the failure as the page heading and Retry dashboard as the primary action.

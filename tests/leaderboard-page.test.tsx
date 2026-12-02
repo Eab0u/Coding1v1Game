@@ -6,26 +6,18 @@ vi.mock("next/headers", () => ({ cookies: async () => ({ get: () => ({ value: "s
 vi.mock("../src/lib/leaderboard", () => ({ loadLeaderboard: mocks.load }));
 import Leaderboard from "../src/app/leaderboard/page";
 beforeEach(() => { mocks.load.mockResolvedValue([]); mocks.current.mockResolvedValue({ id: "player" }); });
-it.each([{}, { period: "weekly" }, { scope: "friends" }, { period: "weekly", scope: "friends" }])("offers a native standings shortcut for populated filters %j", async filters => {
+it.each([{}, { period: "weekly" }, { scope: "friends" }, { period: "weekly", scope: "friends" }])("places the selected standings between filters and guidance for %j", async filters => {
   mocks.load.mockResolvedValue([{ username: "Ada", rating: 800, score: 0, rank: 1 }]);
   render(await Leaderboard({ searchParams: Promise.resolve(filters) }));
-  const jump = screen.getByRole("link", { name: "Jump to standings" });
-  expect(jump).toHaveAttribute("href", "#standings-summary-title");
-  expect(jump).toHaveClass("button--secondary");
-  const heading = document.getElementById("standings-summary-title")!;
-  expect(heading.tagName).toBe("H2");
-  expect(heading).toHaveAttribute("tabindex", "-1");
-  expect(heading).toHaveTextContent(filters.period === "weekly" ? "Weekly climb" : "Global rating");
-  expect(jump.compareDocumentPosition(screen.getByRole("navigation", { name: "Leaderboard period" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  const table = screen.getByRole("table");
+  for (const name of ["Leaderboard period", "Leaderboard players"]) {
+    const filters = screen.getByRole("navigation", { name });
+    expect(filters.compareDocumentPosition(table) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  }
+  expect(table.compareDocumentPosition(screen.getByRole("region", { name: "Standings tools and guidance" })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(table).toHaveAccessibleDescription(/Ranked by/);
 });
 
-it.each(["empty", "unavailable", "signed-out"])("omits the standings shortcut with no destination in %s state", async mode => {
-  if (mode === "unavailable") mocks.load.mockRejectedValue(new Error("private"));
-  if (mode === "signed-out") mocks.current.mockResolvedValue(null);
-  render(await Leaderboard({ searchParams: Promise.resolve({ scope: "friends" }) }));
-  expect(screen.queryByRole("link", { name: "Jump to standings" })).not.toBeInTheDocument();
-  expect(document.getElementById("standings-summary-title")).toBeNull();
-});
 it("offers accessible period links and honest empty states", async () => {
   render(await Leaderboard({ searchParams: Promise.resolve({}) }));
   expect(screen.getByRole("link", { name: "Global rating" })).toHaveAttribute("aria-current", "page");
@@ -47,13 +39,13 @@ it.each([[12.4, "+12 MMR"], [-12.4, "-12 MMR"], [0.4, "0 MMR"], [-0.4, "0 MMR"],
   render(await Leaderboard({ searchParams: Promise.resolve({ period: "weekly" }) }));
   expect(screen.getByText(label)).toBeVisible();
   expect(screen.getByText("912 MMR")).toBeVisible();
-  expect(screen.getByRole("region", { name: "Leaderboard standings" })).toHaveAccessibleDescription(/scroll sideways.*arrow keys/);
+  expect(screen.getByRole("region", { name: "Leaderboard standings" })).toHaveAccessibleDescription(/scroll sideways.*arrow keys/i);
   expect(screen.getByRole("link", { name: "Ada" })).toHaveClass("standings-player");
 });
 
 it("omits table scroll guidance when no standings are available", async () => {
   render(await Leaderboard({ searchParams: Promise.resolve({}) }));
-  expect(screen.queryByText(/Keyboard: focus the standings/)).not.toBeInTheDocument();
+  expect(screen.queryByText(/Scroll sideways for more columns/)).not.toBeInTheDocument();
 });
 it("falls back to global for unknown periods and contains database errors", async () => {
   mocks.load.mockRejectedValue(new Error("SECRET"));
@@ -123,8 +115,9 @@ it.each(["global", "weekly"])("summarizes the selected %s friends ladder and sin
   const summary = screen.getByRole("region", { name: period === "weekly" ? "Weekly climb" : "Global rating" });
   expect(summary).toHaveTextContent("YOUR CIRCLE");
   expect(summary).toHaveTextContent("1 player shown");
-  expect(summary).toHaveTextContent("Showing all qualifying players in this ladder.");
-  expect(summary).toHaveTextContent("Includes you and your accepted friends.");
+  const guidance = screen.getByRole("region", { name: "Standings tools and guidance" });
+  expect(guidance).toHaveTextContent("Showing all qualifying players in this ladder.");
+  expect(guidance).toHaveTextContent("Includes you and your accepted friends.");
 });
 
 it.each([2, 100])("explains the public ladder count and limit for %s rows", async count => {
@@ -133,8 +126,9 @@ it.each([2, 100])("explains the public ladder count and limit for %s rows", asyn
   const summary = screen.getByRole("region", { name: "Global rating" });
   expect(summary).toHaveTextContent(`${count} players shown`);
   expect(summary).toHaveTextContent("EVERYONE");
-  expect(summary).toHaveTextContent("Includes players across CodeDuel.");
-  expect(summary).toHaveTextContent(count === 100 ? "Showing the top 100 players. More players may qualify" : "Showing all qualifying players");
+  const guidance = screen.getByRole("region", { name: "Standings tools and guidance" });
+  expect(guidance).toHaveTextContent("Includes players across CodeDuel.");
+  expect(guidance).toHaveTextContent(count === 100 ? "Showing the top 100 players. More players may qualify" : "Showing all qualifying players");
 });
 
 it.each(["empty", "unavailable", "signed-out"])("omits the populated summary for %s standings", async state => {
