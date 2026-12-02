@@ -40,6 +40,11 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Catalog validation blocked
+- Selected validation of launch problems 1–20 because published problems are required for ranked pairing. The batch stopped at Relay Balance Window. The expansion batch also stopped at its first draft, Relay Stable Captures. Both produced zero validation results.
+- The configured Judge0 endpoint refused the connection. Docker Desktop reports cgroup v2 and has no Judge0 container. Both catalog items remain open. The next step is to restore a compatible isolated Judge0 deployment and rerun launch validation.
+- `npm test` passed all 2,090 tests across 117 files. Live catalog validation remains blocked.
+
 ### 2026-12-02 - 404 recovery actions
 - Retried launch and expansion catalog validation. Both stopped at the first draft with zero results. Docker reports cgroup v2 and has no running Judge0 container. Both catalog milestones remain open pending a compatible isolated Judge0 deployment.
 - Moved Back to arena and Explore standings above the detailed 404 recovery guidance and tightened the spacing. The arena link retains its accessible live-match guidance and the page still announces connection changes.
