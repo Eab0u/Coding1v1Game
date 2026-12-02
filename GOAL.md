@@ -433,6 +433,14 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
 - [x] Sound effects and animations
 - [x] Anti-cheat basics: rate limits, disable paste in editor optionally, problem rotation
 - [ ] Problems 21 to 60
+  - [x] Author problem 21, Relay Stable Captures, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 22, Relay Overnight Alerts, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 23, Relay Calibration Windows, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 24, Relay Continuous Power, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 25, Relay Sustained Recovery, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 26, Relay Packet Consolidation, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 27, Relay Burst Compaction, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 28, Relay Maintenance Cut, with Python solutions, seeded cases, full-size benchmarks and fixture tests
 - [x] Mobile layout polish
 - [x] Friend relationships and friends-only leaderboard filter
 

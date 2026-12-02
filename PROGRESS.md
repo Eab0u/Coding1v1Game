@@ -4,6 +4,8 @@ The agent reads this file at the start of every run and updates it at the end.
 Newest entries go at the top of the Log section.
 
 ## Current status
+The private catalog now has 28 drafts. Relay Maintenance Cut is the newest and awaits isolated Judge0 validation.
+
 Match lifecycle orchestration is implemented. Apply migrations through 005_match_lifecycle.sql and run `npm run lifecycle` alongside the app and matchmaking with isolated Judge0 credentials. Both participants click Ready within 60 seconds; the server activates difficulty-scaled clocks, admits bounded submissions, judges durable jobs and atomically persists final scores, ratings and history. Best judged submissions count at the deadline. Infrastructure failures retry and delay settlement rather than scoring losses. Pending reservations expire without ratings. No catalog problems have been published; validated problems and live infrastructure smoke checks remain required before public ranked play.
 
 The participant-only arena at /match/<id> supports locally bundled Monaco Python editing, readiness, sandbox submission, server-time countdown and polled own/opponent progress. Drafts recover after refresh using match/player-scoped browser session storage, with visible failure feedback and cleanup when the server reports the match ended. Completed arenas link to participant-only /match/<id>/results with persisted outcome, rating history and final-score snapshots. Consensual rematch invitations are available on results pages after applying migration 006_rematches.sql.
@@ -29,14 +31,70 @@ Public player profiles now show rating graphs, tier badges, full win/loss/draw r
 - SQL migrations are transactional and tracked in Postgres. PGlite executes schema tests without an external database.
 
 ## Blockers
-- Problems 1-20 passing validation and problems 21-60 require an isolated Judge0 deployment; this workspace now has a .env, but the configured Judge0 sandbox remains unavailable (the Relay Basin Storage validation command returned JudgeUnavailableError again on this run). Catalog validation remains blocked.
+- Problems 1–20 passing validation and problems 21–60 require an isolated Judge0 deployment. The latest validation attempts for Relay Balance Window and Relay Maintenance Cut returned infrastructure errors from the configured sandbox.
 - Docker daemon is not running in this environment, so Docker Postgres startup and the network migration runner were not exercised. The SQL itself passes embedded Postgres tests.
 - npm audit reports 8 moderate development dependency findings through typescript-eslint/minimatch; no production dependency findings. Revisit when upstream tooling updates; no forced major downgrade applied.
 
 ## Next up
-Configure an isolated Judge0 instance and author/validate problems 1?20 to enable pairing. Smoke-test migrations, the lifecycle worker, real Postgres concurrent settlement and sandbox isolation/resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
+Restore isolated Judge0 access and validate problems 1–20 to enable pairing. Then validate drafts 21–28 as part of the 21–60 milestone. Smoke-test migrations, the lifecycle worker, concurrent settlement on Postgres and sandbox isolation and resource enforcement before public ranked play. Live rematch and concurrent matchmaking smoke checks follow.
 
 ## Log
+### 2026-12-01 - Relay Maintenance Cut draft
+
+- Retried isolated validation for Relay Balance Window. The configured Judge0 sandbox returned an infrastructure error, so advanced the 21 to 60 milestone by authoring problem 28.
+- Added an easy fixed-length deletion problem with a linear Python solution, an exhaustive baseline, 2,000 seeded cases and two 100,000-reading benchmarks. The data-only tests compare both approaches and independently verify benchmark answers.
+- All 1,874 tests across 83 files passed with four Vitest workers. TypeScript checking, lint for the new test and whitespace checks passed.
+- Judge0 returned an infrastructure error for the new draft. The draft remains private. Restore the isolated sandbox and resume both catalog milestones.
+### 2026-12-01 - Relay Burst Compaction draft
+
+- Retried isolated validation for Relay Balance Window. Judge0 returned an infrastructure error, so advanced the 21 to 60 milestone by authoring and checking off problem 27's draft.
+- Added a medium adjacent-swap problem with a linear median-based Python solution, a quadratic baseline, 2,000 seeded cases and two 100,000-slot benchmarks. Data-only tests compare both approaches and verify the benchmark answers independently.
+- All 1,871 tests across 82 files passed with four Vitest workers. TypeScript checking, lint for the new test and whitespace checks passed.
+- Judge0 returned an infrastructure error for the new draft. The draft remains private and both catalog milestones remain open.
+
+### 2026-12-01 - Relay Packet Consolidation draft
+
+- Retried Judge0 validation for Relay Balance Window and confirmed the Docker engine was unavailable. Advanced the 21–60 milestone by authoring and checking off problem 26's draft.
+- Added a medium minimum-cost merge problem with a Python heap reference, a quadratic scan baseline, 2,000 seeded cases and two 100,000-bundle benchmarks. Data-only tests compare greedy selection with exhaustive merge-order search and verify both benchmark answers.
+- All 1,868 tests across 81 files passed with four Vitest workers. TypeScript checking and lint for the new test passed.
+- Validation of the new draft returned a Judge0 infrastructure error. The draft remains private, and both catalog milestones remain open.
+
+### 2026-12-01 - Relay Sustained Recovery draft
+
+- Retried isolated Judge0 validation for Relay Balance Window. The configured sandbox returned an infrastructure error, so advanced the 21–60 milestone by completing the draft for problem 25.
+- Added a medium problem on the longest interval that meets an inclusive net gain. Its linear prefix-minimum reference and quadratic baseline are paired with 2,000 seeded small cases and two 100,000-tick benchmarks. Data-only tests verify fixture answers, model agreement and benchmark answers.
+- All 1,865 tests across 80 files passed with four Vitest workers. Lint and TypeScript checking passed.
+- Judge0 returned the same infrastructure error for the new draft. Both catalog milestones remain open, and the draft remains private pending validation.
+
+### 2026-12-01 - Relay Continuous Power draft
+
+- Retried sandbox validation for Relay Balance Window. The configured Judge0 deployment returned an infrastructure error, so advanced the 21–60 milestone by authoring and checking off problem 24's draft.
+- Added a medium contiguous-block energy problem with an O(n) monotonic-stack reference, a quadratic baseline and two 100,000-tick benchmarks. Data-only tests check examples and edge cases, compare two independent oracles on 2,000 seeded inputs and verify both benchmark answers.
+- All 1,862 tests across 79 files passed with four Vitest workers after the default run stalled. TypeScript checking and lint for the new test passed.
+- Judge0 validation of the new draft returned the same infrastructure error. Restore the isolated sandbox and resume validation of the first 20 drafts, then validate drafts 21–24. Both catalog milestones remain open.
+
+### 2026-12-01 - Relay Calibration Windows draft
+
+- Retried validation for the first catalog milestone. Judge0 validation failed, so advanced the 21–60 milestone by authoring and checking off problem 23's draft.
+- Added a hard signed-window problem with an O(n log n) Fenwick-tree reference, a quadratic baseline, 2,000 deterministic inputs and two 100,000-tick benchmarks. Fixture tests verify both inclusive endpoints, repeated prefix sums, and benchmark counts.
+- All 1,859 tests across 78 files passed. TypeScript checking and lint for the new test passed.
+- Judge0 validation of the new draft failed. The draft remains private, and both catalog milestones remain open.
+
+### 2026-12-01 - Relay Overnight Alerts draft
+
+- Retried initial catalog validation. Judge0 remained unavailable, so advanced the 21–60 milestone by authoring and checking off problem 22's draft.
+- Added a circular next-higher-level problem with a linear monotonic-stack reference, a quadratic baseline, 2,000 seeded inputs and two 100,000-tick benchmarks. Data-only tests verify fixture answers, seeded invariants and benchmark formulas.
+- All 1,856 tests across 77 files passed. TypeScript checking and lint for the new test passed.
+- Judge0 validation of the new draft failed. The draft remains private and unpublished, and both catalog milestones remain open.
+
+### 2026-12-01 - Relay Stable Captures draft
+
+- Retried the initial catalog validation. Judge0 remained unreachable, so advanced the next catalog milestone by authoring problem 21, Relay Stable Captures. Checked off the draft task. Both catalog milestones remain open.
+- Added a sliding-window problem with two monotonic deques in the reference solution, a quadratic baseline, 2,000 seeded small inputs and two full-size benchmarks. Added data-only tests for fixture answers, seeded invariants and benchmark formulas.
+- Judge0 also failed to validate the new draft. The draft remains private and unpublished. No draft Python ran on the host.
+- Validation passed for all 1,853 tests across 76 files with `npm test -- --maxWorkers=2`, plus lint, typecheck and whitespace checks.
+- Next, restore Judge0 and validate the first 20 drafts, then validate Relay Stable Captures and continue expanding the catalog.
+
 ### 2026-11-07 - Starter-reset focus after match closure
 - Selected initial catalog validation first; `npm run problems -- validate problems/drafts/relay-basin-storage.json` still cannot reach the isolated Judge0 sandbox. Catalog milestones remain unchecked; no draft Python ran on the host. Followed the blocker rule and added/completed one keyboard recovery item.
 - Kept starter Reset visible and keyboard-focusable after match closure with existing unavailable styling and editor-specific read-only copy/download guidance. Closing a focused reset confirmation returns focus to Reset, invalidates replacement consent and clears expanded-state ownership; focus elsewhere remains untouched.

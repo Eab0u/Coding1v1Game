@@ -21,6 +21,103 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Maintenance Cut
+
+Remove one fixed-length block and minimize the largest surviving signal jump.
+Each candidate keeps the maximum gap on either side and may add one gap
+across the cut. A running prefix maximum and a precomputed suffix maximum
+give O(n) time and O(n) space. The baseline joins and scans each candidate
+in O((n - k + 1)(n - k)) time for cut length k.
+
+The data-only tests compare both approaches on 2,000 seeded inputs. The
+100,000-reading benchmarks cover a ramp and a single extreme spike. They
+require about 2.5 billion and 10 billion baseline gap comparisons, respectively.
+The Python solutions and proposed limits await isolated Judge0 validation.
+
+### Relay Packet Consolidation
+
+Merge packet bundles at minimum total cost. In an optimal merge tree,
+the two smallest sizes can occupy a deepest sibling pair by swapping
+leaves. Contracting that pair reduces the problem to merging the
+remaining sizes plus their sum. The heap reference takes O(n log n)
+time and O(n) space. The baseline scans for each minimum in O(n²) time.
+The full-size cases cover equal weights with a cost above the signed
+32-bit range and zero-cost merges with one positive bundle.
+
+### Relay Sustained Recovery
+
+Find the longest contiguous report whose signed battery adjustments meet
+an inclusive gain threshold. Only strict prefix minima can be earliest
+qualifying starts. The reference scans ends backward and removes a start
+once its farthest qualifying end is found or it can no longer precede
+an end. It takes O(n) time and O(n) space. The baseline visits every
+window in O(n²) time and O(1) extra space.
+
+Data-only tests compare descending-length window enumeration with a
+binary search over prefix minima on 2,000 seeded cases. Two 100,000-tick
+benchmarks cover falling prefixes and repeated prefixes, each forcing
+5,000,050,000 window visits in the baseline. The Python solutions and
+proposed resource limits await isolated Judge0 validation.
+
+### Relay Continuous Power
+
+Choose a contiguous block to maximize the energy from holding its minimum
+available power throughout. The reference tracks increasing power levels
+and their earliest starts in a monotonic stack. Each reading is pushed and
+popped at most once, giving O(n) time and O(n) space. The baseline checks
+every block with a running minimum in O(n²) time and O(1) extra space.
+
+Data-only tests compare window enumeration with runs at each candidate power
+across 2,000 seeded logs and check both 100,000-tick benchmarks. The constant
+and increasing benchmarks each require 5,000,050,000 baseline iterations.
+The Python solutions and proposed limits await isolated Judge0 validation.
+
+### Relay Calibration Windows
+
+Count the nonempty windows whose signed total falls within an inclusive
+tolerance of a target. The hard reference uses coordinate-compressed prefix
+sums and a Fenwick tree in O(n log n) time and O(n) space. The baseline
+enumerates all windows in O(n²) time and O(1) extra space.
+
+The data-only tests check inclusive endpoints, repeated prefix sums, empty
+input, and invariants over 2,000 seeded inputs. Two 100,000-tick benchmarks
+cover identical and distinct prefix sums. Each requires 5,000,050,000 window
+visits for the baseline. The draft awaits isolated Judge0 validation of both
+Python solutions and the proposed 1-second CPU and 64-MiB memory limits.
+
+### Relay Overnight Alerts
+
+The relay repeats a daily schedule. For each tick, find the distance to the
+first strictly higher level within the rest of one cycle, or return zero.
+The reference scans twice with a monotonic stack in O(n) time and O(n)
+space. The baseline searches individually from each tick in O(n²) time.
+
+Fixtures cover empty schedules, ties, signed extremes and wraparound. Two
+100,000-tick benchmarks use descending and all-equal schedules, forcing
+over five billion baseline comparisons in each. Data-only tests check
+fixture answers, rotation and translation invariants across 2,000 seeded
+schedules, and both benchmark formulas. The Python solutions and proposed
+resource limits still require isolated Judge0 validation.
+
+### Relay Stable Captures
+
+`drafts/relay-stable-captures.json` asks for the number of contiguous
+captures that meet a minimum length and a maximum spread between signal
+levels. The reference uses two monotonic deques to find the earliest valid
+start for each end, then counts starts that meet the length requirement.
+It takes O(n) time and O(n) space. The baseline grows each interval while
+tracking its extrema and can take O(n²) time.
+
+Fixtures cover empty input, exact length and spread boundaries, signed extremes,
+duplicates and windows that must shrink by several positions. Two 100,000-tick
+benchmarks use alternating extremes and two long constant runs, forcing over
+five billion and 2.5 billion baseline iterations respectively. Node tests
+enumerate small fixture answers, check properties on 2,000 seeded inputs and
+verify both large answers from their structure.
+
+The draft remains private pending isolated Judge0 validation of both solutions
+and the proposed 1-second CPU and 64-MiB memory limits.
+
 ### Relay Cycle Intervals
 
 `drafts/relay-cycle-intervals.json` is an original medium prefix-remainder
