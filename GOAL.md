@@ -447,6 +447,7 @@ Before adding a new backlog item, check that it isn't a narrow variation of some
   - [x] Author problem 32, Relay Activation Waves, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 33, Relay Paired Recharge, with Python solutions, seeded cases, full-size benchmarks and fixture tests
   - [x] Author problem 34, Relay Volatility Budget, with Python solutions, seeded cases, full-size benchmarks and fixture tests
+  - [x] Author problem 35, Relay Ring Sampling, with Python solutions, seeded cases, full-size benchmarks and fixture tests
 - [x] Mobile layout polish
 - [x] Friend relationships and friends-only leaderboard filter
 

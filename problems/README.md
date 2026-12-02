@@ -21,6 +21,21 @@ The pipeline has no published catalog yet; the original drafts below are awaitin
 
 ## Original problem drafts
 
+### Relay Ring Sampling
+
+Maximize the total signed reading from stations on a ring when any two
+sampled stations must be separated by at least two unselected stations
+in each direction. At most one of the first two stations can be sampled.
+Fixing that choice leaves a linear dynamic program, with each selection
+extending the best total from three positions earlier. The reference
+uses O(n) time and O(1) extra space. The baseline fixes the first sampled
+station and recomputes the remaining suffix in O(n²) total time.
+
+Two 100,000-station benchmarks cover the maximum uniform positive total
+and periodic positive readings among negative values. Fixture tests compare
+the recurrence against exhaustive selections on 2,000 seeded cases.
+Isolated Judge0 validation is pending.
+
 ### Relay Volatility Budget
 
 Sum each contiguous review's spread multiplied by its length. The linear
