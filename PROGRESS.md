@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Launch and expansion validation remain blocked
+- Retried launch validation first because ranked matchmaking needs published problems, then tried the expansion batch. The configured Judge0 endpoint refused the connection, and both batches stopped at their first draft with zero results.
+- Confirmed Docker has no Judge0 container and both Docker Desktop and Ubuntu WSL use cgroup v2. The documented Judge0 CE 1.13.1 setup requires cgroup v1.
+- All 2,088 existing tests across 117 files passed. The blocker is infrastructure availability, so this run changed only the progress log.
+- Both catalog milestones remain unchecked. No draft Python ran on the host. Resume with launch validation once a compatible isolated Judge0 endpoint is reachable.
+
 ### 2026-12-02 - Catalog validation blocked by Judge0 availability
 - Prioritized launch validation because ranked pairing needs published problems. The launch batch stopped at Relay Balance Window. The expansion batch stopped at Relay Stable Captures. Both returned zero validation results, and the configured Judge0 endpoint refused the connection.
 - Docker Desktop reported cgroup v2 and had no Judge0 container. The documented Judge0 CE 1.13.1 deployment requires cgroup v1. Both milestones remain unchecked. No draft Python ran on the host.
