@@ -40,6 +40,12 @@ Restore isolated Judge0 access and validate problems 1–20. Publish validated p
 
 ## Log
 
+### 2026-12-02 - Catalog validation blocked by Judge0 availability
+- Prioritized launch validation because ranked pairing needs published problems. The launch batch stopped at Relay Balance Window. The expansion batch stopped at Relay Stable Captures. Both returned zero validation results, and the configured Judge0 endpoint refused the connection.
+- Docker Desktop reported cgroup v2 and had no Judge0 container. The documented Judge0 CE 1.13.1 deployment requires cgroup v1. Both milestones remain unchecked. No draft Python ran on the host.
+- The existing suite passed all 2,088 tests across 117 files. The live validation blocker did not require code or test changes.
+- Next, provide a reachable isolated Judge0 deployment and run `npm run problems -- validate --launch`.
+
 ### 2026-12-02 - Expansion catalog validation command
 - Added `npm run problems -- validate --expansion` for drafts 21 through 60 in authoring order. It uses the existing batch validator and opens no database pool. Documented the command in README.md and checked off the command subtask in GOAL.md.
 - Added coverage for draft order, catalog membership, uniqueness across both batches, and rejection of mixed flags or publication with a batch flag. All 2,088 tests across 117 files passed. TypeScript and lint for changed files passed.
