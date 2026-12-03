@@ -27,30 +27,49 @@ $sessionBaseFile = ".loop-session-base"
 $CodexTimeoutMinutes = 30
 $TestTimeoutMinutes = 15
 
-# Run codex exec with a hard wall-clock timeout. A hung call (e.g. a stale network
-# connection after the machine sleeps and wakes) would otherwise block the loop
-# forever, since it never produces output or a nonzero exit on its own. Returns the
-# exit code, or 124 if it had to be killed for running too long.
-function Invoke-CodexWithTimeout([string[]]$CodexArgs) {
-    $proc = Start-Process -FilePath "codex" -ArgumentList $CodexArgs -NoNewWindow -PassThru
-    $exited = $proc.WaitForExit($CodexTimeoutMinutes * 60 * 1000)
-    if (-not $exited) {
-        Write-Host "codex exec exceeded $CodexTimeoutMinutes minutes, killing it."
-        taskkill /PID $proc.Id /T /F 2>$null | Out-Null
-        return 124
+# Run a command with a hard wall-clock timeout, streaming its output into this
+# script's own log once it finishes. "-NoNewWindow" can't be used here: it throws
+# when the parent (this script) has no attached console, which is exactly how it
+# runs when launched detached. "-WindowStyle Hidden" + redirection avoids that.
+function Invoke-WithTimeout([string]$FilePath, [string[]]$ArgList, [int]$TimeoutMinutes) {
+    $outFile = [System.IO.Path]::GetTempFileName()
+    $errFile = [System.IO.Path]::GetTempFileName()
+    try {
+        # codex/npm resolve to .cmd shims on Windows, so this goes through cmd.exe (a real
+        # .exe) rather than the PowerShell Start-Process cmdlet, which both throws on
+        # "-NoNewWindow" without an attached console (true when launched detached) and
+        # fails outright on .cmd targets when redirection forces raw CreateProcess. File
+        # redirection (>/2>) is done by cmd.exe itself, not via .NET pipes, so a verbose
+        # child can't deadlock us by filling a pipe buffer we're not draining.
+        $quotedArgs = ($ArgList | ForEach-Object { if ($_ -match '[\s"]') { '"' + ($_ -replace '"', '\"') + '"' } else { $_ } }) -join ' '
+        $psi = New-Object System.Diagnostics.ProcessStartInfo
+        $psi.FileName = "cmd.exe"
+        $psi.Arguments = "/c $FilePath $quotedArgs > `"$outFile`" 2> `"$errFile`""
+        $psi.UseShellExecute = $false
+        $psi.CreateNoWindow = $true
+        $proc = [System.Diagnostics.Process]::Start($psi)
+        $exited = $proc.WaitForExit($TimeoutMinutes * 60 * 1000)
+        if (-not $exited) {
+            Write-Host "$FilePath exceeded $TimeoutMinutes minutes, killing it."
+            taskkill /PID $proc.Id /T /F 2>$null | Out-Null
+            $status = 124
+        } else {
+            $status = $proc.ExitCode
+        }
+        Get-Content $outFile -ErrorAction SilentlyContinue | Write-Host
+        Get-Content $errFile -ErrorAction SilentlyContinue | Write-Host
+        return $status
+    } finally {
+        Remove-Item $outFile, $errFile -Force -ErrorAction SilentlyContinue
     }
-    return $proc.ExitCode
+}
+
+function Invoke-CodexWithTimeout([string[]]$CodexArgs) {
+    return Invoke-WithTimeout "codex" $CodexArgs $CodexTimeoutMinutes
 }
 
 function Invoke-NpmTestWithTimeout() {
-    $proc = Start-Process -FilePath "npm" -ArgumentList @("test") -NoNewWindow -PassThru
-    $exited = $proc.WaitForExit($TestTimeoutMinutes * 60 * 1000)
-    if (-not $exited) {
-        Write-Host "npm test exceeded $TestTimeoutMinutes minutes, killing it."
-        taskkill /PID $proc.Id /T /F 2>$null | Out-Null
-        return $false
-    }
-    return ($proc.ExitCode -eq 0)
+    return (Invoke-WithTimeout "npm" @("test") $TestTimeoutMinutes) -eq 0
 }
 
 function Squash-SessionCommits($baseSha, $label) {
