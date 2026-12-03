@@ -21,10 +21,17 @@ $ReviewEvery = 10
 
 $buildPrompt = "Read GOAL.md and PROGRESS.md. Pick the single most valuable unchecked backlog item. If the backlog is empty, follow the Endless improvement mode section in GOAL.md and add new items, including making the site look and feel better. Implement the item fully, write or update tests, run the tests, fix any failures, check the item off in GOAL.md, update PROGRESS.md, then stop. Never declare the project finished."
 
-$reviewPrompt = "You are doing a periodic quality and UI/UX review pass, not picking a backlog item. Review the app as it stands now: read GOAL.md (especially the Look and feel and UI/UX quality bar sections), skim recent commits (`git log --oneline -20`) and PROGRESS.md, then actually look at the relevant source under src/. Check for: (1) correctness bugs or sloppy code the fast builder model may have introduced, (2) UI/UX quality against GOAL.md's design guidance (visual hierarchy, spacing, consistency, color contrast, responsive/mobile layout, loading and error states, motion restraint). If you find small, well-scoped issues, fix them directly and add or update tests. If you find larger issues, do not attempt a big rewrite; instead add specific, well-scoped backlog items to GOAL.md describing exactly what's wrong and what 'fixed' looks like, so the builder model can pick them up next. Update PROGRESS.md with what you reviewed and what you found, then stop."
+$reviewPrompt = "You are doing a periodic quality and UI/UX review pass, not picking a backlog item. Review the app as it stands now: read GOAL.md (especially the Look and feel and UI/UX quality bar sections), skim recent commits (`git log --oneline -20`) and PROGRESS.md, then actually look at the relevant source under src/. Check for: (1) correctness bugs or sloppy code the fast builder model may have introduced, (2) UI/UX quality against GOAL.md's design guidance (visual hierarchy, spacing, consistency, color contrast, responsive/mobile layout, loading and error states, motion restraint).
+
+Also do a live check against the running app, not just the source. If nothing is listening on port 3000, start one with 'npm run dev' in the background and wait for it to respond before continuing; leaving it running when you finish is fine. Using Playwright (already a dev dependency), write and run a short script that visits the pages that work without external infrastructure (home, sign-up, sign-in, dashboard, friends, leaderboard, profile) and: asserts there are no unexpected browser console errors, asserts key elements actually render (navigation, primary buttons, headings), and saves a screenshot of each page to a scratch folder you choose. Open and actually look at those screenshots for layout, spacing, contrast and consistency problems against the UI/UX quality bar, not just the assertions. Matchmaking and live duels cannot be fully exercised since Judge0 and the matchmaking proxy are not wired up in this repo; skip those and note it in PROGRESS.md rather than treating it as a bug. Delete any scratch script or screenshots you created that are not meant to be kept as real regression tests before finishing.
+
+If you find small, well-scoped issues (code or visual), fix them directly and add or update tests. If you find larger issues, do not attempt a big rewrite; instead add specific, well-scoped backlog items to GOAL.md describing exactly what's wrong and what 'fixed' looks like, so the builder model can pick them up next. Update PROGRESS.md with what you reviewed and what you found, then stop."
 
 $sessionBaseFile = ".loop-session-base"
 $CodexTimeoutMinutes = 30
+# Review iterations now also start a dev server and drive it with Playwright, so give
+# them more room than a plain build iteration before treating them as hung.
+$ReviewCodexTimeoutMinutes = 45
 $TestTimeoutMinutes = 15
 
 # Run a command with a hard wall-clock timeout, streaming its output into this
@@ -64,8 +71,8 @@ function Invoke-WithTimeout([string]$FilePath, [string[]]$ArgList, [int]$Timeout
     }
 }
 
-function Invoke-CodexWithTimeout([string[]]$CodexArgs) {
-    return Invoke-WithTimeout "codex" $CodexArgs $CodexTimeoutMinutes
+function Invoke-CodexWithTimeout([string[]]$CodexArgs, [int]$TimeoutMinutes = $CodexTimeoutMinutes) {
+    return Invoke-WithTimeout "codex" $CodexArgs $TimeoutMinutes
 }
 
 function Invoke-NpmTestWithTimeout() {
@@ -132,7 +139,7 @@ while ($true) {
     $isReview = (($i % $ReviewEvery) -eq 0)
     if ($isReview) {
         Write-Host "=== Iteration $i (quality/UI review, $ReviewerModel) started $(Get-Date) ==="
-        $status = Invoke-CodexWithTimeout @("exec", $CodexFlag, "-m", $ReviewerModel, $reviewPrompt, "-o", "logs\run_$i.txt")
+        $status = Invoke-CodexWithTimeout @("exec", $CodexFlag, "-m", $ReviewerModel, $reviewPrompt, "-o", "logs\run_$i.txt") $ReviewCodexTimeoutMinutes
     } else {
         Write-Host "=== Iteration $i (build, $BuilderModel) started $(Get-Date) ==="
         $status = Invoke-CodexWithTimeout @("exec", $CodexFlag, "-m", $BuilderModel, $buildPrompt, "-o", "logs\run_$i.txt")
