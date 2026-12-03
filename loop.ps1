@@ -24,6 +24,34 @@ $buildPrompt = "Read GOAL.md and PROGRESS.md. Pick the single most valuable unch
 $reviewPrompt = "You are doing a periodic quality and UI/UX review pass, not picking a backlog item. Review the app as it stands now: read GOAL.md (especially the Look and feel and UI/UX quality bar sections), skim recent commits (`git log --oneline -20`) and PROGRESS.md, then actually look at the relevant source under src/. Check for: (1) correctness bugs or sloppy code the fast builder model may have introduced, (2) UI/UX quality against GOAL.md's design guidance (visual hierarchy, spacing, consistency, color contrast, responsive/mobile layout, loading and error states, motion restraint). If you find small, well-scoped issues, fix them directly and add or update tests. If you find larger issues, do not attempt a big rewrite; instead add specific, well-scoped backlog items to GOAL.md describing exactly what's wrong and what 'fixed' looks like, so the builder model can pick them up next. Update PROGRESS.md with what you reviewed and what you found, then stop."
 
 $sessionBaseFile = ".loop-session-base"
+$CodexTimeoutMinutes = 30
+$TestTimeoutMinutes = 15
+
+# Run codex exec with a hard wall-clock timeout. A hung call (e.g. a stale network
+# connection after the machine sleeps and wakes) would otherwise block the loop
+# forever, since it never produces output or a nonzero exit on its own. Returns the
+# exit code, or 124 if it had to be killed for running too long.
+function Invoke-CodexWithTimeout([string[]]$CodexArgs) {
+    $proc = Start-Process -FilePath "codex" -ArgumentList $CodexArgs -NoNewWindow -PassThru
+    $exited = $proc.WaitForExit($CodexTimeoutMinutes * 60 * 1000)
+    if (-not $exited) {
+        Write-Host "codex exec exceeded $CodexTimeoutMinutes minutes, killing it."
+        taskkill /PID $proc.Id /T /F 2>$null | Out-Null
+        return 124
+    }
+    return $proc.ExitCode
+}
+
+function Invoke-NpmTestWithTimeout() {
+    $proc = Start-Process -FilePath "npm" -ArgumentList @("test") -NoNewWindow -PassThru
+    $exited = $proc.WaitForExit($TestTimeoutMinutes * 60 * 1000)
+    if (-not $exited) {
+        Write-Host "npm test exceeded $TestTimeoutMinutes minutes, killing it."
+        taskkill /PID $proc.Id /T /F 2>$null | Out-Null
+        return $false
+    }
+    return ($proc.ExitCode -eq 0)
+}
 
 function Squash-SessionCommits($baseSha, $label) {
     $head = git rev-parse HEAD
@@ -85,15 +113,14 @@ while ($true) {
     $isReview = (($i % $ReviewEvery) -eq 0)
     if ($isReview) {
         Write-Host "=== Iteration $i (quality/UI review, $ReviewerModel) started $(Get-Date) ==="
-        codex exec $CodexFlag -m $ReviewerModel $reviewPrompt -o "logs\run_$i.txt"
+        $status = Invoke-CodexWithTimeout @("exec", $CodexFlag, "-m", $ReviewerModel, $reviewPrompt, "-o", "logs\run_$i.txt")
     } else {
         Write-Host "=== Iteration $i (build, $BuilderModel) started $(Get-Date) ==="
-        codex exec $CodexFlag -m $BuilderModel $buildPrompt -o "logs\run_$i.txt"
+        $status = Invoke-CodexWithTimeout @("exec", $CodexFlag, "-m", $BuilderModel, $buildPrompt, "-o", "logs\run_$i.txt")
     }
-    $status = $LASTEXITCODE
 
     if ($status -ne 0) {
-        # network drop, usage limit, or rate limit: wait, then retry
+        # network drop, usage limit, rate limit, or a timeout kill (status 124): wait, then retry
         Add-Content logs\errors.txt "codex failed at iteration $i (exit $status) at $(Get-Date), sleeping 10 minutes"
         Write-Host "Codex failed (exit $status). Sleeping 10 minutes, then retrying."
         Start-Sleep -Seconds 600
@@ -103,8 +130,7 @@ while ($true) {
     # before the scaffold exists there is no package.json, so keep the work
     $testsOk = $true
     if (Test-Path package.json) {
-        npm test
-        $testsOk = ($LASTEXITCODE -eq 0)
+        $testsOk = Invoke-NpmTestWithTimeout
     }
 
     if ($testsOk) {
